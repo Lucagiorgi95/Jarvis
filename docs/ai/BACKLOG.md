@@ -1,0 +1,118 @@
+# BACKLOG
+> Leggi SOLO la sezione della milestone corrente: `rg -n "^## M2" -A 30 docs/ai/BACKLOG.md`
+> Le task card dettagliate stanno in `docs/ai/tasks/`. Per M0 e M1 sono già pronte; per le
+> milestone successive le scrive l'ARCHITECT nella sessione di pianificazione.
+
+Stato: ⬜ da fare · 🔵 in corso · 🟡 parziale · 🔍 in review · 🔁 modifiche richieste · ✅ fatto · ⛔ bloccato/escluso
+Dimensione: **S** = mezza sessione · **M** = una sessione. **L non è ammesso: spezzare.**
+Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio di accettazione verificabile.
+
+## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
+| Data | Nota | Trovato in |
+|---|---|---|
+
+## M0 — Fondamenta
+Obiettivo: repository pronto, ambiente misurato, contratti v1 congelati, modelli scelti con dati.
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-001 | Audit hardware e ambiente → ENVIRONMENT.md | DEVOPS | — | S | ⬜ |
+| T-002 | Scheletro repo e tooling (uv, ruff, mypy, pytest, pre-commit, Makefile) | DEVOPS | T-001 | M | ⬜ |
+| T-003 | Config (pydantic-settings + YAML) e logging (structlog) | CORE | T-002 | S | ⬜ |
+| T-004 | Contratti v1: eventi, interfacce, errori, stati | ARCHITECT | T-002 | M | ⬜ |
+| T-005 | Spike LLM: TTFT, token/s, tool calling su 2–3 modelli → ADR-004 | AI | T-001 | M | ⬜ |
+| T-006 | Spike voce: STT/TTS italiano, qualità e latenza → ADR-005 | VOICE | T-001 | M | ⬜ |
+| T-007 | `jarvis doctor` e script di setup dei modelli | DEVOPS | T-003, T-005, T-006 | S | ⬜ |
+**Uscita M0:** `make check` verde · `jarvis doctor` tutto OK · ADR-003/004/005 accettati · CONTRACTS v1 congelato.
+
+## M1 — Cervello testuale
+Obiettivo: conversazione testuale in italiano con persona, streaming e contesto sotto controllo.
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-101 | LLMClient compatibile OpenAI (streaming, timeout, retry, cancel) + FakeLLM | CORE | T-004 | M | ⬜ |
+| T-102 | EventBus asyncio tipizzato | CORE | T-004 | S | ⬜ |
+| T-103 | Orchestrator: macchina a stati e turno di dialogo | CORE | T-101, T-102 | M | ⬜ |
+| T-104 | Persona Jarvis e prompt versionati | AI | T-004 | S | ⬜ |
+| T-105 | ContextManager runtime: budget, finestra mobile, riassunto | AI | T-101, T-104 | M | ⬜ |
+| T-106 | CLI `jarvis chat` con streaming | CORE | T-103, T-105 | S | ⬜ |
+| T-107 | Harness di valutazione v0 + 30 dialoghi golden | QA | T-106 | M | ⬜ |
+| T-108 | Chiusura M1 (review, debito tecnico) e pianificazione M2 | ARCHITECT | T-101…T-107 | S | ⬜ |
+**Uscita M1:** chat CLI fluida · 200 turni simulati senza superare il budget · eval persona ≥ 90%.
+
+## M2 — Voce (walking skeleton vocale)
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-201 | Audio I/O: cattura, riproduzione, ring buffer, scelta dispositivi | VOICE | M1 | M | ⬜ |
+| T-202 | Wake word (openWakeWord) con soglia e cooldown | VOICE | T-201 | S | ⬜ |
+| T-203 | VAD Silero ed endpointing | VOICE | T-201 | S | ⬜ |
+| T-204 | Adapter STT faster-whisper + vocabolario personale | VOICE | T-203 | M | ⬜ |
+| T-205 | Adapter TTS con streaming per frase | VOICE | T-201 | M | ⬜ |
+| T-206 | Normalizzazione testo per TTS (numeri, date, unità, sigle) | AI | T-205 | S | ⬜ |
+| T-207 | Pipeline vocale nell'Orchestrator + barge-in + anti-eco | VOICE | T-202…T-206 | M | ⬜ |
+| T-208 | Benchmark latenza end-to-end e report | QA | T-207 | S | ⬜ |
+**Uscita M2:** "Hey Jarvis, che ore sono?" funziona a voce · P50 ≤ 1,5 s · barge-in ≤ 200 ms.
+
+## M3 — Strumenti e sicurezza
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-301 | Interfaccia Skill, registry, discovery | CORE | M2 | M | ⬜ |
+| T-302 | ToolRouter: selezione top-k, esecuzione, errori, fallback JSON | AI | T-301 | M | ⬜ |
+| T-303 | Permission Gate L0–L3, conferma vocale/HUD, audit log | SECURITY | T-301 | M | ⬜ |
+| T-304 | Skill base: data/ora, timer, promemoria, calcoli, info sistema | INTEGRATIONS | T-302, T-303 | M | ⬜ |
+| T-305 | Marcatura contenuti non fidati e difesa da prompt injection | SECURITY | T-303 | S | ⬜ |
+| T-306 | Eval tool calling (≥ 95%) e casi di injection | QA | T-304, T-305 | M | ⬜ |
+**Uscita M3:** timer e promemoria a voce · nessuna azione L2+ senza conferma · eval ≥ 95%.
+
+## M4 — Memoria
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-401 | Storage SQLite e migrazioni | CORE | M3 | S | ⬜ |
+| T-402 | Memoria episodica: embedding + ricerca ibrida | AI | T-401 | M | ⬜ |
+| T-403 | Profilo e fatti: ricorda / dimentica / cosa sai di me | AI | T-402 | M | ⬜ |
+| T-404 | Consolidamento notturno (riassunti, deduplica, scadenze) | AI | T-403 | S | ⬜ |
+| T-405 | Privacy: export, cancellazione, retention | SECURITY | T-403 | S | ⬜ |
+**Uscita M4:** un fatto detto oggi viene usato correttamente tra una settimana · "dimentica" funziona davvero.
+
+## M5 — Integrazioni
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-501 | File e cartelle in sandbox | INTEGRATIONS | M3 | M | ⬜ |
+| T-502 | Controllo OS: app, volume, media, blocco schermo (allowlist) | INTEGRATIONS | M3 | M | ⬜ |
+| T-503 | Ricerca web via SearXNG + lettura pagine (non fidate) | INTEGRATIONS | T-305 | M | ⬜ |
+| T-504 | Home Assistant: stati, servizi, scene | INTEGRATIONS | M3 | M | ⬜ |
+| T-505 | Calendario (CalDAV/ICS) + email in sola lettura (IMAP) | INTEGRATIONS | M3 | M | ⬜ |
+| T-506 | Bridge client MCP | INTEGRATIONS | T-303 | M | ⬜ |
+| T-507 | Meteo e notizie (opt-in) | INTEGRATIONS | M3 | S | ⬜ |
+**Uscita M5:** ogni integrazione disattivabile · degradazione pulita se il servizio è giù.
+
+## M6 — HUD
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-601 | API FastAPI + stream eventi WebSocket (solo localhost, token per LAN) | CORE | M3 | M | ⬜ |
+| T-602 | HUD: struttura app, indicatore di stato animato originale, trascrizione | FRONTEND | T-601 | M | ⬜ |
+| T-603 | Pannelli: attività strumenti, conferme, sistema | FRONTEND | T-602 | M | ⬜ |
+| T-604 | Impostazioni e gestione memoria da UI | FRONTEND | T-603 | M | ⬜ |
+| T-605 | Chat testuale, push-to-talk, modalità privata | FRONTEND | T-602 | S | ⬜ |
+
+## M7 — Proattività
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-701 | Scheduler persistente | CORE | M4 | S | ⬜ |
+| T-702 | Briefing mattutino | AI | T-701, M5 | M | ⬜ |
+| T-703 | Policy di interruzione: priorità, non disturbare, rate limit | AI | T-701 | S | ⬜ |
+| T-704 | Monitor di sistema e avvisi | INTEGRATIONS | T-701 | S | ⬜ |
+
+## M8 — Visione (opzionale)
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-801 | "Cosa c'è sullo schermo?" con VLM locale | AI | M5 | M | ⬜ |
+| T-802 | Presenza via webcam (opt-in, solo eventi) | AI | T-801 | M | ⬜ |
+| T-803 | Riconoscimento del parlante owner/ospite | VOICE | M2 | M | ⬜ |
+
+## M9 — Hardening e rilascio
+| ID | Titolo | Ruolo | Dipende da | Dim | Stato |
+|---|---|---|---|---|---|
+| T-901 | Threat model e campagna di prompt injection | SECURITY | M5 | M | ⬜ |
+| T-902 | Soak test 24 h e memory leak | QA | M7 | M | ⬜ |
+| T-903 | Installazione come servizio, backup e ripristino | DEVOPS | M7 | M | ⬜ |
+| T-904 | Tuning delle prestazioni | AI | T-902 | M | ⬜ |
+| T-905 | Manuale utente e runbook | ARCHITECT | T-903 | S | ⬜ |

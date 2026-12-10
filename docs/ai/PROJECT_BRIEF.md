@@ -1,0 +1,53 @@
+# PROJECT BRIEF — J.A.R.V.I.S. Local
+> Max 1,5k token. Cambia solo con un ADR o nella sessione di kickoff.
+
+## Visione
+Assistente personale vocale in italiano, sempre in ascolto della wake word, che conversa
+in modo naturale, ricorda preferenze e fatti, controlla PC e casa, ed è proattivo con
+discrezione. Tutto gira in locale; la rete si usa solo per integrazioni abilitate.
+
+## Profilo utente (compilato nel kickoff)
+- Nome / appellativo: `{{es. "Signore"}}`
+- Sistema operativo di riferimento: `{{Windows 11 / Ubuntu 24.04 / macOS}}`
+- Hardware: vedi `docs/ai/ENVIRONMENT.md` (creato da T-001)
+- Integrazioni desiderate: `{{Home Assistant? calendario? email? web?}}`
+- Voce preferita: `{{maschile/femminile, voce TTS scelta}}`
+
+## Vincoli
+- Funzioni core 100% offline. Ogni chiamata di rete è opt-in e dichiarata in config.
+- Sviluppo eseguito da un'IA locale con finestra ≤ 300k token: task piccoli, memoria su file.
+- Latenza: fine del parlato → primo audio ≤ 1,5 s (P50) su hardware di riferimento.
+- Licenze: dipendenze e modelli con licenza compatibile con l'uso previsto.
+
+## Stack di default (cambi solo via ADR)
+| Area | Scelta | Alternativa |
+|---|---|---|
+| Linguaggio | Python 3.12+, asyncio, uv | — |
+| LLM runtime | Ollama o llama.cpp `llama-server` (API compatibile OpenAI) | LM Studio, vLLM |
+| STT | faster-whisper (large-v3-turbo; small su hardware modesto) | whisper.cpp, Parakeet |
+| VAD | Silero VAD | WebRTC VAD |
+| Wake word | openWakeWord ("hey jarvis" pre-addestrato) | modello custom |
+| TTS | Kokoro (voci italiane) | Piper (voci it_IT) |
+| Memoria | SQLite + FTS5 + sqlite-vec, embedding multilingue | LanceDB |
+| API / HUD | FastAPI + WebSocket; React + Vite + TypeScript | — |
+| Scheduler | APScheduler | — |
+| Domotica | Home Assistant (REST/WebSocket) | MQTT |
+| Strumenti esterni | skill interne + client MCP | — |
+| Qualità | pytest, ruff, mypy, pre-commit | — |
+
+## Architettura in una riga
+Mic → WakeWord → VAD → STT → **Orchestrator** (ContextManager, Memory, ToolRouter →
+PermissionGate → Skills, LLMClient) → TTS → Speaker. HUD e Scheduler dialogano con
+l'Orchestrator tramite EventBus.
+
+## Struttura del repository
+```
+jarvis/  core/ llm/ voice/ brain/ memory/ skills/ security/ api/ scheduler/ app.py cli.py
+hud/     (React + Vite)
+config/  tests/  tools/  docs/ (REQUIREMENTS.md, ai/)
+```
+
+## Milestone
+M0 Fondamenta → M1 Cervello testuale → M2 Voce → M3 Strumenti e sicurezza →
+M4 Memoria → M5 Integrazioni → M6 HUD → M7 Proattività → M8 Visione (opz.) →
+M9 Hardening e rilascio

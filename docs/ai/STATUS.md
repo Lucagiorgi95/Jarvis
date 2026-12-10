@@ -1,13 +1,15 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: `{{data}}` — sessione #0 (pre-kickoff)
+Ultimo aggiornamento: 2026-12-10 — sessione kickoff (ARCHITECT)
 
 ## Milestone corrente
-**M0 — Fondamenta** · task completati 0/7
+**M0 — Fondamenta** · task completati 0/7 (kickoff: profilo utente compilato)
 
 ## Cosa funziona oggi
-- Niente ancora: esiste solo la memoria di progetto.
+- Memoria di progetto: profilo utente compilato (appellativo "Signore", integrazioni
+  Home Assistant / calendario / email / web tutte opt-in, TTS maschile).
+- Nessun codice ancora: l'audit hardware (T-001) è il primo passo.
 
 ## In lavorazione
 - —

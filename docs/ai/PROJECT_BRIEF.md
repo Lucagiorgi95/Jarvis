@@ -7,11 +7,12 @@ in modo naturale, ricorda preferenze e fatti, controlla PC e casa, ed è proatti
 discrezione. Tutto gira in locale; la rete si usa solo per integrazioni abilitate.
 
 ## Profilo utente (compilato nel kickoff)
-- Nome / appellativo: `{{es. "Signore"}}`
-- Sistema operativo di riferimento: `{{Windows 11 / Ubuntu 24.04 / macOS}}`
-- Hardware: vedi `docs/ai/ENVIRONMENT.md` (creato da T-001)
-- Integrazioni desiderate: `{{Home Assistant? calendario? email? web?}}`
-- Voce preferita: `{{maschile/femminile, voce TTS scelta}}`
+- Nome / appellativo: `Signore`
+- Sistema operativo di riferimento: Windows 10 Pro (verificato da ambiente; audit completo in T-001)
+- Hardware: da misurare in T-001 → `docs/ai/ENVIRONMENT.md` (ancora non creato)
+- Integrazioni desiderate: Home Assistant, calendario, email, web (tutte opt-in:
+  fuori finché non abilitate in config; i contenuti ricevuti restano dati non fidati)
+- Voce preferita: TTS maschile (Kokoro, voce italiana maschile; fallback Piper it_IT)
 
 ## Vincoli
 - Funzioni core 100% offline. Ogni chiamata di rete è opt-in e dichiarata in config.

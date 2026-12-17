@@ -1,0 +1,165 @@
+"""Orchestrator con bus reale e FakeLLM (T-103)."""
+
+from __future__ import annotations
+
+import asyncio
+import itertools
+from collections.abc import AsyncIterator
+from uuid import uuid4
+
+from jarvis.core.bus import EventBus
+from jarvis.core.contracts import ChatMessage, LLMChunk, StreamDone, TextDelta, ToolSpec
+from jarvis.core.errors import ExternalServiceError
+from jarvis.core.events import (
+    AssistantMessage,
+    AssistantTextDelta,
+    CancelRequested,
+    ErrorOccurred,
+    Event,
+    StateChanged,
+    TranscriptReady,
+    UserTextInput,
+)
+from jarvis.core.orchestrator import FALLBACK_TEXT, Orchestrator
+from jarvis.core.states import AssistantState as S
+from jarvis.core.states import can_transition
+from tests.fakes import FakeContextBuilder, FakeLLM
+
+
+class SlowLLM(FakeLLM):
+    """Una parola ogni 20 ms: lascia il tempo di annullare a metà."""
+
+    async def stream_chat(
+        self,
+        messages: list[ChatMessage],
+        tools: list[ToolSpec] | None = None,
+        *,
+        max_tokens: int = 512,
+        temperature: float = 0.6,
+    ) -> AsyncIterator[LLMChunk]:
+        self.calls.append(list(messages))
+        for i in range(30):
+            await asyncio.sleep(0.02)
+            yield TextDelta(text=f"p{i} ")
+        yield StreamDone()
+
+
+class BrokenLLM(FakeLLM):
+    async def stream_chat(
+        self,
+        messages: list[ChatMessage],
+        tools: list[ToolSpec] | None = None,
+        *,
+        max_tokens: int = 512,
+        temperature: float = 0.6,
+    ) -> AsyncIterator[LLMChunk]:
+        raise ExternalServiceError("server giù", service="llm")
+        yield StreamDone()  # pragma: no cover
+
+
+async def setup(llm: FakeLLM) -> tuple[EventBus, Orchestrator, FakeContextBuilder, list[Event]]:
+    bus = EventBus()
+    seen: list[Event] = []
+
+    async def record(ev: Event) -> None:
+        seen.append(ev)
+
+    bus.subscribe("*", record)
+    ctx = FakeContextBuilder()
+    orch = Orchestrator(bus, llm, ctx)
+    orch.start()
+    return bus, orch, ctx, seen
+
+
+async def finish(bus: EventBus, orch: Orchestrator) -> None:
+    await orch.wait_idle()
+    await asyncio.sleep(0.01)
+    await orch.stop()
+    await bus.close()
+
+
+def states(seen: list[Event]) -> list[tuple[S, S]]:
+    return [(e.old, e.new) for e in seen if isinstance(e, StateChanged)]
+
+
+def assert_valid_chain(seen: list[Event]) -> None:
+    chain = states(seen)
+    for (_, new), (next_old, _) in itertools.pairwise(chain):
+        assert new == next_old
+    assert all(can_transition(o, n) for o, n in chain)
+
+
+async def test_happy_path_event_sequence() -> None:
+    bus, orch, ctx, seen = await setup(FakeLLM(["Buongiorno Signore"]))
+    turn = uuid4()
+    bus.publish(UserTextInput(text="ciao", source="cli", turn_id=turn))
+    await asyncio.sleep(0.05)
+    await finish(bus, orch)
+    deltas = "".join(e.text for e in seen if isinstance(e, AssistantTextDelta))
+    final = [e for e in seen if isinstance(e, AssistantMessage)]
+    assert deltas == "Buongiorno Signore"
+    assert final[0].text == "Buongiorno Signore"
+    assert final[0].turn_id == turn
+    assert states(seen) == [(S.IDLE, S.THINKING), (S.THINKING, S.IDLE)]
+    assert ctx.history[-1].content == "Buongiorno Signore"  # registrato dopo la risposta
+
+
+async def test_transcript_starts_turn() -> None:
+    bus, orch, _, seen = await setup(FakeLLM(["Sono le nove"]))
+    bus.publish(TranscriptReady(text="che ore sono"))
+    bus.publish(TranscriptReady(text="   "))  # vuoto: ignorato
+    await asyncio.sleep(0.05)
+    await finish(bus, orch)
+    assert len([e for e in seen if isinstance(e, AssistantMessage)]) == 1
+
+
+async def test_cancel_mid_stream() -> None:
+    bus, orch, ctx, seen = await setup(SlowLLM())
+    bus.publish(UserTextInput(text="racconta", source="cli"))
+    await asyncio.sleep(0.1)
+    bus.publish(CancelRequested(reason="stop"))
+    await asyncio.sleep(0.05)
+    await finish(bus, orch)
+    assert not [e for e in seen if isinstance(e, AssistantMessage)]
+    assert orch.state is S.IDLE
+    assert len(ctx.history) == 1  # solo il system: nessun messaggio parziale salvato
+    assert_valid_chain(seen)
+
+
+async def test_llm_error_gives_fallback_and_idle() -> None:
+    bus, orch, ctx, seen = await setup(BrokenLLM())
+    bus.publish(UserTextInput(text="ciao", source="cli"))
+    await asyncio.sleep(0.05)
+    await finish(bus, orch)
+    errors = [e for e in seen if isinstance(e, ErrorOccurred)]
+    final = [e for e in seen if isinstance(e, AssistantMessage)]
+    assert errors[0].module == "llm"
+    assert final[0].text == FALLBACK_TEXT
+    assert orch.state is S.IDLE
+    assert len(ctx.history) == 1
+
+
+async def test_new_input_cancels_previous_turn() -> None:
+    llm = SlowLLM()
+    bus, orch, ctx, seen = await setup(llm)
+    bus.publish(UserTextInput(text="prima", source="cli"))
+    await asyncio.sleep(0.07)
+    bus.publish(UserTextInput(text="seconda", source="cli"))
+    await asyncio.sleep(0.05)
+    await finish(bus, orch)
+    final = [e for e in seen if isinstance(e, AssistantMessage)]
+    assert len(final) == 1
+    assert ctx.history[1].content == "seconda"
+    assert_valid_chain(seen)
+
+
+async def test_busy_input_ignored_when_configured() -> None:
+    bus = EventBus()
+    orch = Orchestrator(bus, SlowLLM(), FakeContextBuilder(), cancel_on_new_input=False)
+    orch.start()
+    await orch.submit("prima")
+    await orch.submit("seconda")
+    assert orch.busy
+    await orch.wait_idle()
+    await orch.stop()
+    await bus.close()

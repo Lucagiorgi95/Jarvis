@@ -1,0 +1,162 @@
+"""Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+
+Percorso testuale (M1): input → ContextBuilder → LLM in streaming → delta e messaggio finale.
+Un solo turno attivo; un nuovo input annulla quello in corso (se configurato).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import time
+from uuid import UUID, uuid4
+
+import structlog
+
+from jarvis.core.bus import EventBus, Subscription
+from jarvis.core.contracts import ContextBuilder, LLMClient, TextDelta, ToolCallChunk
+from jarvis.core.errors import JarvisError
+from jarvis.core.events import (
+    AssistantMessage,
+    AssistantTextDelta,
+    CancelRequested,
+    ErrorOccurred,
+    StateChanged,
+    TranscriptReady,
+    UserTextInput,
+)
+from jarvis.core.states import AssistantState, check_transition
+
+log = structlog.get_logger(__name__)
+FALLBACK_TEXT = "Il mio modulo di ragionamento non risponde, riprovo tra poco."
+
+
+class Orchestrator:
+    """Direttore d'orchestra del turno. `start()` si iscrive al bus, `stop()` chiude."""
+
+    def __init__(
+        self,
+        bus: EventBus,
+        llm: LLMClient,
+        context: ContextBuilder,
+        *,
+        max_tokens: int = 512,
+        temperature: float = 0.6,
+        cancel_on_new_input: bool = True,
+    ) -> None:
+        self._bus = bus
+        self._llm = llm
+        self._context = context
+        self._max_tokens = max_tokens
+        self._temperature = temperature
+        self._cancel_on_new_input = cancel_on_new_input
+        self._state = AssistantState.IDLE
+        self._turn: asyncio.Task[None] | None = None
+        self._subs: list[Subscription] = []
+
+    @property
+    def state(self) -> AssistantState:
+        return self._state
+
+    @property
+    def busy(self) -> bool:
+        return self._turn is not None and not self._turn.done()
+
+    def start(self) -> None:
+        self._subs = [
+            self._bus.subscribe(UserTextInput, self._on_text, name="orchestrator.text"),
+            self._bus.subscribe(TranscriptReady, self._on_transcript, name="orchestrator.stt"),
+            self._bus.subscribe(CancelRequested, self._on_cancel, name="orchestrator.cancel"),
+        ]
+
+    async def stop(self) -> None:
+        await self.cancel_turn()
+        for sub in self._subs:
+            await sub.unsubscribe()
+        self._subs = []
+
+    async def wait_idle(self) -> None:
+        """Attende la fine del turno in corso (utile a CLI e test)."""
+        if self._turn is not None:
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._turn
+
+    async def _on_text(self, event: UserTextInput) -> None:
+        await self.submit(event.text, turn_id=event.turn_id)
+
+    async def _on_transcript(self, event: TranscriptReady) -> None:
+        if event.text.strip():
+            await self.submit(event.text, turn_id=event.turn_id)
+
+    async def _on_cancel(self, event: CancelRequested) -> None:
+        log.info("turn_cancel_requested", reason=event.reason)
+        await self.cancel_turn()
+
+    async def submit(self, text: str, *, turn_id: UUID | None = None) -> None:
+        """Avvia un turno; se ce n'è già uno lo annulla o ignora il nuovo input."""
+        if self.busy:
+            if not self._cancel_on_new_input:
+                log.info("input_ignored_busy")
+                return
+            await self.cancel_turn()
+        tid = turn_id or uuid4()
+        self._turn = asyncio.create_task(self._run_turn(tid, text), name=f"turn:{tid}")
+
+    async def cancel_turn(self) -> None:
+        if self.busy and self._turn is not None:
+            self._turn.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._turn
+
+    def _set_state(self, new: AssistantState, turn_id: UUID | None) -> None:
+        if new is self._state:
+            return
+        check_transition(self._state, new)
+        old, self._state = self._state, new
+        self._bus.publish(StateChanged(old=old, new=new, turn_id=turn_id))
+
+    async def _run_turn(self, turn_id: UUID, text: str) -> None:
+        t0 = time.monotonic()
+        first: float | None = None
+        parts: list[str] = []
+        self._set_state(AssistantState.THINKING, turn_id)
+        try:
+            messages = await self._context.build(text, tools=[])
+            async for chunk in self._llm.stream_chat(
+                messages, max_tokens=self._max_tokens, temperature=self._temperature
+            ):
+                if isinstance(chunk, TextDelta):
+                    first = first or time.monotonic()
+                    parts.append(chunk.text)
+                    self._bus.publish(AssistantTextDelta(text=chunk.text, turn_id=turn_id))
+                elif isinstance(chunk, ToolCallChunk):
+                    log.warning("tool_call_ignored_m1", tool=chunk.call.tool, turn_id=str(turn_id))
+            answer = "".join(parts).strip()
+            self._bus.publish(AssistantMessage(text=answer, spoken_text=answer, turn_id=turn_id))
+            self._set_state(AssistantState.IDLE, turn_id)
+            log.info(
+                "turn_done",
+                turn_id=str(turn_id),
+                ttft_ms=_ms(t0, first),
+                total_ms=_ms(t0, time.monotonic()),
+                chars=len(answer),
+            )
+            await self._context.record(text, answer)  # dopo la risposta: fuori dal percorso critico
+        except asyncio.CancelledError:
+            log.info("turn_cancelled", turn_id=str(turn_id), partial_chars=len("".join(parts)))
+            self._set_state(AssistantState.IDLE, turn_id)
+            raise
+        except JarvisError as exc:
+            log.error("turn_failed", turn_id=str(turn_id), error=str(exc))
+            self._bus.publish(
+                ErrorOccurred(module="llm", message=str(exc), recoverable=True, turn_id=turn_id)
+            )
+            self._bus.publish(AssistantTextDelta(text=FALLBACK_TEXT, turn_id=turn_id))
+            self._bus.publish(
+                AssistantMessage(text=FALLBACK_TEXT, spoken_text=FALLBACK_TEXT, turn_id=turn_id)
+            )
+            self._set_state(AssistantState.IDLE, turn_id)
+
+
+def _ms(start: float, end: float | None) -> int | None:
+    return None if end is None else round((end - start) * 1000)

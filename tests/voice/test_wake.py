@@ -110,3 +110,18 @@ def test_real_model_on_synthetic_samples() -> None:
     assert len(positives) == 8
     assert sum(s >= 0.4 for s in positives) >= 7  # sintetico; il target reale è sulla voce utente
     assert all(s < 0.4 for s in negatives)
+
+
+async def test_inactive_frames_still_reach_detector() -> None:
+    """Da inattivo il detector deve vedere l'audio: niente feature vecchie alla riattivazione."""
+    bus = EventBus()
+    det = ScriptedDetector([0.99, 0.99, 0.1])
+    loop = WakeLoop(det, bus)
+    loop.active = False
+    for i in range(2):  # "Hey Jarvis" detto mentre si ascolta la frase: ignorato ma consumato
+        assert not await loop.feed(AudioFrame(pcm=SILENCE, ts=i * 0.08))
+    loop.active = True
+    assert not await loop.feed(AudioFrame(pcm=SILENCE, ts=0.16))
+    assert det.scores == []
+    loop.close()
+    await bus.close()

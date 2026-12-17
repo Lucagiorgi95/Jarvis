@@ -1,12 +1,12 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #25 (VOICE, T-207b)
+Ultimo aggiornamento: 2026-12-17 — sessione #26 (QA, T-208)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
-**M2 — Voce** · corrente · task completati 8/9 (T-201…T-207b ✅)
+**M2 — Voce** · corrente · task completati 9/10 (T-201…T-208 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -27,6 +27,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #25 (VOICE, T-207b)
   (`python -m jarvis.llm.smoke` reale: TTFT 546 ms).
 - EventBus asyncio: ordine per sottoscrittore, isolamento errori, 10.000 eventi < 1 s.
 - Orchestrator: turno testuale in streaming, cancellazione, ripiego su errore LLM.
+- Benchmark e2e ripetibile (T-208): `python -m bench.e2e_bench`; corretto falso barge-in.
 - `jarvis run --voice` (T-207b): prova reale su wav sintetici OK, fine parlato → audio 3,1 s.
 - Pipeline vocale con motori finti (T-207a): wake → STT → LLM → TTS, barge-in, follow-up, anti-eco.
 - Normalizzatore italiano per il TTS + persona v2 con cifre (T-206, ADR-007).
@@ -45,7 +46,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #25 (VOICE, T-207b)
 ## Bloccanti e rischi aperti
 | Rischio | Stato | Prossima azione |
 |---|---|---|
-| Latenza vocale su questo hardware | stima ~1,25 s (sintetico) | misurare end-to-end in M2 |
+| Latenza vocale su questo hardware | misurata: P50 1,64 s (budget 1,5) | T-209: prima proposizione corta, Kokoro |
 | Dati voce solo sintetici | aperto | l'utente registra frasi e wake word (Inbox) |
 | Affidabilità del tool calling del modello runtime | 95% (bench T-005) | eval reali in M3 |
 | GPU AMD senza CUDA: faster-whisper solo su CPU | nuovo | T-006: confronto con whisper.cpp Vulkan |
@@ -57,14 +58,16 @@ Ultimo aggiornamento: 2026-12-17 — sessione #25 (VOICE, T-207b)
 ## Metriche chiave (ultima misura)
 | Metrica | Target | Ultimo valore |
 |---|---|---|
-| Fine parlato → primo audio (P50) | ≤ 1,5 s | stima 1,25 s (STT 0,3 + LLM 0,35 + TTS 0,6) |
-| STT per frase (Parakeet, CPU) | — | ~0,28 s, WER 3,7% (sintetico) |
+| Fine parlato → primo audio (P50 / P95) | ≤ 1,5 s / ≤ 3 s | 1,64 s / 3,2 s (T-208, + 0,7 s di silenzio) |
+| Wake → segnale · barge-in → stop | ≤ 300 · ≤ 200 ms | 156 ms · 0–16 ms (+20 ms blocco) |
+| STT per frase (Parakeet, CPU) | — | 0,20 s e2e, WER 3,7% (sintetico) |
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 246/246 |
+| Test verdi | 100% | 249/249 |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 93% (28/30 in 2 esecuzioni, persona v2; era 87–90%) |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. QA — T-208 benchmark end-to-end + ottimizzazione latenza
+1. VOICE — T-209 latenza primo audio + stato continuo
+2. ARCHITECT — chiusura M2 (review) e pianificazione M3

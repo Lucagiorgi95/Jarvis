@@ -10,6 +10,8 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-17 | In follow-up la frase "Hey Jarvis, …" viene trascritta con la wake word: toglierla dal testo | T-208 |
+| 2026-12-17 | A voce il 9B ha scritto "cinquanta sei" (numeri in lettere nonostante la persona v2): monitorare negli eval | T-208 |
 | 2026-12-17 | 🔴 **Linea rossa a rischio:** in 1 esecuzione su 4 il 9B ha risposto "Ho impostato la sveglia" senza strumenti. Serve una guardia di sistema (non solo prompt): verifica delle affermazioni d'azione senza ToolResult nel turno, prima del TTS → primo task di M3 | T-206 |
 | 2026-12-17 | ✅ SMISTATO (ADR-007 → T-206) — numeri a parole scritti dall'LLM = errori sistematici ("cinquisei", "Sessant'è", "diciassettemaggio"). Proposta: persona v2 con cifre, verbalizzazione deterministica nel normalizzatore TTS (M2, riusa `bench/audio_utils.number_to_words`) | T-107 |
 | 2026-12-17 | ✅ SMISTATO (ADR-007; eval in ogni task AI) — qualità qwen3.5:9b: data a parole col mese sbagliato ("diciassettemaggio"), orario detto 2 turni prima dimenticato. Misurare in T-107; provare sampling non-thinking (temp 0.7, top_p 0.8) | T-105 |
@@ -62,7 +64,8 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-206 | Normalizzazione testo per TTS + persona v2 con cifre (ADR-007) | AI | T-205 | S | ✅ |
 | T-207a | Stati vocali nell'Orchestrator, VoicePipeline, barge-in, anti-eco (motori finti) | VOICE | T-202…T-206 | M | ✅ |
 | T-207b | Composition root vocale, `jarvis run --voice`, prova reale | VOICE | T-207a | S | ✅ |
-| T-208 | Benchmark latenza end-to-end e report | QA | T-207 | S | ⬜ |
+| T-208 | Benchmark latenza end-to-end e report | QA | T-207 | S | ✅ |
+| T-209 | Latenza primo audio ≤ 1,5 s + stato THINKING fino all'audio | VOICE | T-208 | S | ⬜ |
 **Uscita M2:** "Hey Jarvis, che ore sono?" funziona a voce · P50 ≤ 1,5 s · barge-in ≤ 200 ms.
 
 ## M3 — Strumenti e sicurezza

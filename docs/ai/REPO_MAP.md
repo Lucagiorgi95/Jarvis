@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 14:53 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 14:57 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -163,4 +163,9 @@
 
 ## jarvis/voice/
 - `jarvis/voice/__init__.py` (2) — jarvis.voice: Pipeline vocale.
+- `jarvis/voice/audio_io.py` (233) — I/O audio: microfono → `AudioFrame`, `AudioClip` → altoparlante, pre-roll.
+  - resample(pcm: bytes, src_rate: int, dst_rate: int) -> np.ndarray
+  - class PreRoll: push(frame: AudioFrame) -> None; snapshot() -> list[AudioFrame]; clear() -> None
+  - class MicStream: async start() -> None; async stop() -> None; async read() -> AudioFrame
+  - class Speaker: playing() -> bool; async start() -> None; async aclose() -> None; play(clip: AudioClip) -> None; stop() -> None; async wait_done() -> None
 

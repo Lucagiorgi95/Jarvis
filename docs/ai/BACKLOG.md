@@ -53,7 +53,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 ## M2 — Voce (walking skeleton vocale)
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |
 |---|---|---|---|---|---|
-| T-201 | Audio I/O: microfono, altoparlante, pre-roll | VOICE | M1 | M | ⬜ |
+| T-201 | Audio I/O: microfono, altoparlante, pre-roll | VOICE | M1 | M | ✅ |
 | T-202 | Wake word (openWakeWord) con soglia e cooldown | VOICE | T-201 | S | ⬜ |
 | T-203 | VAD Silero ed endpointing | VOICE | T-201 | S | ⬜ |
 | T-204 | Adapter STT Parakeet (ADR-005) + vocabolario personale | VOICE | T-203 | M | ⬜ |

@@ -2,18 +2,18 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #17 · Data: 2026-12-17 · Ruolo: ARCHITECT · Task: T-108 (chiusura M1)
-Esito: ✅ completato — M1 chiusa, M2 pianificata
+Sessione: #18 · Data: 2026-12-17 · Ruolo: VOICE · Task: T-201 (audio I/O)
+Esito: ✅ completato
 
 ## Fatto
-- `docs/ai/reviews/M1.md`: criteri di uscita M1 verificati (eval 26–27/30 sotto il 90%).
-- ADR-007: l'LLM scrive cifre, il normalizzatore TTS le legge (T-206, con persona v2).
-- Card T-201…T-208 allineate ad ADR-005 (Parakeet, Kokoro, openWakeWord 0.4, Silero
-  incluso in openwakeword). Contratti v1.0 sufficienti per M2: nessun ADR di contratto.
-- Inbox smistata (M2/M3/M9; ex modelli qwen4 ~86 GB: decide l'utente).
+- `jarvis/voice/audio_io.py`: MicStream (callback PortAudio → event loop, coda con scarto
+  del più vecchio), Speaker (coda di clip, stop in un blocco da 20 ms, callback di
+  inizio/fine), PreRoll 1,5 s, resample lineare.
+- 6 test con stream finti + 1 test `audio` reale (microfono e uscita, nulla salvato).
+- pytest: filtrato il DeprecationWarning interno di sounddevice con NumPy 2.5.
 
 ## Stato dei test
-- `make check` verde: 151 passati.
+- `make check` verde: 157 passati; `pytest -m audio tests/voice` verde sull'hardware reale.
 
 ## Prossimo passo esatto
-RUOLO=VOICE · TASK=T-201 · primo passo: leggere `docs/ai/tasks/T-201.md` e la scheda voce.
+RUOLO=VOICE · TASK=T-202 · primo passo: `jarvis/voice/wake.py` con openwakeword 0.4.

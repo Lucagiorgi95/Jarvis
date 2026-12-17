@@ -68,6 +68,10 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-q -m 'not slow and not gpu and not audio and not network and not llm'"
+filterwarnings = [
+    # sounddevice imposta .shape sugli array (deprecato in NumPy 2.5): non è codice nostro
+    "ignore:Setting the shape on a NumPy array:DeprecationWarning:sounddevice",
+]
 markers = [
     "slow: test lenti (> 1 s)",
     "gpu: richiede la GPU",

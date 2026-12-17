@@ -26,7 +26,7 @@ module-root = ""
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["graphify-out"]
+extend-exclude = ["graphify-out", "*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PL"]

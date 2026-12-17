@@ -6,10 +6,8 @@
 
 ## API pubblica
 ```python
-class Nome:  # una riga: cosa fa
+class Nome:                      # una riga: cosa fa
     async def metodo(self, x: T) -> R: ...
-
-
 def funzione(a: int) -> str: ...
 ```
 

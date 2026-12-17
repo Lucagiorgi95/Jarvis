@@ -10,12 +10,15 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-17 | Finestra reale del modello dev = 131k, non 300k: allineare soglie e testi di AGENTS.md/PROJECT_BRIEF (ARCHITECT) | T-001 |
+| 2026-12-17 | `make` assente su Windows: T-002 deve scegliere tra make via winget o un task runner alternativo (es. `uv run` + script) | T-001 |
+| 2026-12-17 | GPU AMD senza CUDA: aggiungere whisper.cpp (Vulkan) ai candidati dello spike T-006 | T-001 |
 
 ## M0 — Fondamenta
 Obiettivo: repository pronto, ambiente misurato, contratti v1 congelati, modelli scelti con dati.
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |
 |---|---|---|---|---|---|
-| T-001 | Audit hardware e ambiente → ENVIRONMENT.md | DEVOPS | — | S | ⬜ |
+| T-001 | Audit hardware e ambiente → ENVIRONMENT.md | DEVOPS | — | S | ✅ |
 | T-002 | Scheletro repo e tooling (uv, ruff, mypy, pytest, pre-commit, Makefile) | DEVOPS | T-001 | M | ⬜ |
 | T-003 | Config (pydantic-settings + YAML) e logging (structlog) | CORE | T-002 | S | ⬜ |
 | T-004 | Contratti v1: eventi, interfacce, errori, stati | ARCHITECT | T-002 | M | ⬜ |

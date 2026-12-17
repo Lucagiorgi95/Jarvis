@@ -1,11 +1,11 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #9 (DEVOPS, T-007)
+Ultimo aggiornamento: 2026-12-17 — sessione #10 (CORE, T-101)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
-**Prossima: M1 — Cervello testuale**
+**M1 — Cervello testuale** · task completati 1/8 (T-101 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -22,6 +22,8 @@ Ultimo aggiornamento: 2026-12-17 — sessione #9 (DEVOPS, T-007)
 - `jarvis doctor` (3,6 s) e `scripts/setup_models.py` (idempotente, SHA-256). Ultimo doctor:
   `✅ Config · Python 3.12.3 · LLM jarvis-qwen3.5-9b-16k · num_ctx 16384 · GPU 100% VRAM ·
   audio RØDE NT-USB Mini · Kokoro + Parakeet · 97 GB liberi · porta 8765 libera`
+- LLMClient OpenAI-compatibile: streaming, tool call, timeout, retry, cancellazione
+  (`python -m jarvis.llm.smoke` reale: TTFT 546 ms).
 
 ## In lavorazione
 - —
@@ -46,9 +48,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #9 (DEVOPS, T-007)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 92/92 |
+| Test verdi | 100% | 102/102 |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. CORE — T-101 LLMClient · T-102 EventBus
+1. CORE — T-102 EventBus
 2. CORE — T-103 Orchestrator · AI — T-104 persona

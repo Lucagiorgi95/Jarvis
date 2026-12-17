@@ -1,11 +1,11 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #10 (CORE, T-101)
+Ultimo aggiornamento: 2026-12-17 — sessione #11 (CORE, T-102)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
-**M1 — Cervello testuale** · task completati 1/8 (T-101 ✅)
+**M1 — Cervello testuale** · task completati 2/8 (T-101, T-102 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -24,6 +24,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #10 (CORE, T-101)
   audio RØDE NT-USB Mini · Kokoro + Parakeet · 97 GB liberi · porta 8765 libera`
 - LLMClient OpenAI-compatibile: streaming, tool call, timeout, retry, cancellazione
   (`python -m jarvis.llm.smoke` reale: TTFT 546 ms).
+- EventBus asyncio: ordine per sottoscrittore, isolamento errori, 10.000 eventi < 1 s.
 
 ## In lavorazione
 - —
@@ -48,9 +49,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #10 (CORE, T-101)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 102/102 |
+| Test verdi | 100% | 109/109 |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. CORE — T-102 EventBus
-2. CORE — T-103 Orchestrator · AI — T-104 persona
+1. AI — T-104 persona · CORE — T-103 Orchestrator
+2. AI — T-105 ContextManager

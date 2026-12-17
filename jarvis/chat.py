@@ -15,6 +15,7 @@ from jarvis.core.config import JarvisConfig
 from jarvis.core.events import (
     AssistantMessage,
     AssistantTextDelta,
+    ConfirmationRequired,
     Event,
     StateChanged,
     UserTextInput,
@@ -37,6 +38,9 @@ class ChatView:
             self._write(event.text)
         elif isinstance(event, AssistantMessage):
             self._write("\n")
+        elif isinstance(event, ConfirmationRequired):  # la prossima riga è la risposta
+            self._write(f"\n  🔐 {event.summary}\n")
+            self.turn_over.set()
         elif isinstance(event, StateChanged) and event.new is AssistantState.IDLE:
             self.turn_over.set()
 

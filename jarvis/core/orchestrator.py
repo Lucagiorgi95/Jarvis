@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 import structlog
 
 from jarvis.core.bus import EventBus, Subscription
+from jarvis.core.confirm import ConfirmationDesk, Via
 from jarvis.core.contracts import ContextBuilder, LLMClient, ToolSpec
 from jarvis.core.errors import JarvisError
 from jarvis.core.events import (
@@ -89,6 +90,8 @@ class Orchestrator:
         execute_tool: ToolExecutor | None = None,
         max_tool_calls: int = 5,
         decision_prompt: str | None = None,
+        confirm_timeout_s: float = 20.0,
+        verify_pin: Callable[[str], bool] | None = None,
     ) -> None:
         self._bus = bus
         self._llm = llm
@@ -104,6 +107,12 @@ class Orchestrator:
         self._execute_tool = execute_tool  # ToolRouter.execute (T-302)
         self._max_tool_calls = max_tool_calls
         self._decision_prompt = decision_prompt  # passo di decisione snello (ADR-009)
+        self.confirmations = ConfirmationDesk(  # conferme L2/L3 (T-303): il ToolRouter le chiede
+            bus,
+            set_state=lambda state: self._set_state(state, None),
+            timeout_s=confirm_timeout_s,
+            verify_pin=verify_pin,
+        )
         self._state = AssistantState.IDLE
         self._turn: asyncio.Task[None] | None = None
         self._subs: list[Subscription] = []
@@ -136,14 +145,15 @@ class Orchestrator:
             await asyncio.wait({self._turn})  # non assorbe la cancellazione di chi attende
 
     async def _on_text(self, event: UserTextInput) -> None:
-        await self.submit(event.text, turn_id=event.turn_id)
+        via: Via = "hud" if event.source == "hud" else "cli"
+        await self.submit(event.text, turn_id=event.turn_id, via=via)
 
     async def _on_transcript(self, event: TranscriptReady) -> None:
         if is_stop_command(event.text):  # niente turno LLM: si ferma tutto (≤ 300 ms)
             log.info("voice_stop_command")
             self._bus.publish(CancelRequested(reason="comando vocale", turn_id=event.turn_id))
         elif event.text.strip():
-            await self.submit(event.text, turn_id=event.turn_id)
+            await self.submit(event.text, turn_id=event.turn_id, via="voice")
         elif self._state is S.TRANSCRIBING:  # niente di comprensibile: si torna a riposo
             self._set_state(S.IDLE, event.turn_id)
 
@@ -193,8 +203,11 @@ class Orchestrator:
         elif self._state is S.THINKING and not self.busy:  # risposta senza audio (vuota/errore)
             self._set_state(S.IDLE, event.turn_id)
 
-    async def submit(self, text: str, *, turn_id: UUID | None = None) -> None:
-        """Avvia un turno; se ce n'è già uno lo annulla o ignora il nuovo input."""
+    async def submit(self, text: str, *, turn_id: UUID | None = None, via: Via = "cli") -> None:
+        """Avvia un turno; se ce n'è già uno lo annulla o ignora il nuovo input. Con una
+        conferma in attesa il testo è la risposta ("sì"/"no"), non una nuova richiesta."""
+        if self.confirmations.answer(text, via):
+            return
         if self.busy:
             if not self._cancel_on_new_input:
                 log.info("input_ignored_busy")

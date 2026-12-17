@@ -1,10 +1,10 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 18:04 (dettaglio 1). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 18:13 (dettaglio 1). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
-- `jarvis/app.py` (71) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+- `jarvis/app.py` (78) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
   - class JarvisApp: async aclose()
   - build_app(cfg)
 - `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
@@ -21,7 +21,7 @@
   - render(results)
   - exit_code(results)
   - doctor()
-- `jarvis/chat.py` (131) — `jarvis chat`: chat da terminale con streaming.
+- `jarvis/chat.py` (135) — `jarvis chat`: chat da terminale con streaming.
   - class ChatView: async on_event(event)
   - class ChatSession: async ask(text); async cancel(); async command(line)
   - run_chat(cfg)
@@ -31,7 +31,7 @@
   - chat(fake)
   - run(fake, voice)
   - main()
-- `jarvis/live.py` (107) — Sessione vocale (`jarvis run --voice`): microfono → Jarvis → altoparlante, finché Ctrl+C.
+- `jarvis/live.py` (110) — Sessione vocale (`jarvis run --voice`): microfono → Jarvis → altoparlante, finché Ctrl+C.
   - class LiveView: async on_event(event)
   - async start_voice(cfg)
   - async run_voice(cfg)
@@ -79,6 +79,10 @@
   - class IntegrationsSection(_Section)
   - class JarvisConfig(BaseSettings): settings_customise_sources(settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings)
   - load(config_dir)
+- `jarvis/core/confirm.py` (117) — Conferme delle azioni L2/L3 (FR-SEC-002, T-303).
+  - parse_yes_no(text)
+  - summarize(call, spec, level)
+  - class ConfirmationDesk: pending(); async request(call, spec, decision); answer(text, via)
 - `jarvis/core/contracts.py` (232) — Contratti v1.0 tra i moduli: tipi di dati immutabili e Protocol (CONTRACTS.md §2, §5, §6).
   - class Frozen(BaseModel)
   - class AudioFrame(Frozen)
@@ -139,7 +143,7 @@
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
   - redact_secrets(_logger, _method, event_dict)
   - configure_logging(level)
-- `jarvis/core/orchestrator.py` (300) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+- `jarvis/core/orchestrator.py` (313) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
   - is_stop_command(text)
   - class Orchestrator: state(); busy(); start(); async stop(); async wait_idle(); async submit(text); async cancel_turn()
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
@@ -170,8 +174,12 @@
 
 ## jarvis/security/
 - `jarvis/security/__init__.py` (2) — jarvis.security: Permission Gate L0-L3, conferme, audit log, contenuti non fidati.
+- `jarvis/security/audit.py` (99) — Audit log append-only delle azioni L1+ (FR-SEC-003, T-303).
+  - class AuditLog: attach(bus, gate); records()
 - `jarvis/security/claims.py` (135) — Riconoscimento delle affermazioni d'azione in italiano (linea rossa, T-300).
   - is_action_claim(sentence)
+- `jarvis/security/gate.py` (56) — Permission Gate (FR-SEC-001/002, T-303): regole nel codice, non nel prompt.
+  - class PolicyGate: async check(call, spec, ctx); pop_decision(call_id); verify_pin(text)
 
 ## jarvis/skills/
 - `jarvis/skills/__init__.py` (2) — jarvis.skills: strumenti di Jarvis (skill interne e client MCP).
@@ -179,8 +187,8 @@
   - class SkillRegistry: tools(); get(tool)
   - available()
   - load_registry(cfg)
-- `jarvis/skills/router.py` (167) — ToolRouter (T-302): quali strumenti offrire al modello ed esecuzione sicura delle chiamate.
-  - class ToolRouter: tools_for(user_text); async execute(call, ctx)
+- `jarvis/skills/router.py` (171) — ToolRouter (T-302): quali strumenti offrire al modello ed esecuzione sicura delle chiamate.
+  - class ToolRouter: use_confirmer(confirm); tools_for(user_text); async execute(call, ctx)
 - `jarvis/skills/schema.py` (63) — Sottoinsieme di JSON Schema usato dagli strumenti: validazione degli schemi (all'avvio) e
   - schema_errors(schema)
   - args_errors(schema, args)

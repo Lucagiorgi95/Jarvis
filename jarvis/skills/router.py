@@ -99,6 +99,10 @@ class ToolRouter:
             t.name: _stems(f"{t.name.replace('_', ' ')} {t.description}") for t in registry.tools()
         }
 
+    def use_confirmer(self, confirm: Confirmer) -> None:
+        """Collega le conferme (create dall'Orchestrator, dopo il router)."""
+        self._confirm = confirm
+
     def tools_for(self, user_text: str) -> list[ToolSpec]:
         """Strumenti pertinenti alla richiesta (FR-TOOL-003), al massimo `top_k`, in ordine di
         registrazione. Nessuno pertinente → lista vuota: turno senza strumenti né passo di
@@ -158,7 +162,7 @@ class ToolRouter:
         if decision.verdict == "confirm" and self._confirm is not None:
             if await self._confirm(call, spec, decision):
                 return None
-            return "l'utente non ha confermato l'azione"
+            return "l'utente ha risposto no (o non ha risposto): azione annullata, non eseguita"
         return f"azione non consentita: {decision.reason or 'permesso negato'}"
 
 

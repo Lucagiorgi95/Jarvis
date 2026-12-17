@@ -1,11 +1,11 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #13 (CORE, T-103)
+Ultimo aggiornamento: 2026-12-17 — sessione #14 (AI, T-105)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
-**M1 — Cervello testuale** · task completati 4/8 (T-101…T-104 ✅)
+**M1 — Cervello testuale** · task completati 5/8 (T-101…T-105 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -26,6 +26,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #13 (CORE, T-103)
   (`python -m jarvis.llm.smoke` reale: TTFT 546 ms).
 - EventBus asyncio: ordine per sottoscrittore, isolamento errori, 10.000 eventi < 1 s.
 - Orchestrator: turno testuale in streaming, cancellazione, ripiego su errore LLM.
+- ContextManager append-only: TTFT reale 360–450 ms dal 2° turno (1° turno 1,0 s).
 - Persona originale v1 (~560 token) + loader di prompt versionati; 10 casi in `evals/persona.yaml`.
 
 ## In lavorazione
@@ -51,9 +52,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #13 (CORE, T-103)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 121/121 |
+| Test verdi | 100% | 130/130 |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. AI — T-105 ContextManager
-2. CORE — T-106 `jarvis chat`
+1. CORE — T-106 `jarvis chat`
+2. QA — T-107 valutazione v0

@@ -9,8 +9,7 @@ Contratti: vedi `docs/ai/CONTRACTS.md` (riassunto di `contracts.py`, `events.py`
 ```python
 # config.py
 def load(config_dir: Path | None = None, *, env_file: Path | None = Path(".env")) -> JarvisConfig
-class JarvisConfig  # frozen; sezioni: app, llm, runtime_context, voice, memory,
-                    # security, api, integrations (vedi config/default.yaml)
+class JarvisConfig  # frozen; sezioni come in config/default.yaml
 # logging.py
 def configure_logging(level="INFO", *, module_levels=None, log_file=None, console=True) -> None
 def redact_secrets(logger, method, event_dict) -> event_dict   # processor structlog
@@ -23,31 +22,28 @@ class Subscription:  async def unsubscribe(self) -> None
 class Orchestrator(bus, llm: LLMClient, context: ContextBuilder, *, max_tokens=512,
                    temperature=0.6, cancel_on_new_input=True)
     def start(); async def stop(); async def submit(text, *, turn_id=None)
-    async def cancel_turn(); async def wait_idle(); state: AssistantState; busy: bool
-FALLBACK_TEXT  # messaggio di ripiego se l'LLM fallisce
+    async def cancel_turn(); async def wait_idle(); state; busy   # + FALLBACK_TEXT
 # errors.py
 JarvisError → ConfigError(key) · ExternalServiceError(service, recoverable)
             · PermissionDenied · ToolTimeout · ContractViolation
 ```
 
 ## Configurazione
-Ordine (l'ultimo vince): `config/default.yaml` → `config/local.yaml` → `.env` →
-variabili `JARVIS__SEZIONE__CHIAVE` (es. `JARVIS__VOICE__VAD__SILENCE_MS=900`).
-Cartella alternativa: `JARVIS_CONFIG_DIR`. Chiavi sconosciute = errore. Segreti: `SecretStr`.
+`default.yaml` → `local.yaml` → `.env` → env `JARVIS__SEZIONE__CHIAVE` (l'ultimo vince);
+cartella: `JARVIS_CONFIG_DIR`. Chiavi sconosciute = errore. Segreti: `SecretStr`.
+
+## Comportamento
+- Bus: handler che fallisce → `ErrorOccurred(module=nome)`; coda piena → `droppable` scarta il
+  più vecchio, gli altri vanno in overflow ordinato. Orchestrator: `UserTextInput`,
+  `TranscriptReady`, `CancelRequested` → `StateChanged`, `AssistantTextDelta`, `AssistantMessage`
+  (o `ErrorOccurred` + ripiego); `context.record()` dopo la risposta, mai su turno annullato.
 
 ## Log
-- `log = structlog.get_logger(__name__)`; console leggibile + `app.log_file` JSONL (5 × 5 MB).
-- Oscurate le chiavi `token|password|secret|key|pin|authorization` come parola intera
-  (`api_key`, `access_token`), non i conteggi (`max_tokens`). `SecretStr` sempre oscurato.
+`structlog.get_logger(__name__)`; console + `app.log_file` JSONL (5 × 5 MB). Oscurate le chiavi
+`token|password|secret|key|pin|authorization` come parola intera (non `max_tokens`).
 
 ## Dipendenze
-- interne: nessuna (è la base)
-- esterne: pydantic, pydantic-settings, pyyaml, structlog (tutte MIT/BSD)
+- interne: nessuna (è la base) · esterne: pydantic, pydantic-settings, pyyaml, structlog
 
 ## Limiti noti / TODO
-- Nessun hot reload della config (fuori ambito T-003).
-- Orchestrator: consuma UserTextInput/TranscriptReady/CancelRequested; pubblica StateChanged,
-  AssistantTextDelta, AssistantMessage, ErrorOccurred. `context.record()` dopo la risposta;
-  turno annullato → nessun messaggio salvato. Tool call ignorate fino a M3 (stato ACTING).
-- Bus: eccezione di un handler → `ErrorOccurred(module=nome, recoverable=True)`; coda piena →
-  eventi `droppable` scartano il più vecchio, gli altri vanno in overflow ordinato (timeout 0,5 s).
+- Nessun hot reload della config. Orchestrator: tool call ignorate fino a M3 (stato ACTING).

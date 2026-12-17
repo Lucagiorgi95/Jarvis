@@ -10,6 +10,7 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-17 | Qualità qwen3.5:9b: data a parole col mese sbagliato ("diciassettemaggio"), orario detto 2 turni prima dimenticato. Misurare in T-107; provare sampling non-thinking (temp 0.7, top_p 0.8) | T-105 |
 | 2026-12-17 | ✅ FATTO — Finestra reale del modello dev = 131k: soglie riallineate in AGENTS.md, BRIEF, ADR-002 | T-001 |
 | 2026-12-17 | ✅ FATTO — `make` installato (GNU Make 4.4.1 via winget): T-002 può usare il Makefile | T-001 |
 | 2026-12-17 | Ex modelli dev `qwen4:35b` (~86 GB su C:) non più usati: l'utente decide se rimuoverli | T-008 |
@@ -42,7 +43,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-102 | EventBus asyncio tipizzato | CORE | T-004 | S | ✅ |
 | T-103 | Orchestrator: macchina a stati e turno di dialogo | CORE | T-101, T-102 | M | ✅ |
 | T-104 | Persona Jarvis e prompt versionati | AI | T-004 | S | ✅ |
-| T-105 | ContextManager runtime: budget, finestra mobile, riassunto | AI | T-101, T-104 | M | ⬜ |
+| T-105 | ContextManager runtime: budget, finestra mobile, riassunto | AI | T-101, T-104 | M | ✅ |
 | T-106 | CLI `jarvis chat` con streaming | CORE | T-103, T-105 | S | ⬜ |
 | T-107 | Harness di valutazione v0 + 30 dialoghi golden | QA | T-106 | M | ⬜ |
 | T-108 | Chiusura M1 (review, debito tecnico) e pianificazione M2 | ARCHITECT | T-101…T-107 | S | ⬜ |

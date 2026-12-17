@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 17:08 (dettaglio 1). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 17:12 (dettaglio 1). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -63,7 +63,7 @@
 - `jarvis/core/bus.py` (173) — EventBus asyncio in-process: publish non bloccante, una coda e un task per sottoscrittore.
   - class Subscription: name(); async unsubscribe()
   - class EventBus: subscribe(event_type, handler); publish(event); async close(timeout_s)
-- `jarvis/core/config.py` (196) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
+- `jarvis/core/config.py` (201) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
   - class AppSection(_Section)
   - class LLMSection(_Section)
   - class RuntimeContextSection(_Section)
@@ -73,6 +73,7 @@
   - class VoiceSection(_Section)
   - class MemorySection(_Section)
   - class SecuritySection(_Section)
+  - class SkillsSection(_Section)
   - class ApiSection(_Section)
   - class IntegrationToggle(_Section)
   - class IntegrationsSection(_Section)
@@ -170,6 +171,19 @@
 
 ## jarvis/skills/
 - `jarvis/skills/__init__.py` (2) — jarvis.skills: strumenti di Jarvis (skill interne e client MCP).
+- `jarvis/skills/registry.py` (79) — Registro delle skill: discovery dei moduli in `jarvis/skills/builtin`, validazione all'avvio.
+  - class SkillRegistry: tools(); get(tool)
+  - available()
+  - load_registry(cfg)
+- `jarvis/skills/schema.py` (63) — Sottoinsieme di JSON Schema usato dagli strumenti: validazione degli schemi (all'avvio) e
+  - schema_errors(schema)
+  - args_errors(schema, args)
+
+## jarvis/skills/builtin/  ❌ manca README.md (scheda modulo)
+- `jarvis/skills/builtin/__init__.py` (2) — Skill interne: un modulo per skill, con `create(cfg) -> Skill` (vedi `registry.py`).
+- `jarvis/skills/builtin/ping.py` (34) — Skill d'esempio (L0): verifica che il percorso degli strumenti funzioni. Non attiva.
+  - class PingSkill: tools(); async execute(tool, args, ctx)
+  - create(cfg)
 
 ## jarvis/voice/
 - `jarvis/voice/__init__.py` (2) — jarvis.voice: Pipeline vocale.

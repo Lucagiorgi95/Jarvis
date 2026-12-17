@@ -62,6 +62,9 @@ security:
   confirm_timeout_s: 20.0
   l3_enabled: false            # azioni distruttive disattivate di default
 
+skills:
+  enabled: []                  # es. [clock, calc, timer]: moduli in jarvis/skills/builtin
+
 api:
   host: 127.0.0.1              # solo locale
   port: 8765

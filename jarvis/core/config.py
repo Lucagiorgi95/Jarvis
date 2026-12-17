@@ -106,6 +106,10 @@ class SecuritySection(_Section):
     pin: SecretStr | None = None
 
 
+class SkillsSection(_Section):
+    enabled: list[str] = []  # moduli di jarvis/skills/builtin da attivare (FR-TOOL-002)
+
+
 class ApiSection(_Section):
     host: str = "127.0.0.1"
     port: int = Field(8765, ge=1024, le=65535)
@@ -136,6 +140,7 @@ class JarvisConfig(BaseSettings):
     voice: VoiceSection = VoiceSection()
     memory: MemorySection = MemorySection()
     security: SecuritySection = SecuritySection()
+    skills: SkillsSection = SkillsSection()
     api: ApiSection = ApiSection()
     integrations: IntegrationsSection = IntegrationsSection()
 

@@ -1,0 +1,102 @@
+[project]
+name = "jarvis"
+version = "0.1.0"
+description = "J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.5",
+    "structlog>=26.1.0",
+    "typer>=0.29.4",
+]
+
+[project.scripts]
+jarvis = "jarvis.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["graphify-out"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PL"]
+ignore = ["PLR2004", "PLR0913", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "S101"]
+"tools/**" = ["PLR0912", "PLR0915"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["jarvis"]
+warn_unused_configs = true
+check_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q -m 'not slow and not gpu and not audio and not network and not llm'"
+markers = [
+    "slow: test lenti (> 1 s)",
+    "gpu: richiede la GPU",
+    "audio: richiede dispositivi audio reali",
+    "network: richiede la rete",
+    "llm: richiede un server LLM reale",
+]
+
+[tool.coverage.run]
+source = ["jarvis"]
+branch = true
+
+[tool.importlinter]
+root_package = "jarvis"
+
+[[tool.importlinter.contracts]]
+name = "I moduli pari non si importano tra loro (solo tramite jarvis.core)"
+type = "independence"
+modules = [
+    "jarvis.llm", "jarvis.brain", "jarvis.voice", "jarvis.memory",
+    "jarvis.skills", "jarvis.security", "jarvis.api", "jarvis.scheduler",
+]
+
+[[tool.importlinter.contracts]]
+name = "jarvis.core non dipende da nessun altro modulo"
+type = "forbidden"
+source_modules = ["jarvis.core"]
+forbidden_modules = [
+    "jarvis.llm", "jarvis.brain", "jarvis.voice", "jarvis.memory", "jarvis.skills",
+    "jarvis.security", "jarvis.api", "jarvis.scheduler", "jarvis.app", "jarvis.cli",
+]
+
+[[tool.importlinter.contracts]]
+name = "Solo la composition root (app, cli) importa tutto"
+type = "forbidden"
+source_modules = [
+    "jarvis.llm", "jarvis.brain", "jarvis.voice", "jarvis.memory",
+    "jarvis.skills", "jarvis.security", "jarvis.api", "jarvis.scheduler",
+]
+forbidden_modules = ["jarvis.app", "jarvis.cli"]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.18",
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "types-pyyaml>=6.0.12.20261217",
+]

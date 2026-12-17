@@ -9,6 +9,7 @@ Perche': l'IA si orienta leggendo questa mappa (pochi k token) invece di aprire 
 Una riga per file, firme pubbliche, avvisi su file troppo lunghi e schede README mancanti.
 Se la mappa supera il budget, riduce il dettaglio per livelli (argomenti -> metodi -> file).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -35,10 +36,13 @@ def _signature(fn: ast.FunctionDef | ast.AsyncFunctionDef, detail: int) -> str:
         fargs = fn.args
         if fargs.args and fargs.args[0].arg in ("self", "cls"):
             fargs = ast.arguments(
-                posonlyargs=fargs.posonlyargs, args=fargs.args[1:], vararg=fargs.vararg,
-                kwonlyargs=fargs.kwonlyargs, kw_defaults=fargs.kw_defaults,
-                kwarg=fargs.kwarg, defaults=fargs.defaults[-len(fargs.args[1:]):]
-                if fargs.args[1:] else [],
+                posonlyargs=fargs.posonlyargs,
+                args=fargs.args[1:],
+                vararg=fargs.vararg,
+                kwonlyargs=fargs.kwonlyargs,
+                kw_defaults=fargs.kw_defaults,
+                kwarg=fargs.kwarg,
+                defaults=fargs.defaults[-len(fargs.args[1:]) :] if fargs.args[1:] else [],
             )
         args = ast.unparse(fargs)
         if len(args) > 90:
@@ -97,7 +101,8 @@ def build(repo: pathlib.Path, root: str, extras: list[str], detail: int) -> str:
     stamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     parts = [
         "# REPO MAP",
-        f"> Generato da `tools/repo_map.py` il {stamp} (dettaglio {detail}). Non modificare a mano.",
+        f"> Generato da `tools/repo_map.py` il {stamp} (dettaglio {detail}). "
+        "Non modificare a mano.",
         "> Formato: `file` (righe) — docstring; sotto, simboli pubblici.",
         "",
     ]

@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-207a
+**Stato.** in sviluppo — ultimo task: T-207b
 
 ## API pubblica
 ```python
@@ -10,13 +10,10 @@
 MicStream(*, device=None, queue_size=64, stream_factory=None)  # 16 kHz int16, frame 80 ms
     start(); stop(); read() -> AudioFrame; async for; dropped; overflows
 Speaker(*, device=None, sample_rate=24000, block_ms=20, on_start=None, on_finish=None)
-    start(); aclose(); play(clip); stop() (silenzio dal blocco dopo); wait_done(); playing
-PreRoll(seconds=1.5).push/snapshot/clear · resample(pcm, src, dst) · chime() (sounds.py)
-# wake.py — openWakeWord 0.4 hey_jarvis, ~2,2 ms/frame
-OpenWakeWordDetector(wake_word="hey_jarvis")             # WakeWordDetector
+    start(); aclose(); play(clip); stop(); wait_done(); playing · PreRoll, resample, chime
+# wake.py — openWakeWord 0.4 hey_jarvis, ~2,2 ms/frame; OpenWakeWordDetector(wake_word)
 WakeLoop(detector, bus, *, threshold=0.4, cooldown_s=2.0).feed(frame) -> bool; active
-# vad.py — Silero v4 (ONNX di openwakeword), ~0,5 ms/frame
-SileroVAD(model_path=None, chunk=640)                    # VoiceActivityDetector
+# vad.py — Silero v4 (ONNX di openwakeword), ~0,5 ms/frame; SileroVAD(model_path=None)
 Endpointer(vad, bus, *, threshold=0.5, silence_ms=700, max_utterance_s=15, no_speech_timeout_s=5)
     arm(preroll=None); disarm(); feed(frame) -> EndpointState (idle|waiting|speech|ended|timeout)
 # stt.py — Parakeet TDT 0.6B v3 (onnx-asr, CPU), solo file locali
@@ -24,7 +21,7 @@ ParakeetSTT(model, snapshot, *, vocabulary=None).warm_up()/transcribe(clip)   # 
 SttWorker(engine, bus).start()/stop()   # SpeechEnded → TranscriptReady (anche vuoto)
 local_snapshot(cache_dir, repo_id) -> Path · apply_vocabulary(text, vocab, 0.85) -> str
 # tts.py — Kokoro v1.0 im_nicola (kokoro-onnx, CPU, 24 kHz), prima proposizione ~0,7 s
-KokoroTTS(model_dir, *, lang="it", speed=1.0)   # TTSEngine, un clip per testo
+KokoroTTS(model_dir, *, lang="it", speed=1.0).warm_up(voice)   # TTSEngine, un clip per testo
 SpeechWorker(engine, sink, bus, *, voice, normalize=str.strip).start()/aclose()/say(t)/stop()
 ClauseSplitter().feed(delta)/flush()/reset()   # clauses.py: . ! ? … ; : e virgola oltre 12 parole
 # normalize.py / numbers_it.py — testo per il TTS (ADR-007), funzioni pure
@@ -32,18 +29,21 @@ normalize_it(text) -> str   # numeri, orari, date, €, %, unità, ordinali, sig
 number_to_words(n) -> str   # 0 – 999 miliardi: "ventitré", "centotto", "duemilaventisei"
 # pipeline.py — frame → wake word o cattura; barge-in; anti-eco half-duplex
 VoicePipeline(bus, frames, wake, endpointer, *, chime=None, follow_up_s=0, deaf_s=0.3).process(f)
+# runtime.py — composizione; sources.py: frames_from_pcm(pcm, realtime=True) per test/benchmark
+load_engines(cfg) -> VoiceEngines (bloccante, ~9 s con warm-up) · VoiceRuntime(cfg, bus, engines,
+    *, frames=None, sink=None).start()/aclose()   # None = microfono / altoparlante veri
 ```
 
 ## Eventi
-- Consuma: `SpeechEnded` (SttWorker); `AssistantTextDelta`, `AssistantMessage`, `SpeakRequest`,
-  `CancelRequested` (SpeechWorker); i frame arrivano da MicStream via `feed()`.
-- Produce: `WakeWordDetected`, `SpeechStarted`, `SpeechEnded(clip)`, `TranscriptReady`.
+- Consuma: `SpeechEnded`; delta/messaggi, `SpeakRequest`, `CancelRequested`, `BargeIn`, `StateChanged`.
+- Produce: `WakeWordDetected`, `Speech*`, `TranscriptReady`, `BargeIn`, `Playback*`.
 
 ## Dipendenze
-- `jarvis.core`; extra `voice`: sounddevice, numpy, onnxruntime, openwakeword, onnx-asr, kokoro-onnx.
-- Modelli: Parakeet TDT v3 © NVIDIA CC BY 4.0; hey_jarvis CC BY-NC-SA 4.0 (uso personale).
+- `jarvis.core`; extra `voice` (sounddevice, onnxruntime, openwakeword, onnx-asr, kokoro-onnx).
+  Parakeet © NVIDIA CC BY 4.0; hey_jarvis CC BY-NC-SA 4.0 (uso personale).
 
 ## Limiti noti / TODO
-- Misure (Ryzen 5 3600): microfono CPU ~0%; STT WER 3,7% sintetico, 0,27 s/frase, carico 7 s.
+- Ryzen 5 3600: mic CPU ~0%; STT WER 3,7% sintetico, 0,27 s/frase, carico 7 s.
 - Wake word sintetica 7/8 a 0,4: soglia da tarare sulla voce dell'utente (T-006).
-- Composizione e `jarvis run --voice`: T-207b. SpeechWorker pubblica PlaybackStarted/Finished.
+- Prova reale (wav sintetici): fine parlato → primo audio 3,1 s; Kokoro 1,6 s nel processo vs
+  0,9 s isolato → da ottimizzare in T-208.

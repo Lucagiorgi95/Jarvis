@@ -1,10 +1,10 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 15:31 (dettaglio 1). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 15:41 (dettaglio 1). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
-- `jarvis/app.py` (57) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+- `jarvis/app.py` (58) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
   - class JarvisApp: async aclose()
   - build_app(cfg)
 - `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
@@ -25,12 +25,17 @@
   - class ChatView: async on_event(event)
   - class ChatSession: async ask(text); async cancel(); async command(line)
   - run_chat(cfg)
-- `jarvis/cli.py` (67) — Riga di comando `jarvis`.
+- `jarvis/cli.py` (85) — Riga di comando `jarvis`.
   - version()
   - doctor()
   - chat(fake)
-  - run(fake)
+  - run(fake, voice)
   - main()
+- `jarvis/live.py` (107) — Sessione vocale (`jarvis run --voice`): microfono → Jarvis → altoparlante, finché Ctrl+C.
+  - class LiveView: async on_event(event)
+  - async start_voice(cfg)
+  - async run_voice(cfg)
+  - run_live(cfg)
 
 ## jarvis/api/
 - `jarvis/api/__init__.py` (2) — jarvis.api: API locale FastAPI + WebSocket per l'HUD.
@@ -176,14 +181,20 @@
   - number_to_words(n)
 - `jarvis/voice/pipeline.py` (106) — Pipeline vocale: microfono → wake word / cattura della frase; barge-in e anti-eco.
   - class VoicePipeline: start(); async stop(); async process(frame)
+- `jarvis/voice/runtime.py` (123) — Composizione della voce: motori reali (o finti) + microfono, altoparlante e worker.
+  - class VoiceEngines
+  - load_engines(cfg)
+  - class VoiceRuntime: async start(); async aclose()
 - `jarvis/voice/sounds.py` (27) — Suoni di sistema generati in codice (nessun asset esterno né protetto da copyright).
   - chime(sample_rate, volume)
+- `jarvis/voice/sources.py` (32) — Sorgenti di frame alternative al microfono (file, test, benchmark).
+  - async frames_from_pcm(pcm)
 - `jarvis/voice/stt.py` (129) — STT: Parakeet TDT 0.6B v3 via onnx-asr su CPU (ADR-005), solo file locali.
   - local_snapshot(cache_dir, repo_id)
   - class ParakeetSTT: warm_up(); async transcribe(clip); close()
   - class SttWorker: start(); async stop()
-- `jarvis/voice/tts.py` (185) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
-  - class KokoroTTS: async synthesize(text); close()
+- `jarvis/voice/tts.py` (189) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
+  - class KokoroTTS: warm_up(voice); async synthesize(text); close()
   - class AudioSink(Protocol): play(clip); stop(); async wait_done()
   - class SpeechWorker: start(); async aclose(); say(text); async stop()
 - `jarvis/voice/vad.py` (163) — VAD Silero (ONNX incluso in openwakeword) ed endpointing della frase dell'utente.

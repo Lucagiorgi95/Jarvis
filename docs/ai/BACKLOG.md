@@ -61,7 +61,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-205 | Adapter TTS Kokoro con streaming per proposizione | VOICE | T-201 | M | ✅ |
 | T-206 | Normalizzazione testo per TTS + persona v2 con cifre (ADR-007) | AI | T-205 | S | ✅ |
 | T-207a | Stati vocali nell'Orchestrator, VoicePipeline, barge-in, anti-eco (motori finti) | VOICE | T-202…T-206 | M | ✅ |
-| T-207b | Composition root vocale, `jarvis run --voice`, prova reale | VOICE | T-207a | S | ⬜ |
+| T-207b | Composition root vocale, `jarvis run --voice`, prova reale | VOICE | T-207a | S | ✅ |
 | T-208 | Benchmark latenza end-to-end e report | QA | T-207 | S | ⬜ |
 **Uscita M2:** "Hey Jarvis, che ore sono?" funziona a voce · P50 ≤ 1,5 s · barge-in ≤ 200 ms.
 

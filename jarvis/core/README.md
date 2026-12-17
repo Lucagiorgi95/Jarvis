@@ -2,9 +2,10 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Contratti, eventi, errori, config, logging, EventBus e Orchestrator: il nucleo da cui dipendono tutti gli altri moduli.
-**Stato.** in sviluppo — ultimo task: T-003
+**Stato.** in sviluppo — ultimo task: T-004 (contratti v1.0 congelati)
 
 ## API pubblica
+Contratti: vedi `docs/ai/CONTRACTS.md` (riassunto di `contracts.py`, `events.py`, `states.py`).
 ```python
 # config.py
 def load(config_dir: Path | None = None, *, env_file: Path | None = Path(".env")) -> JarvisConfig
@@ -34,4 +35,4 @@ Cartella alternativa: `JARVIS_CONFIG_DIR`. Chiavi sconosciute = errore. Segreti:
 
 ## Limiti noti / TODO
 - Nessun hot reload della config (fuori ambito T-003).
-- Contratti, eventi, EventBus e Orchestrator: T-004, T-102, T-103.
+- EventBus e Orchestrator: T-102, T-103.

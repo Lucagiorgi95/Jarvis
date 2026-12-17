@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 13:39 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 13:42 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -32,6 +32,33 @@
   - class IntegrationsSection(_Section)
   - class JarvisConfig(BaseSettings): settings_customise_sources(settings_cls: type[BaseSettings], init_settings: PydanticBaseSettingsSource, env_settin...) -> tuple[PydanticBaseSettingsSource, ...]
   - load(config_dir: Path | None=None, *, env_file: Path | None=Path('.env')) -> JarvisConfig
+- `jarvis/core/contracts.py` (232) — Contratti v1.0 tra i moduli: tipi di dati immutabili e Protocol (CONTRACTS.md §2, §5, §6).
+  - class Frozen(BaseModel)
+  - class AudioFrame(Frozen)
+  - class AudioClip(Frozen): duration_s() -> float
+  - class Transcript(Frozen)
+  - class PermissionLevel(IntEnum)
+  - class ToolSpec(Frozen)
+  - class ToolCall(Frozen)
+  - class ToolResult(Frozen)
+  - class ToolContext(Frozen)
+  - class Decision(Frozen)
+  - class ChatMessage(Frozen)
+  - class TextDelta(Frozen)
+  - class ToolCallChunk(Frozen)
+  - class StreamDone(Frozen)
+  - class MemoryKind(StrEnum)
+  - class MemoryItem(Frozen)
+  - class MemoryHit(Frozen)
+  - class LLMClient(Protocol): stream_chat(messages: list[ChatMessage], tools: list[ToolSpec] | None=None, *, max_tokens: int=512,...) -> AsyncIterator[LLMChunk]; count_tokens(text: str) -> int
+  - class STTEngine(Protocol): async transcribe(clip: AudioClip, *, language: str='it', hint: str | None=None) -> Transcript
+  - class TTSEngine(Protocol): synthesize(text: str, *, voice: str) -> AsyncIterator[AudioClip]
+  - class WakeWordDetector(Protocol): score(frame: AudioFrame) -> float; reset() -> None
+  - class VoiceActivityDetector(Protocol): speech_prob(frame: AudioFrame) -> float; reset() -> None
+  - class Skill(Protocol): tools() -> list[ToolSpec]; async execute(tool: str, args: dict[str, Any], ctx: ToolContext) -> ToolResult
+  - class MemoryStore(Protocol): async add(item: MemoryItem) -> str; async search(query: str, *, k: int=5, kinds: set[MemoryKind] | None=None) -> list[MemoryHit]; async forget(item_id: str) -> bool
+  - class PermissionGate(Protocol): async check(call: ToolCall, spec: ToolSpec, ctx: ToolContext) -> Decision
+  - class ContextBuilder(Protocol): async build(user_text: str, *, tools: list[ToolSpec]) -> list[ChatMessage]; async record(user_text: str, assistant_text: str) -> None
 - `jarvis/core/errors.py` (40) — Gerarchia degli errori di Jarvis (CONTRACTS.md §7).
   - class JarvisError(Exception)
   - class ConfigError(JarvisError)
@@ -39,9 +66,34 @@
   - class PermissionDenied(JarvisError)
   - class ToolTimeout(JarvisError)
   - class ContractViolation(JarvisError)
+- `jarvis/core/events.py` (149) — Eventi dell'EventBus (CONTRACTS.md §3). Immutabili, serializzabili in JSON.
+  - class Event(Frozen)
+  - class WakeWordDetected(Event)
+  - class SpeechStarted(Event)
+  - class SpeechEnded(Event)
+  - class TranscriptReady(Event)
+  - class UserTextInput(Event)
+  - class StateChanged(Event)
+  - class AssistantTextDelta(Event)
+  - class AssistantMessage(Event)
+  - class ToolCallRequested(Event)
+  - class ConfirmationRequired(Event)
+  - class ConfirmationResolved(Event)
+  - class ToolCallCompleted(Event)
+  - class SpeakRequest(Event)
+  - class PlaybackStarted(Event)
+  - class PlaybackFinished(Event)
+  - class BargeIn(Event)
+  - class CancelRequested(Event)
+  - class ProactiveNotice(Event)
+  - class ErrorOccurred(Event)
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
   - redact_secrets(_logger: Any, _method: str, event_dict: MutableMapping[str, Any]) -> MutableMapping[str, Any]
   - configure_logging(level: str='INFO', *, module_levels: Mapping[str, str] | None=None, log_file: Path | No...) -> None
+- `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
+  - class AssistantState(StrEnum)
+  - can_transition(old: AssistantState, new: AssistantState) -> bool
+  - check_transition(old: AssistantState, new: AssistantState) -> None
 
 ## jarvis/llm/
 - `jarvis/llm/__init__.py` (2) — jarvis.llm: client verso il server LLM locale (API compatibile OpenAI).

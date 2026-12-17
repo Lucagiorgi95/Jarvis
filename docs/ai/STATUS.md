@@ -1,10 +1,10 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #4 (DEVOPS, T-002)
+Ultimo aggiornamento: 2026-12-17 — sessione #5 (CORE, T-003)
 
 ## Milestone corrente
-**M0 — Fondamenta** · task completati 3/8 (T-001, T-002, T-008 ✅)
+**M0 — Fondamenta** · task completati 4/8 (T-001, T-002, T-003, T-008 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -13,6 +13,8 @@ Ultimo aggiornamento: 2026-12-17 — sessione #4 (DEVOPS, T-002)
 - Sviluppo con Claude Code (ADR-006): il runtime resta locale, GPU tutta per Jarvis.
 - Scheletro del repo: pacchetto `jarvis` (9 moduli vuoti), `make check` verde (ruff, mypy,
   import-linter con 3 contratti, pytest, ctx_budget), CLI `jarvis version`, REPO_MAP generata.
+- Config tipizzata (`config/default.yaml` → local → .env → env) con `ConfigError` sul percorso;
+  log structlog console + JSONL con rotazione e oscuramento dei segreti.
 
 ## In lavorazione
 - —
@@ -34,10 +36,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #4 (DEVOPS, T-002)
 | Fine parlato → primo audio (P50) | ≤ 1,5 s | n/d |
 | TTFT LLM, contesto 8k | ≤ 600 ms | n/d |
 | Selezione corretta degli strumenti | ≥ 95% | n/d |
-| Test verdi | 100% | 11/11 |
+| Test verdi | 100% | 22/22 |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. CORE — T-003 config e logging
-2. ARCHITECT — T-004 contratti v1
-3. AI — T-005 spike LLM · VOICE — T-006 spike voce
+1. ARCHITECT — T-004 contratti v1
+2. AI — T-005 spike LLM · VOICE — T-006 spike voce

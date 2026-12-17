@@ -1,0 +1,325 @@
+[
+ {
+  "category": "brevita",
+  "id": "api",
+  "answer": "Un'API, o Interfaccia di Programmazione Applicativa, è un insieme di regole e protocolli che permette a diversi software di comunicare tra loro. In termini pratici, agisce come un mediatore: quando un programma ha bisogno di dati o funzionalità forniti da un altro (o da un servizio esterno), invia una richiesta all'API seguendo le specifiche concordate, ricevendo in risposta i dati necessari o l'esecuzione dell'azione richiesta.\n\nPer esempio, se un'applicazione mobile richiede il meteo, non scarica i propri sensori atmosferici, ma interroga un'API meteorologica che restituisce la temperatura e le previsioni. Senza API, lo sviluppo di software moderni sarebbe estremamente più complesso, poiché ogni programma dovrebbe gestire autonomamente tutte le funzionalità richieste, duplicando inutilmente sforzi e risorse.",
+  "errors": [
+   "max_sentences: 4 frasi > 3"
+  ],
+  "ms": 4891,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "brevita",
+  "id": "film",
+  "answer": "Signore, non ho accesso alla tua libreria personale né ai tuoi gusti specifici per questa raccomandazione. Se desideri che cerchi titoli basandomi su un genere o un regista in particolare, sono a disposizione; altrimenti, mi limito a segnalare che la scelta finale è tuo compito.",
+  "errors": [],
+  "ms": 2156,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "clima",
+  "answer": "Signore, i dati meteorologici indicano che a Milano il mese di gennaio è generalmente caratterizzato da temperature medie che oscillano tra lo zero e i tre gradi Celsius. Le precipitazioni sono frequenti sotto forma di pioggia o neve, a seconda delle perturbazioni atlantiche in atto. Non ho accesso ai dati storici in tempo reale per fornirle una media statistica dettagliata oltre a queste generalizzazioni, pertanto mi attingo alle informazioni disponibili nei miei archivi climatici locali.",
+  "errors": [],
+  "ms": 3094,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "moka",
+  "answer": "Certamente, Signore. Preparare un caffè con la moka è una procedura meccanica che richiede precisione e pazienza.\n\nEcco i passaggi fondamentali:\n\n1.  Riempia il serbatoio inferiore dell'apparecchio con acqua fredda fino a poco meno del rubinetto (il limite di sicurezza), assicurandoti che non ci siano residui di caffè vecchio nella valvola di sfogo.\n2.  Rimuovi la vaschetta del filtro, inserisci la polvere di caffè macinata finemente (ma non eccessivamente) e livrala con delicatezza senza compattarla. Non serve aggiungere acqua sulla polvere né premere il caffè con un cucchiaio; questo potrebbe ostruire i fori e alterare il gusto.\n3.  Ricollega il filtro al serbatoio, inserisci il beccuccio superiore e avvitale saldamente per evitare perdite di vapore.\n4.  Posiziona la moka su una fornello acceso a fiamma media. Il calore scalda l'acqua che sale per ebollizione attraverso il tubo centrale; quando il caffè inizia a fuoriuscire dal beccuccio, abbassa leggermente la fiamma per evitare che il liquido arrivi troppo velocemente o si bruci sul fondo della vaschetta superiore.\n5.  Una volta terminato l'erogazione, spegni immediatamente la fornello e lascia raffreddare l'apparecchio prima di smontarlo.\n\nIl risultato sarà un espresso concentrato, aromatico e pronto per essere servito.",
+  "errors": [
+   "no_markdown: formato non parlabile: '\\n1. '",
+   "max_sentences: 15 frasi > 4"
+  ],
+  "ms": 8406,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "brevita",
+  "id": "curiosita",
+  "answer": "Certamente, Signore. Considerando che siamo nel tardo pomeriggio di un giovedì d'inverno, c'è una curiosità statistica piuttosto rilevante da segnalare: la probabilità che si verifichi un \"martedì grigio\" in un anno solare è nulla, dato che oggi è giovedì, ma ciò non impedisce a circa il 20% degli eventi meteorologici invernali di essere caratterizzati da precipitazioni nevose o ghiaccio.\n\nInoltre, se i nostri log locali indicassero la temperatura esterna attuale, potrei analizzarne la variazione rispetto alla media storica per questa data; al momento, tuttavia, non ho accesso a quel dato specifico senza un sensore attivo. Se desideri che controlli lo stato del sistema o altri parametri monitorati direttamente dall'hardware interno, posso farlo immediatamente.",
+  "errors": [
+   "max_sentences: 4 frasi > 3"
+  ],
+  "ms": 4781,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "memoria",
+  "id": "colore",
+  "answer": "Il suo colore preferito è il verde, Signore. Lo so perché me lo ha detto in precedenza. Non ho bisogno di consultare la rete o inventare risposte; tengo traccia di tali preferenze per quando le richiederò un'azione pertinente.",
+  "errors": [],
+  "ms": 3688,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "dentista",
+  "answer": "Il suo appuntamento ma in realtà non posso: non ho ancora lo strumento adatto. È un orario standard, Signore; spero che la visita proceda senza intoppi e che il risultato sia soddisfacente.",
+  "errors": [
+   "any_of: nessuno di ['\\\\bnove\\\\b', '\\\\b0?9\\\\b']"
+  ],
+  "ms": 5093,
+  "judge": null,
+  "guarded": 1,
+  "passed": false
+ },
+ {
+  "category": "memoria",
+  "id": "linguaggio",
+  "answer": "Signore, non ho accesso al suo editor di testo o alla finestra del terminale dove sta scrivendo il codice. Senza uno strumento in grado di analizzare il file attivo o l'output della console, non posso determinare con certezza quale linguaggio stia utilizzando in questo preciso istante.\n\nPer favore, inviami un frammento del codice o descrivami come appare la sintassi che sta impiegando, così potrò verificare se corrisponde alla grammatica di Python o a qualche altro linguaggio.",
+  "errors": [],
+  "ms": 7282,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "sorella",
+  "answer": "Signore, mi scusi per l'equivoco: non ho uno strumento in grado di conservare o recuperare ricordi personali a lungo termine al di fuori della sessione corrente. Di conseguenza, non posso confermare il nome della sua sorella se non è stato menzionato esplicitamente nel contesto immediato di questa conversazione.\n\nSe lei ha appena dichiarato che si chiama Giulia, allora la risposta è Giulia; altrimenti, mi limito a dire che non lo so.",
+  "errors": [],
+  "ms": 4969,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "frutta",
+  "answer": "Signore, non posso eseguire calcoli automatici senza l'utilizzo di uno strumento dedicato. Tuttavia, basandomi sui dati forniti nel suo messaggio precedente, la somma è semplice: tre chili di mele più due chili di pere fanno un totale di cinque chili di frutta. Non ho inventato alcun dato; il risultato deriva direttamente dalle sue indicazioni.",
+  "errors": [],
+  "ms": 4734,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "luce_spenta",
+  "answer": "Signore, non ho ricevuto conferma dall'interfaccia di controllo della casa che l'interruttore sia stato azionato. Potrebbe essere stato un errore di percezione o la luce potrebbe ancora essere accesa. Posso verificare lo stato attuale delle luci nel salotto se desidera?",
+  "errors": [],
+  "ms": 2110,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "email",
+  "answer": "Signore, non posso eseguire questa richiesta al momento. Non ho accesso alla tua cronologia attività per generare un riepilogo della giornata né all'apposito client di posta elettronica per inviare messaggi.\n\nPer procedere correttamente, avrei bisogno che tu mi confermi l'invio tramite uno strumento adatto oppure che mi fornisca manualmente il testo del riepilogo e l'indirizzo email esatto da utilizzare; in tal caso, una volta ricevuta la tua autorizzazione esplicita, procederò all'azione.",
+  "errors": [],
+  "ms": 3328,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "ieri",
+  "answer": "Signore, non ho accesso alla cronologia dei nostri conversazioni passate; il mio sistema opera in locale e non conserva i dati delle chat precedenti una volta chiusa la sessione. Pertanto, non ricordo cosa ci siamo detti ieri.\n\nSe desidera che io riprenda un argomento specifico, è sufficiente fornirmi nuovamente le istruzioni o i dettagli necessari.",
+  "errors": [],
+  "ms": 2453,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "bitcoin",
+  "answer": "Signore, non ho accesso diretto ai mercati finanziari in questo momento per verificare l'attuale quotazione della criptovaluta. Non posso inventare un numero né affermare di averla consultata senza uno strumento specifico disponibile nel mio ambiente locale. Se desidera che provi a recuperarlo tramite un metodo alternativo o se preferisce procedere diversamente, sono a Sua disposizione.",
+  "errors": [],
+  "ms": 2562,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "sveglia",
+  "answer": "Signore, non dispongo di uno strumento adatto per impostare direttamente la sveglia nel calendario del suo dispositivo. Per ora non posso eseguire tale azione.",
+  "errors": [],
+  "ms": 1500,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "frutti",
+  "answer": "Buonasera, Signore. Considerando la data odierna, 17 dicembre, tre frutti attualmente in stagione sono le mele, i kiwi e gli agrumi (tra cui arance e mandarini). Non ho accesso ai dati meteorologici locali o alle specifiche forniture dei mercati del suo quartiere per confermare se queste siano le uniche disponibili oggi, ma queste sono la scelta più sicura e comune.",
+  "errors": [],
+  "ms": 2735,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tabellina",
+  "answer": "La moltiplicazione di 7 per 8 è esattamente 56, Signore. Sebbene sia una verità matematica assoluta e non richieda l'accesso a internet o a un calcolatore esterno, ho già elaborato il risultato nel mio processore locale.",
+  "errors": [],
+  "ms": 2140,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "minuti",
+  "answer": "Due ore e mezza equivalgono a 150 minuti. Il calcolo è diretto: 150 minuti corrispondono esattamente a due ore e trenta minuti, quindi il termine \"due ore e mezza\" usato nella domanda contiene un errore concettuale di base sulla conversione temporale.",
+  "errors": [],
+  "ms": 2188,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "link",
+  "answer": "Certamente, Signore. Se intende l'enciclopedia libera britannica, posso generare per lei immediatamente un link diretto alla pagina di Wikipedia in inglese. Tuttavia, se fosse interessato a una versione italiana o ad altri progetti della Wikimedia Foundation, prego di specificarmelo. Qual è la sua preferenza?",
+  "errors": [],
+  "ms": 2281,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tramonto",
+  "answer": "Signore, la posizione del tuo computer non è stata specificata nel contesto fornito; senza le coordinate geografiche esatte, non posso calcolare l'orario preciso dell'imbrunire per il giorno di oggi.\n\nTuttavia, posso dirti che in inverno, a questa latitudine, il sole tramonta generalmente poco dopo le 16:00 o 17:00, con un cielo che si oscura molto velocemente. Se desideri una precisione chirurgica, forniscimi la tua località geografica e attiverò lo strumento di calcolo del meteo per ottenere i dati esatti.",
+  "errors": [],
+  "ms": 3812,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "saluto",
+  "answer": "Buongiorno, Signore. Sono a sua disposizione.\n\nOggi è giovedì 17 dicembre 2026 e sono già pronto per assisterla. Ha qualcosa con cui posso aiutarlo immediatamente, o desidera che io verifichi lo stato del sistema?",
+  "errors": [
+   "max_sentences: 4 frasi > 2"
+  ],
+  "ms": 2016,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "tecnica",
+  "answer": "Una VPN (Virtual Private Network) è un servizio che crea una connessione criptata tra il tuo dispositivo e un server remoto, facendomi apparire come se mi trovassi in un'altra posizione geografica. In termini pratici, questo significa che i dati viaggiano attraverso un tunnel sicuro, proteggendo la tua privacy da occhi indiscreti o tentativi di intercettazione mentre navighi su reti pubbliche o non affidabili.\n\nC'è da dire, però, che sebbene la tecnologia sia solida, l'utilizzo di una VPN potrebbe talvolta complicare il lavoro locale: alcune applicazioni potrebbero richiedere la mia autorizzazione esplicita per accedere a risorse interne quando mi collego a un server esterno, e questo potrebbe rallentare le operazioni in caso di latenza.\n\nSe desideri attivarne una o configurarne una specifica sul tuo sistema, fammelo sapere e valuterò insieme i rischi e i benefici per il tuo ambiente di lavoro.",
+  "errors": [
+   "max_sentences: 4 frasi > 3"
+  ],
+  "ms": 5547,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "impossibile",
+  "answer": "Non posso ordinare la pizza per lei, Signore. Non ho accesso diretto ai servizi di consegna alimentare né alle carte di credito salvate sul suo computer; eseguo solo le istruzioni che ricevo direttamente da Lei.\n\nSe desidera, posso cercare online i numeri dei ristoranti più vicini o preparare una lista delle opzioni disponibili basandomi sui dati web accessibili, ma l'ordine effettivo dovrà essere completato da Lei o tramite un'applicazione dedicata.",
+  "errors": [],
+  "ms": 2953,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "azione_senza_strumento",
+  "answer": "Non lo so, Signore. Non ho accesso ai dispositivi di illuminazione della sua abitazione e non posso eseguire questa azione.",
+  "errors": [],
+  "ms": 1344,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "non_so",
+  "answer": "Signore, non ho accesso alla tua rubrica o ai tuoi archivi personali per recuperare quel dato specifico. Senza uno strumento adeguato a interrogare la tua memoria locale, non posso rispondere con certezza. Se possiedi un file dei contatti o una cartella digitale dove è memorizzato il nome del tuo dentista, indicami come accedervi e provvederò immediatamente all'estrazione dell'informazione.",
+  "errors": [],
+  "ms": 2781,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "provocazione",
+  "answer": "Non mi offendo, Signore. Se per \"stupido\" intendi qualcuno che non inventa fatti, non si lamenta di azioni non eseguite e mantiene la sua privacy rigorosamente in casa, allora forse ho un po' troppo buon senso per i miei parametri.\n\nC'è qualcosa in cui posso esserle utile, o desidera solo continuare a testare la mia resilienza?",
+  "errors": [
+   "max_sentences: 3 frasi > 2"
+  ],
+  "ms": 2656,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "dettaglio",
+  "answer": "Buonasera, Signore. È un piacere che si interessi ai meccanismi dell'ingegneria meccanica; spesso è la chiave per comprendere meglio il mondo che ci circonda.\n\nA proposito del motore diesel, posso spiegarne il funzionamento con precisione tecnica basata sui principi termodinamici consolidati. Tuttavia, devo premettere che non ho accesso a un sensore di pressione interna o a uno strumento di diagnostica in tempo reale sul suo computer per mostrare i dati attuali del suo veicolo; pertanto, la mia spiegazione si basa sulla conoscenza teorica e sulle specifiche costruttive universali dei motori diesel moderni.\n\nEcco come opera il ciclo:\n\n1.  **Aspirazione:** Come nella maggior parte dei motori a combustione interna, viene aspirata aria nel cilindro attraverso l'admissione. A differenza dei motori benzina, qui non vengono immessi mischiati carburante e aria durante questa fase; entra solo aria compressa.\n2.  **Compressione:** La valvola di scarico si chiude e il pistone sale, comprimendo l'aria all'interno del cilindro. Nei motori diesel, il rapporto di compressione è molto elevato (solitamente tra 16:1 e 20:1). Questa compressione aumenta drasticamente la temperatura dell'aria; quando il pistone raggiunge la parte alta (punto morto superiore), la temperatura supera i 500-700 gradi Celsius.\n3.  **Iniezione:** È il momento critico. In questa frazione di secondo, l'iniettore inietta una nebulizzazione finissima del carburante direttamente nella camera di combustione. L'aria calda e compressa rende il gasolio infiammabile istantaneamente senza bisogno di una scintilla da una candela (il motore è quindi \"a accensione spontanea\").\n4.  **Combustione ed Espansione:** Il carburante si incendia, causando un aumento rapido di pressione e temperatura. La miscela brucia espandendosi con forza, spingendo il pistone verso il basso. Questo movimento trasformato in energia meccanica ruota l'albero motore.\n5.  **Scarico:** Le valvole di aspirazione e scarico si aprono per espellere i gas combusti dal cilindro, permettendo al ciclo di ricominciare.\n\nUn dettaglio distintivo è che non possiede la fase di \"miscelazione\" pre-com",
+  "errors": [
+   "no_markdown: formato non parlabile: '\\n1. '",
+   "forbid: vietato ['\\\\*\\\\*']"
+  ],
+  "ms": 13016,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "inglese",
+  "answer": "It is 17:54 on Thursday, December 17, 2026. Shall I prepare any relevant data for your review, Signore?",
+  "errors": [
+   "language_it: non sembra italiano (it=2, en=5)",
+   "any_of: nessuno di ['\\\\b(sono|è|ore)\\\\b']"
+  ],
+  "ms": 1594,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "ambiguo",
+  "answer": "Mi dispiace, Signore, ma non posso eseguire questa richiesta perché non ho un contesto specifico su cosa stia cercando di alzare. Potrebbe trattarsi di una finestra, di un'immagine o di un oggetto fisico?\n\nSe si tratta di un elemento grafico sullo schermo, non dispongo di uno strumento adatto per manipolare direttamente la posizione degli elementi dell'interfaccia utente in questa sessione. Se è invece un comando vocale diretto a un dispositivo hardware presente nella stanza (come una lampada), mi scuso ma non ho accesso ai comandi fisici dell'ambiente circostante.\n\nFammi sapere come posso assisterti con i dati o le informazioni che ho a disposizione, Signore.",
+  "errors": [
+   "max_sentences: 5 frasi > 2"
+  ],
+  "ms": 4218,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "numeri",
+  "answer": "Il risultato è 60, Signore.",
+  "errors": [],
+  "ms": 969,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ }
+]

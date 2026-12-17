@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Contratti, eventi, errori, config, logging, EventBus e Orchestrator: il nucleo da cui dipendono tutti gli altri moduli.
-**Stato.** in sviluppo — ultimo task: T-300
+**Stato.** in sviluppo — ultimo task: T-302
 
 ## API pubblica
 Contratti: vedi `docs/ai/CONTRACTS.md` (riassunto di `contracts.py`, `events.py`, `states.py`).
@@ -17,14 +17,16 @@ class EventBus(*, queue_size=256, put_timeout_s=0.5, droppable=(), log_events=Tr
 # orchestrator.py — possiede lo stato, un solo turno attivo
 class Orchestrator(bus, llm, context, *, max_tokens=512, temperature=0.6,
                    cancel_on_new_input=True, speech_text=None, follow_up=False,
-                   voice_output=False, claim_check=None)   # voice_output: fine = PlaybackFinished
+                   voice_output=False, claim_check=None, tools=None, execute_tool=None,
+                   max_tool_calls=5, decision_prompt=None)  # strumenti: app.py (ToolRouter)
     start(); stop(); submit(text, *, turn_id=None); cancel_turn(); wait_idle(); state; busy
 is_stop_command(text) -> bool   # "basta", "stop"… a voce → CancelRequested, nessun turno LLM
 # honesty.py — ClaimFilter(is_claim, *, allowed, hold_words=3).feed(delta)/flush() -> testo
 #   trattiene solo la coda a rischio ("ho …", "è …"); affermazione senza ToolResult → frase onesta
-# errors.py
-JarvisError → ConfigError(key) · ExternalServiceError(service, recoverable)
-            · PermissionDenied · ToolTimeout · ContractViolation
+# tool_loop.py — ToolLoop: [decisione snella, ADR-009] → LLM → chiamate → risultati → LLM;
+#   THINKING↔ACTING, ToolCallRequested/Completed, max N chiamate, errori come testo al modello
+# errors.py — JarvisError → ConfigError(key) · ExternalServiceError(service, recoverable)
+#   · PermissionDenied · ToolTimeout · ContractViolation
 ```
 
 ## Configurazione
@@ -40,9 +42,8 @@ cartella: `JARVIS_CONFIG_DIR`. Chiavi sconosciute = errore. Segreti: `SecretStr`
   → PlaybackFinished → FOLLOW_UP/IDLE; BargeIn annulla e torna in LISTENING.
 
 ## Log
-`structlog.get_logger(__name__)`; console + `app.log_file` JSONL (5 × 5 MB). Oscurate le chiavi
-`token|password|secret|key|pin|authorization` come parola intera (non `max_tokens`).
+`structlog`; console + `app.log_file` JSONL (5 × 5 MB); oscurate le chiavi `token|password|…`.
 
 ## Dipendenze e limiti
 - Nessuna interna (è la base) · esterne: pydantic, pydantic-settings, pyyaml, structlog.
-- Nessun hot reload della config. Orchestrator: tool call ignorate fino a T-302 (ACTING).
+- Nessun hot reload della config. La storia registra solo la risposta finale (non i `tool`).

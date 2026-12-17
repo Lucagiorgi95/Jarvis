@@ -14,6 +14,7 @@
 | ADR-006 | Sviluppo con Claude Code | Accettato |
 | ADR-007 | Numeri: cifre dall'LLM, parole dal normalizzatore TTS | Accettato (T-108) |
 | ADR-008 | Kokoro resta su CPU (DirectML respinto) | Accettato (T-210) |
+| ADR-009 | Passo di decisione snello per le chiamate agli strumenti | Accettato (T-302) |
 
 ---
 ## ADR-000 — Locale per default
@@ -140,3 +141,25 @@ rifare a ogni modello); cambiare TTS ora (Kokoro è stato scelto per qualità, A
 **Conseguenze.** Nessuna nuova dipendenza. NFR-PERF-001 resta a rischio (−90 ms al budget):
 rischio in STATUS, rimisurato a ogni milestone con `python -m bench.e2e_bench`.
 
+## ADR-009 — Passo di decisione snello per le chiamate agli strumenti
+**Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-302
+**Contesto.** Con la persona completa e gli strumenti offerti, `qwen3.5:9b` (thinking spento)
+non chiama mai gli strumenti: 0/12 richieste d'azione, e racconta azioni inventate. Ablazione:
+le regole di stile ("niente markdown… simboli: solo frasi parlate", "1–3 frasi brevi", cifre)
+sopprimono le chiamate in modo cumulativo; senza di esse 11/12, ma l'eval persona crolla
+(40%). Riformulazioni, regola in testa/in coda, descrizioni direttive, thinking: ≤ 3/12.
+**Decisione.** Turno in due passi quando la richiesta tocca uno strumento: (1) passo di
+decisione con prompt snello `brain/prompts/tool_decision.md` + ultimi 4 messaggi + soli
+strumenti pertinenti, temperatura 0.2; al primo testo lo stream si chiude; (2) risposta
+parlata con la persona completa, che vede chiamate e risultati. Pertinenza lessicale nel
+ToolRouter (radici di 5 lettere su nome e descrizione): nessuno strumento pertinente →
+turno normale, nessun costo. Misura: 10/10 end-to-end, 0 falsi positivi; prompt snello
+16/16 e 0/12 sul set di prova.
+**Alternative scartate.** Persona con regole ridotte (8/12, eval 83%); thinking acceso (≤ 2/6,
+4–8 s); passo di decisione in parallelo (Ollama serializza le richieste); passo sempre
+attivo (+0,4–0,8 s a ogni chiacchiera); fallback JSON (rompe lo streaming).
+**Conseguenze.** Supera il punto "insieme di strumenti stabile" di ADR-004: col modello
+ibrido la cache di prefisso non si riusa comunque (misura in T-302). Turni d'azione ~3,6 s
+complessivi (vs 1,2–1,8 s): voce di filler in ACTING da valutare (M9). Le descrizioni degli
+strumenti devono contenere le parole d'uso ("timer", "avviso", "tempo"…). La storia registra
+solo la risposta finale, non i messaggi `tool`: `ContextBuilder.record` invariato.

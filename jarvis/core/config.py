@@ -108,6 +108,8 @@ class SecuritySection(_Section):
 
 class SkillsSection(_Section):
     enabled: list[str] = []  # moduli di jarvis/skills/builtin da attivare (FR-TOOL-002)
+    max_calls_per_turn: int = Field(5, ge=1, le=20)  # FR-TOOL-006
+    decision_pass: bool = True  # ADR-009: prompt snello decide le chiamate
 
 
 class ApiSection(_Section):

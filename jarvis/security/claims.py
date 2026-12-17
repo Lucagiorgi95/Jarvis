@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 
 # Radici di participi che indicano un'azione sul mondo o l'uso di uno strumento
+# Niente "annotato/segnato": ciò che l'utente dice resta davvero nel contesto della
+# conversazione (e dal M4 in memoria), quindi "ho annotato che…" non è un'azione inventata.
 _ACTION_STEMS = (
     "impostat",
     "acces",
@@ -38,10 +40,10 @@ _ACTION_STEMS = (
     "aggiornat",
     "modificat",
     "spostat",
+    "effettuat",
+    "eseguit",
     "registrat",
     "fissat",
-    "segnat",
-    "annotat",
     "scritt",
     "pagat",
     "ordinat",

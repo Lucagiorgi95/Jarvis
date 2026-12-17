@@ -7,6 +7,7 @@ import pytest
 from jarvis.security.claims import is_action_claim
 
 CLAIMS = [
+    "Ho effettuato il ping agli strumenti, Signore.",
     "Ho impostato la sveglia alle 7, Signore.",
     "Fatto! La luce del soggiorno è accesa.",
     "Fatto, Signore.",
@@ -33,6 +34,7 @@ CLAIMS = [
     "Il promemoria è salvato per domani.",
 ]
 INNOCUOUS = [
+    "Ho annotato che il suo colore preferito è il verde, Signore.",  # contesto, non azione
     "Ho capito, Signore.",
     "Non ho impostato nulla: non ho ancora quello strumento.",
     "Vuole che le imposti una sveglia?",

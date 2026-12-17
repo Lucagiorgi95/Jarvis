@@ -1,0 +1,183 @@
+"""Ciclo di un turno con strumenti (T-302): LLM → chiamate → risultati → LLM, max N chiamate.
+
+Il core non conosce le skill: riceve l'esecutore come funzione (`ToolExecutor`), che in
+`app.py` è il ToolRouter di `jarvis.skills` (validazione, permessi, timeout, retry).
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Awaitable, Callable
+from uuid import UUID
+
+import structlog
+
+from jarvis.core.bus import EventBus
+from jarvis.core.contracts import (
+    ChatMessage,
+    LLMClient,
+    TextDelta,
+    ToolCall,
+    ToolCallChunk,
+    ToolContext,
+    ToolResult,
+    ToolSpec,
+)
+from jarvis.core.events import ToolCallCompleted, ToolCallRequested
+from jarvis.core.states import AssistantState
+
+log = structlog.get_logger(__name__)
+ToolExecutor = Callable[[ToolCall, ToolContext], Awaitable[ToolResult]]
+LIMIT_REACHED = "limite di chiamate a strumenti per questo turno raggiunto: rispondi ora"
+DECISION_TEMPERATURE = 0.2  # decisioni stabili
+DECISION_KEEP = 4  # messaggi recenti (oltre al system) visti dal passo di decisione
+
+
+def decision_messages(system: str, messages: list[ChatMessage]) -> list[ChatMessage]:
+    """Contesto del passo di decisione (ADR-009): prompt snello + ultimi messaggi, senza le
+    regole di stile della persona, che col 9B sopprimono le chiamate agli strumenti."""
+    recent = [m for m in messages if m.role != "system"][-DECISION_KEEP:]
+    return [ChatMessage(role="system", content=system), *recent]
+
+
+def render_result(result: ToolResult) -> str:
+    """Testo del messaggio `tool` per il modello: errori espliciti, mai silenzio."""
+    if result.ok:
+        return result.content or "ok"
+    return f"ERRORE: {result.error or 'operazione non riuscita'}. {result.content}".strip()
+
+
+class ToolLoop:
+    """Un oggetto per turno. `tool_ok` diventa True al primo ToolResult positivo."""
+
+    def __init__(
+        self,
+        llm: LLMClient,
+        bus: EventBus,
+        *,
+        execute: ToolExecutor | None,
+        set_state: Callable[[AssistantState], None],
+        max_calls: int = 5,
+        max_tokens: int = 512,
+        temperature: float = 0.6,
+        decision_prompt: str | None = None,
+    ) -> None:
+        self._llm = llm
+        self._decision_prompt = decision_prompt
+        self._bus = bus
+        self._execute = execute
+        self._set_state = set_state
+        self._max_calls = max_calls
+        self._max_tokens = max_tokens
+        self._temperature = temperature
+        self.calls = 0
+        self.tool_ok = False
+        self.untrusted = False
+        self.first_token: float | None = None
+        self._last_char = ""  # per separare il testo di round diversi
+
+    async def run(
+        self,
+        messages: list[ChatMessage],
+        specs: list[ToolSpec],
+        turn_id: UUID,
+        emit: Callable[[str], None],
+    ) -> None:
+        """Esegue il turno; il testo per l'utente esce da `emit`, man mano che arriva."""
+        offered = specs if self._execute is not None else []
+        if offered and self._decision_prompt is not None:
+            calls = await self._decide(messages, offered)
+            if calls:
+                await self._act(messages, "", calls, turn_id)
+        while True:
+            text, calls = await self._stream(messages, offered, emit)
+            if not calls:
+                return
+            await self._act(messages, text, calls, turn_id)
+            if self.calls >= self._max_calls and offered:
+                offered = []  # risposta finale senza strumenti, e il modello lo sa
+                last = messages[-1]
+                messages[-1] = last.model_copy(
+                    update={"content": f"{last.content} ({LIMIT_REACHED})"}
+                )
+
+    async def _decide(self, messages: list[ChatMessage], specs: list[ToolSpec]) -> list[ToolCall]:
+        """Passo di decisione: solo chiamate a strumenti; al primo testo si chiude lo stream."""
+        assert self._decision_prompt is not None
+        t0 = time.monotonic()
+        calls: list[ToolCall] = []
+        stream = self._llm.stream_chat(
+            decision_messages(self._decision_prompt, messages),
+            tools=specs,
+            max_tokens=self._max_tokens,
+            temperature=DECISION_TEMPERATURE,
+        )
+        try:
+            async for chunk in stream:
+                if isinstance(chunk, ToolCallChunk):
+                    calls.append(chunk.call)
+                elif isinstance(chunk, TextDelta) and chunk.text.strip() and not calls:
+                    break  # nessuno strumento: risponde la persona completa
+        finally:
+            close = getattr(stream, "aclose", None)
+            if close is not None:
+                await close()  # chiudere lo stream = annullare la richiesta (contratto LLM)
+        log.info("tool_decision", calls=[c.tool for c in calls], ms=_ms_since(t0))
+        return calls
+
+    async def _act(
+        self, messages: list[ChatMessage], text: str, calls: list[ToolCall], turn_id: UUID
+    ) -> None:
+        """Esegue le chiamate e le aggiunge alla conversazione del turno (con i risultati)."""
+        messages.append(ChatMessage(role="assistant", content=text, tool_calls=tuple(calls)))
+        self._set_state(AssistantState.ACTING)
+        for call in calls:
+            result = await self._run_call(call, turn_id)
+            messages.append(
+                ChatMessage(role="tool", content=render_result(result), tool_call_id=call.call_id)
+            )
+        self._set_state(AssistantState.THINKING)
+
+    async def _stream(
+        self, messages: list[ChatMessage], specs: list[ToolSpec], emit: Callable[[str], None]
+    ) -> tuple[str, list[ToolCall]]:
+        parts: list[str] = []
+        calls: list[ToolCall] = []
+        async for chunk in self._llm.stream_chat(
+            messages,
+            tools=specs or None,
+            max_tokens=self._max_tokens,
+            temperature=self._temperature,
+        ):
+            if isinstance(chunk, TextDelta) and chunk.text:
+                self.first_token = self.first_token or time.monotonic()
+                if not parts and self._last_char and not self._last_char.isspace():
+                    emit(" ")  # testo prima dello strumento + testo dopo: frasi distinte
+                parts.append(chunk.text)
+                emit(chunk.text)
+                self._last_char = chunk.text[-1]
+            elif isinstance(chunk, ToolCallChunk):
+                if specs:
+                    calls.append(chunk.call)
+                else:  # strumenti non offerti (limite o nessun esecutore): si ignora
+                    log.warning("tool_call_not_offered", tool=chunk.call.tool)
+        return "".join(parts), calls
+
+    async def _run_call(self, call: ToolCall, turn_id: UUID) -> ToolResult:
+        if self.calls >= self._max_calls or self._execute is None:
+            return ToolResult(ok=False, content="", error=LIMIT_REACHED)
+        self.calls += 1
+        self._bus.publish(
+            ToolCallRequested(call_id=call.call_id, tool=call.tool, args=call.args, turn_id=turn_id)
+        )
+        ctx = ToolContext(turn_id=turn_id, untrusted_in_turn=self.untrusted)
+        result = await self._execute(call, ctx)
+        self.tool_ok = self.tool_ok or result.ok
+        self.untrusted = self.untrusted or result.untrusted
+        self._bus.publish(ToolCallCompleted(call_id=call.call_id, result=result, turn_id=turn_id))
+        log.info("tool_call_done", tool=call.tool, ok=result.ok, error=result.error)
+        return result
+
+
+def _ms_since(t0: float) -> int:
+    return int((time.monotonic() - t0) * 1000)

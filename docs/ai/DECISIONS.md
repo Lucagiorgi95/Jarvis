@@ -9,7 +9,7 @@
 | ADR-001 | Monolite modulare asyncio | Accettato |
 | ADR-002 | Sviluppo con IA a contesto limitato | Accettato (modello e soglie sostituiti da ADR-006) |
 | ADR-003 | Stack tecnologico di default | Accettato (T-004) |
-| ADR-004 | Modello LLM runtime | Da scrivere (T-005) |
+| ADR-004 | Modello LLM runtime | Accettato (T-005) |
 | ADR-005 | Motori STT e TTS | Da scrivere (T-006) |
 | ADR-006 | Sviluppo con Claude Code | Accettato |
 
@@ -72,3 +72,22 @@ Più difficile: codice e documenti escono dalla macchina durante lo sviluppo. Il
 resta locale (ADR-000 invariato), ma **nessun dato personale di Jarvis** (conversazioni,
 memoria, audio, `data/`, `.env`) va mai letto o incollato in una sessione di sviluppo.
 Da monitorare: la documentazione deve restare compatta anche senza vincolo di finestra.
+
+## ADR-004 — Modello LLM runtime
+**Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-005 · Dati: `bench/results/llm_2026-12-17.md`
+**Contesto.** Tier A: RX 6700 10 GB via Vulkan. Unico candidato già presente che entra in
+VRAM: `qwen3.5:9b` (Q4_K_M, Apache-2.0). I `qwen4` 35B (25–36 GB) non entrano in VRAM+RAM.
+**Decisione.** `qwen3.5:9b` tramite l'alias Ollama `jarvis-qwen3.5-9b-16k` (num_ctx 16384,
+`config/ollama/`), thinking sempre disattivato, temperature 0.6, max_tokens 512.
+Tool calling nativo (95% nel bench), fallback JSON pronto (95%).
+**Vincolo di design (obbligatorio).** Prompt **append-only**: system prompt e strumenti
+stabili, storia mai riscritta fra un turno e l'altro; informazioni variabili (data, ora,
+ricordi) in coda al messaggio utente, mai nel system prompt. Così TTFT ≈ 0,3 s; ogni
+riscrittura (riassunto, cambio di strumenti) costa 1–3 s e va fatta dopo la risposta,
+seguita da una richiesta di riscaldamento (max_tokens 1).
+**Alternative scartate.** qwen4 35B-A3B — non entra in memoria; thinking attivo —
+nessun testo entro 200 token.
+**Conseguenze.** NFR-PERF TTFT ≤ 600 ms a 8k: rispettato solo a cache calda (prompt freddo
+6k = 17 s). Top-k strumenti per turno (FR-TOOL-003) rompe la cache: usare un insieme
+stabile per sessione. Rivalutare con un secondo modello (es. denso 4–8B) quando disponibile.
+

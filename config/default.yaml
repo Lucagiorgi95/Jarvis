@@ -13,7 +13,9 @@ app:
 
 llm:
   base_url: http://127.0.0.1:11434/v1   # server locale con API compatibile OpenAI
-  model: qwen3.5:9b                     # da confermare con lo spike T-005 (ADR-004)
+  model: jarvis-qwen3.5-9b-16k          # alias di qwen3.5:9b con num_ctx 16384 (ADR-004,
+                                        # config/ollama/*.Modelfile)
+  disable_thinking: true                # obbligatorio per la latenza vocale
   connect_timeout_s: 5.0
   timeout_s: 60.0
   max_retries: 2

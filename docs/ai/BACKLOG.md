@@ -13,6 +13,9 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | 2026-12-17 | ✅ FATTO — Finestra reale del modello dev = 131k: soglie riallineate in AGENTS.md, BRIEF, ADR-002 | T-001 |
 | 2026-12-17 | ✅ FATTO — `make` installato (GNU Make 4.4.1 via winget): T-002 può usare il Makefile | T-001 |
 | 2026-12-17 | Ex modelli dev `qwen4:35b` (~86 GB su C:) non più usati: l'utente decide se rimuoverli | T-008 |
+| 2026-12-17 | T-005 con 1 solo modello (unico che entra in VRAM): rieseguire `bench/` con un secondo candidato quando scaricato | T-005 |
+| 2026-12-17 | ADR-004: data/ora e ricordi in coda al messaggio utente, mai nel system prompt (cache KV) → T-104/T-105 | T-005 |
+| 2026-12-17 | ADR-004: top-k strumenti per turno rompe la cache KV → insieme stabile per sessione in M3 | T-005 |
 | 2026-12-17 | GPU AMD senza CUDA: aggiungere whisper.cpp (Vulkan) ai candidati dello spike T-006 | T-001 |
 | 2026-12-17 | ✅ FATTO — `tools/ctx_budget.py` crash cp1252 su Windows: stdout forzato a UTF-8 | T-002 |
 
@@ -24,7 +27,7 @@ Obiettivo: repository pronto, ambiente misurato, contratti v1 congelati, modelli
 | T-002 | Scheletro repo e tooling (uv, ruff, mypy, pytest, pre-commit, Makefile) | DEVOPS | T-001 | M | ✅ |
 | T-003 | Config (pydantic-settings + YAML) e logging (structlog) | CORE | T-002 | S | ✅ |
 | T-004 | Contratti v1: eventi, interfacce, errori, stati | ARCHITECT | T-002 | M | ✅ |
-| T-005 | Spike LLM: TTFT, token/s, tool calling su 2–3 modelli → ADR-004 | AI | T-001 | M | ⬜ |
+| T-005 | Spike LLM: TTFT, token/s, tool calling su 2–3 modelli → ADR-004 | AI | T-001 | M | ✅ |
 | T-006 | Spike voce: STT/TTS italiano, qualità e latenza → ADR-005 | VOICE | T-001 | M | ⬜ |
 | T-007 | `jarvis doctor` e script di setup dei modelli | DEVOPS | T-003, T-005, T-006 | S | ⬜ |
 | T-008 | Processo allineato allo sviluppo con Claude Code → ADR-006 | ARCHITECT | T-001 | S | ✅ |

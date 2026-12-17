@@ -35,7 +35,8 @@
 - Server Ollama: `OLLAMA_CONTEXT_LENGTH=0` (auto, **non impostato**), `FLASH_ATTENTION=false`,
   `KV_CACHE_TYPE` default (f16), `KEEP_ALIVE=-1` (i modelli non vengono mai scaricati).
 - **Sviluppo: Claude Code (ADR-006), nessun modello di sviluppo locale.**
-- Modelli presenti: `qwen3.5:9b` (6,6 GB) → candidato runtime di Jarvis. Ex modelli dev, non
+- Runtime di Jarvis (ADR-004): `qwen3.5:9b` via alias `jarvis-qwen3.5-9b-16k` (6,0 GB in VRAM,
+  100% GPU). Prefill ~550 token/s, generazione ~44 token/s, TTFT a cache calda ~0,3 s. Ex modelli dev, non
   più usati: `qwen4:35b-uncensored-128k` (36 GB), `qwen4:35b-iq3-320k` e `qwen4-35b` (25 GB l'uno).
 
 ## Tier: **A — base**

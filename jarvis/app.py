@@ -1,3 +1,50 @@
 """Composition root: costruisce e collega i moduli. Unico punto che importa tutto."""
 
 from __future__ import annotations
+
+from dataclasses import dataclass
+
+from jarvis.brain.context_manager import ContextManager
+from jarvis.brain.prompts import load_prompt
+from jarvis.core.bus import EventBus
+from jarvis.core.config import JarvisConfig
+from jarvis.core.contracts import LLMClient
+from jarvis.core.orchestrator import Orchestrator
+from jarvis.llm.echo import EchoLLM
+from jarvis.llm.openai_compat import OpenAICompatClient
+
+
+@dataclass
+class JarvisApp:
+    cfg: JarvisConfig
+    bus: EventBus
+    llm: LLMClient
+    context: ContextManager
+    orchestrator: Orchestrator
+
+    async def aclose(self) -> None:
+        await self.orchestrator.stop()
+        await self.context.aclose()
+        await self.bus.close()
+        if isinstance(self.llm, OpenAICompatClient):
+            await self.llm.aclose()
+
+
+def build_app(cfg: JarvisConfig, *, fake_llm: bool = False) -> JarvisApp:
+    """Crea bus, LLM, ContextManager e Orchestrator (da chiamare dentro l'event loop)."""
+    bus = EventBus(log_events=False)
+    llm: LLMClient = EchoLLM() if fake_llm else OpenAICompatClient(cfg.llm)
+    persona = load_prompt(
+        "persona",
+        assistant_name=cfg.app.name,
+        user_title=cfg.app.user_title,
+        humor_level=cfg.app.humor_level,
+    )
+    context = ContextManager(
+        llm, cfg.runtime_context, persona=persona.text, user_title=cfg.app.user_title
+    )
+    orchestrator = Orchestrator(
+        bus, llm, context, max_tokens=cfg.llm.max_tokens, temperature=cfg.llm.temperature
+    )
+    orchestrator.start()
+    return JarvisApp(cfg, bus, llm, context, orchestrator)

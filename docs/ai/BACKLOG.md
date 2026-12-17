@@ -44,7 +44,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-103 | Orchestrator: macchina a stati e turno di dialogo | CORE | T-101, T-102 | M | ✅ |
 | T-104 | Persona Jarvis e prompt versionati | AI | T-004 | S | ✅ |
 | T-105 | ContextManager runtime: budget, finestra mobile, riassunto | AI | T-101, T-104 | M | ✅ |
-| T-106 | CLI `jarvis chat` con streaming | CORE | T-103, T-105 | S | ⬜ |
+| T-106 | CLI `jarvis chat` con streaming | CORE | T-103, T-105 | S | ✅ |
 | T-107 | Harness di valutazione v0 + 30 dialoghi golden | QA | T-106 | M | ⬜ |
 | T-108 | Chiusura M1 (review, debito tecnico) e pianificazione M2 | ARCHITECT | T-101…T-107 | S | ⬜ |
 **Uscita M1:** chat CLI fluida · 200 turni simulati senza superare il budget · eval persona ≥ 90%.

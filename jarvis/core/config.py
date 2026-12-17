@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
 from jarvis.core.errors import ConfigError
@@ -34,6 +34,12 @@ class AppSection(_Section):
     log_level: LogLevel = "INFO"
     log_levels: dict[str, LogLevel] = Field(default_factory=dict)  # per modulo
     log_file: Path | None = Path("data/logs/jarvis.jsonl")
+
+    @field_validator("log_file", mode="before")
+    @classmethod
+    def _empty_means_none(cls, value: object) -> object:
+        """`JARVIS__APP__LOG_FILE=` (vuoto) disattiva il file di log invece di puntare a '.'."""
+        return None if isinstance(value, str) and not value.strip() else value
 
 
 class LLMSection(_Section):

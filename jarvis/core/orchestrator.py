@@ -7,7 +7,6 @@ Un solo turno attivo; un nuovo input annulla quello in corso (se configurato).
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import time
 from uuid import UUID, uuid4
 
@@ -78,8 +77,7 @@ class Orchestrator:
     async def wait_idle(self) -> None:
         """Attende la fine del turno in corso (utile a CLI e test)."""
         if self._turn is not None:
-            with contextlib.suppress(asyncio.CancelledError):
-                await self._turn
+            await asyncio.wait({self._turn})  # non assorbe la cancellazione di chi attende
 
     async def _on_text(self, event: UserTextInput) -> None:
         await self.submit(event.text, turn_id=event.turn_id)
@@ -105,8 +103,7 @@ class Orchestrator:
     async def cancel_turn(self) -> None:
         if self.busy and self._turn is not None:
             self._turn.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await self._turn
+            await asyncio.wait({self._turn})
 
     def _set_state(self, new: AssistantState, turn_id: UUID | None) -> None:
         if new is self._state:
@@ -146,8 +143,11 @@ class Orchestrator:
             log.info("turn_cancelled", turn_id=str(turn_id), partial_chars=len("".join(parts)))
             self._set_state(AssistantState.IDLE, turn_id)
             raise
-        except JarvisError as exc:
-            log.error("turn_failed", turn_id=str(turn_id), error=str(exc))
+        except Exception as exc:  # qualunque errore: ripiego e IDLE, Jarvis non resta bloccato
+            if isinstance(exc, JarvisError):
+                log.error("turn_failed", turn_id=str(turn_id), error=str(exc))
+            else:
+                log.exception("turn_crashed", turn_id=str(turn_id))
             self._bus.publish(
                 ErrorOccurred(module="llm", message=str(exc), recoverable=True, turn_id=turn_id)
             )

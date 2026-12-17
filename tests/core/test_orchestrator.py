@@ -7,6 +7,8 @@ import itertools
 from collections.abc import AsyncIterator
 from uuid import uuid4
 
+import pytest
+
 from jarvis.core.bus import EventBus
 from jarvis.core.contracts import ChatMessage, LLMChunk, StreamDone, TextDelta, ToolSpec
 from jarvis.core.errors import ExternalServiceError
@@ -161,5 +163,40 @@ async def test_busy_input_ignored_when_configured() -> None:
     await orch.submit("seconda")
     assert orch.busy
     await orch.wait_idle()
+    await orch.stop()
+    await bus.close()
+
+
+class CrashingLLM(FakeLLM):
+    async def stream_chat(
+        self,
+        messages: list[ChatMessage],
+        tools: list[ToolSpec] | None = None,
+        *,
+        max_tokens: int = 512,
+        temperature: float = 0.6,
+    ) -> AsyncIterator[LLMChunk]:
+        raise RuntimeError("bug inatteso")
+        yield StreamDone()  # pragma: no cover
+
+
+async def test_unexpected_exception_still_returns_to_idle() -> None:
+    bus, orch, _, seen = await setup(CrashingLLM())
+    bus.publish(UserTextInput(text="ciao", source="cli"))
+    await asyncio.sleep(0.05)
+    await finish(bus, orch)
+    assert orch.state is S.IDLE
+    assert next(e for e in seen if isinstance(e, AssistantMessage)).text == FALLBACK_TEXT
+
+
+async def test_wait_idle_propagates_caller_cancellation() -> None:
+    bus, orch, _, _ = await setup(SlowLLM())
+    await orch.submit("lungo")
+    waiter = asyncio.create_task(orch.wait_idle())
+    await asyncio.sleep(0.03)
+    waiter.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await waiter
+    assert orch.busy  # annullare chi attende non annulla il turno
     await orch.stop()
     await bus.close()

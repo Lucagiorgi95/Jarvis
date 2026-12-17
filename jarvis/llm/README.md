@@ -13,6 +13,7 @@ class OpenAICompatClient:            # implementa contracts.LLMClient
     async def aclose(self) -> None
 def to_wire(msg: ChatMessage) -> dict;  def tool_to_wire(spec: ToolSpec) -> dict
 ```
+`EchoLLM(delay_s=0)` in `echo.py`: LLM finto di `jarvis chat --fake`.
 `python -m jarvis.llm.smoke "Ciao"` → risposta reale in streaming con TTFT.
 
 ## Comportamento

@@ -13,6 +13,7 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | 2026-12-17 | Finestra reale del modello dev = 131k, non 300k: allineare soglie e testi di AGENTS.md/PROJECT_BRIEF (ARCHITECT) | T-001 |
 | 2026-12-17 | `make` assente su Windows: T-002 deve scegliere tra make via winget o un task runner alternativo (es. `uv run` + script) | T-001 |
 | 2026-12-17 | GPU AMD senza CUDA: aggiungere whisper.cpp (Vulkan) ai candidati dello spike T-006 | T-001 |
+| 2026-12-17 | `tools/ctx_budget.py` va in crash su Windows (cp1252 non stampa ✅): workaround `PYTHONUTF8=1`; fix in T-002 | T-001 |
 
 ## M0 — Fondamenta
 Obiettivo: repository pronto, ambiente misurato, contratti v1 congelati, modelli scelti con dati.

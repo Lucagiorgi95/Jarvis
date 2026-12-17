@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 14:32 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 14:35 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -114,6 +114,8 @@
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
   - redact_secrets(_logger: Any, _method: str, event_dict: MutableMapping[str, Any]) -> MutableMapping[str, Any]
   - configure_logging(level: str='INFO', *, module_levels: Mapping[str, str] | None=None, log_file: Path | No...) -> None
+- `jarvis/core/orchestrator.py` (163) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+  - class Orchestrator: state() -> AssistantState; busy() -> bool; start() -> None; async stop() -> None; async wait_idle() -> None; async submit(text: str, *, turn_id: UUID | None=None) -> None; async cancel_turn() -> None
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
   - class AssistantState(StrEnum)
   - can_transition(old: AssistantState, new: AssistantState) -> bool

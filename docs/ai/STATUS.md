@@ -1,10 +1,11 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #8 (VOICE, T-006)
+Ultimo aggiornamento: 2026-12-17 — sessione #9 (DEVOPS, T-007)
 
 ## Milestone corrente
-**M0 — Fondamenta** · task completati 6/8 (T-001…T-005, T-008 ✅; T-006 🟡)
+**M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
+**Prossima: M1 — Cervello testuale**
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -18,6 +19,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #8 (VOICE, T-006)
 - Contratti v1.0 congelati: eventi, stati, Protocol, errori; fake per ogni Protocol. ADR-003 accettato.
 - Modello runtime scelto con dati (ADR-004): qwen3.5:9b, thinking off, prompt append-only.
 - Motori voce (ADR-005, provvisorio): STT Parakeet su CPU, TTS Kokoro im_nicola, wake word 0.4.
+- `jarvis doctor` (3,6 s) e `scripts/setup_models.py` (idempotente, SHA-256). Ultimo doctor:
+  `✅ Config · Python 3.12.3 · LLM jarvis-qwen3.5-9b-16k · num_ctx 16384 · GPU 100% VRAM ·
+  audio RØDE NT-USB Mini · Kokoro + Parakeet · 97 GB liberi · porta 8765 libera`
 
 ## In lavorazione
 - —
@@ -42,9 +46,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #8 (VOICE, T-006)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 88/88 |
+| Test verdi | 100% | 92/92 |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. DEVOPS — T-007 jarvis doctor
-2. CORE — T-101/T-102 (M1)
+1. CORE — T-101 LLMClient · T-102 EventBus
+2. CORE — T-103 Orchestrator · AI — T-104 persona

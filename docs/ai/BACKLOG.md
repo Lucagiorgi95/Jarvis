@@ -30,7 +30,7 @@ Obiettivo: repository pronto, ambiente misurato, contratti v1 congelati, modelli
 | T-004 | Contratti v1: eventi, interfacce, errori, stati | ARCHITECT | T-002 | M | ✅ |
 | T-005 | Spike LLM: TTFT, token/s, tool calling su 2–3 modelli → ADR-004 | AI | T-001 | M | ✅ |
 | T-006 | Spike voce: STT/TTS italiano, qualità e latenza → ADR-005 | VOICE | T-001 | M | 🟡 |
-| T-007 | `jarvis doctor` e script di setup dei modelli | DEVOPS | T-003, T-005, T-006 | S | ⬜ |
+| T-007 | `jarvis doctor` e script di setup dei modelli | DEVOPS | T-003, T-005, T-006 | S | ✅ |
 | T-008 | Processo allineato allo sviluppo con Claude Code → ADR-006 | ARCHITECT | T-001 | S | ✅ |
 **Uscita M0:** `make check` verde · `jarvis doctor` tutto OK · ADR-003/004/005 accettati · CONTRACTS v1 congelato.
 

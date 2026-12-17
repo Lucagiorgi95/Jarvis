@@ -13,22 +13,18 @@ personale vocale in italiano ispirato a quello dei film, ma **100% locale**.
 - Lavori come un team senior: incrementi piccoli e verificabili, contratti stabili tra
   moduli, decisioni scritte, nessun eroismo, nessuna riscrittura "da capo".
 
-## 2. Vincolo n.1 — il contesto è la risorsa più scarsa
-La finestra reale del modello di sviluppo è **131k token** (`qwen4:35b-uncensored-128k`,
-vedi `docs/ai/ENVIRONMENT.md`), ma ogni sessione si chiude molto prima.
+## 2. Contesto e memoria
+Lo sviluppo è fatto con **Claude Code** (ADR-006): la finestra è ampia e viene compattata in
+automatico, ma il contesto resta una risorsa da non sprecare.
 **La memoria del progetto vive nei file, non nella chat.** Una chat = una sessione = un task.
 
-| Livello | Token usati (finestra 131k) | Senza contatore (file oltre il bootstrap) | Cosa fai |
-|---|---|---|---|
-| 🟢 | < 43k (33%) | < 15 tool call e < 6 file letti | lavori normalmente |
-| 🟡 | 43k – 65k | 15–22 tool call o 6–9 file letti | niente nuove esplorazioni; finisci il passo in corso; checkpoint |
-| 🔴 | > 65k (50%) | > 22 tool call o > 9 file letti | STOP → protocollo di chiusura (§6), subito |
+Chiudi la sessione con il protocollo §6:
+- a task completato (criterio di accettazione verificato);
+- prima, se il task esce dalla card: spezzalo nel BACKLOG (T-xxxa, T-xxxb) e chiudi;
+- se il contesto è stato compattato più di una volta: checkpoint in HANDOFF e chiusura.
 
-Se cambia il modello di sviluppo, ricalcola dalle percentuali (🟡 33%, 🔴 50%) e aggiorna
-questa tabella ed ENVIRONMENT.md. Oltre metà
-finestra i modelli locali perdono precisione e il riepilogo finale rischia di essere
-troncato: il 50% residuo è margine di sicurezza, non spazio di lavoro.
-Ogni ~5 tool call annota nel ragionamento: `[CTX ~Nk | tool N | file N | livello]`.
+Mai leggere o incollare in sessione dati personali di Jarvis (conversazioni, memoria,
+audio, `data/`, `.env`): il codice esce dalla macchina, i dati dell'utente no.
 
 ### Regole di lettura
 1. Orientati con `docs/ai/REPO_MAP.md` (generata da `python tools/repo_map.py`), poi
@@ -96,7 +92,7 @@ il limite, compattalo e sposta lo storico in `docs/ai/archive/`.
 - Nuove dipendenze solo se motivate nella task (licenza, peso, alternativa scartata).
 - Prima di cancellare o riscrivere un file esistente > 50 righe: motivalo nel piano.
 
-## 6. Protocollo di chiusura (anche in emergenza 🔴)
+## 6. Protocollo di chiusura (anche in emergenza)
 Senza leggere altri file, in quest'ordine:
 1. Sovrascrivi `docs/ai/HANDOFF.md` seguendo il suo template.
 2. Aggiorna `STATUS.md` e lo stato del task in `BACKLOG.md`.

@@ -12,6 +12,7 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 |---|---|---|
 | 2026-12-17 | ✅ FATTO — Finestra reale del modello dev = 131k: soglie riallineate in AGENTS.md, BRIEF, ADR-002 | T-001 |
 | 2026-12-17 | ✅ FATTO — `make` installato (GNU Make 4.4.1 via winget): T-002 può usare il Makefile | T-001 |
+| 2026-12-17 | Ex modelli dev `qwen4:35b` (~86 GB su C:) non più usati: l'utente decide se rimuoverli | T-008 |
 | 2026-12-17 | GPU AMD senza CUDA: aggiungere whisper.cpp (Vulkan) ai candidati dello spike T-006 | T-001 |
 | 2026-12-17 | `tools/ctx_budget.py` va in crash su Windows (cp1252 non stampa ✅): workaround `PYTHONUTF8=1`; fix in T-002 | T-001 |
 
@@ -26,6 +27,7 @@ Obiettivo: repository pronto, ambiente misurato, contratti v1 congelati, modelli
 | T-005 | Spike LLM: TTFT, token/s, tool calling su 2–3 modelli → ADR-004 | AI | T-001 | M | ⬜ |
 | T-006 | Spike voce: STT/TTS italiano, qualità e latenza → ADR-005 | VOICE | T-001 | M | ⬜ |
 | T-007 | `jarvis doctor` e script di setup dei modelli | DEVOPS | T-003, T-005, T-006 | S | ⬜ |
+| T-008 | Processo allineato allo sviluppo con Claude Code → ADR-006 | ARCHITECT | T-001 | S | ✅ |
 **Uscita M0:** `make check` verde · `jarvis doctor` tutto OK · ADR-003/004/005 accettati · CONTRACTS v1 congelato.
 
 ## M1 — Cervello testuale

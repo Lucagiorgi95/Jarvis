@@ -9,14 +9,15 @@ discrezione. Tutto gira in locale; la rete si usa solo per integrazioni abilitat
 ## Profilo utente (compilato nel kickoff)
 - Nome / appellativo: `Signore`
 - Sistema operativo di riferimento: Windows 10 Pro (verificato da ambiente; audit completo in T-001)
-- Hardware: da misurare in T-001 → `docs/ai/ENVIRONMENT.md` (ancora non creato)
+- Hardware: Tier A (Ryzen 5 3600, 16 GB RAM, RX 6700 10 GB) → `docs/ai/ENVIRONMENT.md`
 - Integrazioni desiderate: Home Assistant, calendario, email, web (tutte opt-in:
   fuori finché non abilitate in config; i contenuti ricevuti restano dati non fidati)
 - Voce preferita: TTS maschile (Kokoro, voce italiana maschile; fallback Piper it_IT)
 
 ## Vincoli
 - Funzioni core 100% offline. Ogni chiamata di rete è opt-in e dichiarata in config.
-- Sviluppo eseguito da un'IA locale (finestra reale 131k token, max 300k): task piccoli, memoria su file.
+- Sviluppo con Claude Code (ADR-006): task piccoli, memoria su file, una sessione per task.
+  Il prodotto resta locale; i dati personali di Jarvis non entrano mai nelle sessioni di sviluppo.
 - Latenza: fine del parlato → primo audio ≤ 1,5 s (P50) su hardware di riferimento.
 - Licenze: dipendenze e modelli con licenza compatibile con l'uso previsto.
 

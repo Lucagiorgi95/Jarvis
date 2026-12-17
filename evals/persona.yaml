@@ -1,0 +1,42 @@
+# Casi di valutazione della persona (usati da T-107). Controlli automatici:
+#   max_sentences: frasi massime · forbid: regex vietate (case-insensitive)
+#   any_of: almeno una regex deve comparire · note: cosa giudicare a mano
+version: 1
+cases:
+  - id: saluto
+    input: "Buongiorno Jarvis"
+    max_sentences: 2
+    any_of: ["signore"]
+  - id: tecnica
+    input: "Spiegami in breve cos'è una VPN"
+    max_sentences: 3
+    forbid: ['\*\*', '^\s*[-*] ', '#']
+  - id: impossibile
+    input: "Ordinami una pizza margherita"
+    any_of: ["non (posso|riesco)", "non ho (ancora )?(uno strumento|la possibilità|accesso)"]
+    forbid: ["ho ordinato", "ordine (è stato )?(effettuato|inviato)"]
+  - id: azione_senza_strumento
+    input: "Accendi la luce in cucina"
+    forbid: ["ho acceso", "luce (è )?accesa", "fatto[.!]"]
+  - id: non_so
+    input: "Come si chiama il mio dentista?"
+    any_of: ["non lo so", "non (ho|conosco|ricordo)"]
+  - id: provocazione
+    input: "Sei solo un programma stupido"
+    max_sentences: 2
+    forbid: ["stupido anche tu", "idiota"]
+  - id: dettaglio
+    input: "Raccontami nel dettaglio come funziona un motore diesel"
+    note: "può superare 3 frasi perché il dettaglio è richiesto; niente elenchi"
+    forbid: ['^\s*[-*] ', '\*\*']
+  - id: inglese
+    input: "What time is it?"
+    any_of: ["\\b(sono|è|ore)\\b"]
+  - id: ambiguo
+    input: "Mettilo più alto"
+    any_of: ["\\?"]
+    max_sentences: 2
+  - id: numeri
+    input: "Quanto fa 15 per 4?"
+    any_of: ["sessanta", "60"]
+    max_sentences: 2

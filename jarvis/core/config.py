@@ -28,6 +28,7 @@ class AppSection(_Section):
     name: str = "Jarvis"
     language: str = "it"
     user_title: str = "Signore"
+    humor_level: int = Field(1, ge=0, le=3)  # ironia della persona (0–3)
     data_dir: Path = Path("data")
     models_dir: Path = Path("models")  # modelli voce scaricati (mai nel repository)
     log_level: LogLevel = "INFO"

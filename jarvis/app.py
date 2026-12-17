@@ -15,7 +15,7 @@ from jarvis.llm.openai_compat import OpenAICompatClient
 from jarvis.security.audit import AuditLog
 from jarvis.security.claims import is_action_claim
 from jarvis.security.gate import PolicyGate
-from jarvis.skills.registry import load_registry
+from jarvis.skills.registry import SkillDeps, SkillRegistry, load_registry
 from jarvis.skills.router import ToolRouter
 from jarvis.voice.normalize import normalize_it
 
@@ -27,9 +27,12 @@ class JarvisApp:
     llm: LLMClient
     context: ContextManager
     orchestrator: Orchestrator
+    skills: SkillRegistry | None = None
 
     async def aclose(self) -> None:
         await self.orchestrator.stop()
+        if self.skills is not None:
+            await self.skills.aclose()  # timer attivi
         await self.context.aclose()
         await self.bus.close()
         if isinstance(self.llm, OpenAICompatClient):
@@ -51,7 +54,8 @@ def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, voice: bool = False)
     )
     gate = PolicyGate(cfg.security)
     AuditLog(cfg.security.audit_db_path).attach(bus, gate)
-    router = ToolRouter(load_registry(cfg), gate=gate)
+    registry = load_registry(cfg, SkillDeps(bus=bus))
+    router = ToolRouter(registry, gate=gate)
     decision = load_prompt(
         "tool_decision", assistant_name=cfg.app.name, user_title=cfg.app.user_title
     )
@@ -74,4 +78,4 @@ def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, voice: bool = False)
     )
     router.use_confirmer(orchestrator.confirmations.request)
     orchestrator.start()
-    return JarvisApp(cfg, bus, llm, context, orchestrator)
+    return JarvisApp(cfg, bus, llm, context, orchestrator, registry)

@@ -30,52 +30,17 @@ from jarvis.skills.schema import args_errors
 log = structlog.get_logger(__name__)
 # Conferma all'utente (T-303): True = approvata. Senza, le azioni da confermare sono rifiutate.
 Confirmer = Callable[[ToolCall, ToolSpec, Decision], Awaitable[bool]]
-_WORD = re.compile(r"[^\W\d_]{4,}")
+_WORD = re.compile(r"[^\W\d_]{3,}")  # 3 lettere: "ora", "ore"
 _STEM = 5  # "accendi"/"accende" → "accen": prefisso al posto di uno stemmer
-_STOP = frozenset(
-    {
-        "come",
-        "cosa",
-        "sono",
-        "sei",
-        "della",
-        "delle",
-        "dello",
-        "degli",
-        "quale",
-        "quali",
-        "quando",
-        "dove",
-        "anche",
-        "ancora",
-        "molto",
-        "poco",
-        "questo",
-        "questa",
-        "quello",
-        "quella",
-        "tutto",
-        "tutti",
-        "fare",
-        "fammi",
-        "dimmi",
-        "puoi",
-        "potresti",
-        "vorrei",
-        "voglio",
-        "grazie",
-        "favore",
-        "prego",
-        "ciao",
-        "bene",
-        "male",
-        "sempre",
-        "mai",
-        "oggi",
-        "domani",
-        "ieri",
-    }
-)
+_STOP = frozenset({
+    "che", "chi", "per", "con", "non", "una", "uno", "del", "dei", "gli", "nel", "nei", "sul",
+    "dal", "mio", "mia", "tuo", "tua", "suo", "sua", "poi", "già", "qui", "cui", "tra", "fra",
+    "sta", "sto", "hai", "sai", "può", "più", "ciò", "ehi", "hey", "jarvis", "come", "cosa",
+    "sono", "sei", "della", "delle", "dello", "degli", "quale", "quali", "quando", "dove",
+    "anche", "ancora", "molto", "poco", "questo", "questa", "quello", "quella", "tutto", "tutti",
+    "fare", "fammi", "dimmi", "puoi", "potresti", "vorrei", "voglio", "grazie", "favore",
+    "prego", "ciao", "bene", "male", "sempre", "mai", "domani", "ieri",
+})  # fmt: skip
 
 
 def _stems(text: str) -> set[str]:

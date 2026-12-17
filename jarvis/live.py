@@ -20,6 +20,7 @@ from jarvis.core.events import (
     ConfirmationRequired,
     ErrorOccurred,
     Event,
+    SpeakRequest,
     StateChanged,
     TranscriptReady,
 )
@@ -41,6 +42,7 @@ class LiveView:
 
     def __init__(self, write: Writer, name: str) -> None:
         self._write, self._name = write, name
+        self._asked = ""  # domanda di conferma già stampata
 
     async def on_event(self, event: Event) -> None:
         if isinstance(event, StateChanged) and event.new in _ICONS:
@@ -50,7 +52,10 @@ class LiveView:
         elif isinstance(event, AssistantMessage):
             self._write(f"{self._name} › {event.text}\n")
         elif isinstance(event, ConfirmationRequired):
+            self._asked = event.summary
             self._write(f"  🔐 {event.summary}\n")
+        elif isinstance(event, SpeakRequest) and event.text != self._asked:
+            self._write(f"  🔔 {event.text}\n")
         elif isinstance(event, ErrorOccurred):
             self._write(f"  ⚠️  {event.message}\n")
 

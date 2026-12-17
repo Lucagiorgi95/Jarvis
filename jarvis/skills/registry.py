@@ -1,18 +1,22 @@
 """Registro delle skill: discovery dei moduli in `jarvis/skills/builtin`, validazione all'avvio.
 
-Una skill è un modulo `jarvis/skills/builtin/<nome>.py` con `create(cfg) -> Skill`; si attiva
+Una skill è un modulo `jarvis/skills/builtin/<nome>.py` con `create(cfg, deps) -> Skill`; si attiva
 aggiungendo `<nome>` a `skills.enabled` nella config, senza toccare il core (FR-TOOL-002).
 """
 
 from __future__ import annotations
 
 import importlib
+import inspect
 import pkgutil
 from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime
 from typing import cast
 
 import structlog
 
+from jarvis.core.bus import EventBus
 from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import Skill, ToolSpec
 from jarvis.core.errors import ConfigError
@@ -20,7 +24,17 @@ from jarvis.skills import builtin
 from jarvis.skills.schema import schema_errors
 
 log = structlog.get_logger(__name__)
-SkillFactory = Callable[[JarvisConfig], Skill]
+
+
+@dataclass(frozen=True)
+class SkillDeps:
+    """Servizi del core che una skill può usare: mai altri moduli (contratti v1)."""
+
+    bus: EventBus | None = None  # avvisi fuori turno: SpeakRequest
+    now: Callable[[], datetime] = field(default=lambda: datetime.now().astimezone())
+
+
+SkillFactory = Callable[[JarvisConfig, SkillDeps], Skill]
 
 
 class SkillRegistry:
@@ -54,13 +68,20 @@ class SkillRegistry:
     def __len__(self) -> int:
         return len(self._by_tool)
 
+    async def aclose(self) -> None:
+        """Ferma le attività delle skill (timer…), se ne hanno."""
+        for skill in self.skills:
+            close = getattr(skill, "aclose", None)
+            if close is not None and inspect.iscoroutinefunction(close):
+                await close()
+
 
 def available() -> list[str]:
     """Nomi delle skill presenti in `jarvis/skills/builtin` (attive o no)."""
     return sorted(m.name for m in pkgutil.iter_modules(builtin.__path__) if not m.ispkg)
 
 
-def load_registry(cfg: JarvisConfig) -> SkillRegistry:
+def load_registry(cfg: JarvisConfig, deps: SkillDeps | None = None) -> SkillRegistry:
     """Importa e crea le skill in `skills.enabled`; errore chiaro se una non esiste."""
     known = available()
     skills: list[Skill] = []
@@ -72,7 +93,7 @@ def load_registry(cfg: JarvisConfig) -> SkillRegistry:
             )
         module = importlib.import_module(f"{builtin.__name__}.{name}")
         factory = cast(SkillFactory, module.create)
-        skills.append(factory(cfg))
+        skills.append(factory(cfg, deps or SkillDeps()))
     registry = SkillRegistry(skills)
     log.info("skills_loaded", skills=[s.name for s in skills], tools=len(registry))
     return registry

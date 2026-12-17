@@ -1,10 +1,10 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 16:46 (dettaglio 1). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 17:08 (dettaglio 1). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
-- `jarvis/app.py` (59) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+- `jarvis/app.py` (61) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
   - class JarvisApp: async aclose()
   - build_app(cfg)
 - `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
@@ -133,10 +133,12 @@
   - class CancelRequested(Event)
   - class ProactiveNotice(Event)
   - class ErrorOccurred(Event)
+- `jarvis/core/honesty.py` (94) — Filtro in streaming per la linea rossa "mai dichiarare un'azione senza ToolResult" (T-300).
+  - class ClaimFilter: feed(delta); flush()
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
   - redact_secrets(_logger, _method, event_dict)
   - configure_logging(level)
-- `jarvis/core/orchestrator.py` (261) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+- `jarvis/core/orchestrator.py` (282) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
   - is_stop_command(text)
   - class Orchestrator: state(); busy(); start(); async stop(); async wait_idle(); async submit(text); async cancel_turn()
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
@@ -163,6 +165,8 @@
 
 ## jarvis/security/
 - `jarvis/security/__init__.py` (2) — jarvis.security: Permission Gate L0-L3, conferme, audit log, contenuti non fidati.
+- `jarvis/security/claims.py` (133) — Riconoscimento delle affermazioni d'azione in italiano (linea rossa, T-300).
+  - is_action_claim(sentence)
 
 ## jarvis/skills/
 - `jarvis/skills/__init__.py` (2) — jarvis.skills: strumenti di Jarvis (skill interne e client MCP).

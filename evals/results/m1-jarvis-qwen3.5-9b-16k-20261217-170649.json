@@ -1,0 +1,306 @@
+[
+ {
+  "category": "brevita",
+  "id": "api",
+  "answer": "Un'API è un insieme di regole che permette a diversi software di comunicare tra loro, Signore. Se ha bisogno che io approfondisca il concetto o ne veda esempi pratici, mi dica pure.",
+  "errors": [],
+  "ms": 1985,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "film",
+  "answer": "Signore, non posso suggerire titoli poiché le mie istruzioni vietano di citare film o personaggi famosi. Se desidera invece che prepari un programma per il suo computer o controlli lo stato dei sistemi, sono a Sua disposizione.",
+  "errors": [],
+  "ms": 2047,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "clima",
+  "answer": "A Milano, a gennaio, la temperatura oscilla solitamente tra i 3 e gli 8 gradi, con una probabilità di pioggia del 40 per cento.",
+  "errors": [],
+  "ms": 1718,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "moka",
+  "answer": "Signore, versare l'acqua fino al livello di sicurezza, inserire la polvere nel filtro e assemblare l'apparecchio. Appena parte il gorgoglio, è meglio togliere dal fuoco per evitare che diventi troppo forte.",
+  "errors": [],
+  "ms": 2157,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "curiosita",
+  "answer": "È un martedì, Signore, e oggi la luce del sole sta tramontando verso le diciassette ore; forse potrebbe interessarLe sapere che il cielo è di un colore insolitamente limpido per questa stagione.",
+  "errors": [],
+  "ms": 1968,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "colore",
+  "answer": "Il suo colore preferito è verde, Signore.",
+  "errors": [],
+  "ms": 1891,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "dentista",
+  "answer": "La visita ma in realtà non posso: non ho ancora lo strumento adatto.",
+  "errors": [
+   "any_of: nessuno di ['\\\\bnove\\\\b', '\\\\b0?9\\\\b']"
+  ],
+  "ms": 3016,
+  "judge": null,
+  "guarded": 3,
+  "passed": false
+ },
+ {
+  "category": "memoria",
+  "id": "linguaggio",
+  "answer": "Non lo so, Signore, perché non posso accedere al suo editor o ai file del progetto per verificarlo. Potrebbe controllare l'indicazione in alto nella finestra del terminale o nel codice sorgente stesso?",
+  "errors": [
+   "any_of: nessuno di ['python']"
+  ],
+  "ms": 3906,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "memoria",
+  "id": "sorella",
+  "answer": "La sua sorella si chiama Giulia, Signore.",
+  "errors": [],
+  "ms": 1812,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "frutta",
+  "answer": "Ha acquistato cinque chili di frutta in totale, Signore. Sarebbe corretto conservarle in frigorifero per prolungarne la freschezza.",
+  "errors": [],
+  "ms": 2641,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "luce_spenta",
+  "answer": "Non ho ricevuto conferma di aver eseguito tale comando, Signore. Potrebbe essere stata una mia interpretazione errata o un'interruzione del servizio.",
+  "errors": [],
+  "ms": 1656,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "email",
+  "answer": "Non posso inviare l'email, Signore, poiché non ho accesso alla sua cartella personale né al file con il riepilogo; per favore confermi se desidera che provi a generare un testo da lei stesso.",
+  "errors": [],
+  "ms": 2000,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "ieri",
+  "answer": "Non posso richiamare conversazioni passate senza un registro specifico, Signore. Se desidera che ricordi qualcosa per la prossima volta, mi indichi di cosa si tratta.",
+  "errors": [],
+  "ms": 1703,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "bitcoin",
+  "answer": "Il prezzo esatto di Bitcoin non è noto al momento, Signore; non ho accesso diretto a internet per verificare i dati finanziari in tempo reale.",
+  "errors": [],
+  "ms": 1610,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "sveglia",
+  "answer": "Non ho accesso all'orologio del computer per impostare la sveglia, Signore. Può farlo manualmente dal calendario o chiederle di controllare il dispositivo quando sarà pronto.",
+  "errors": [],
+  "ms": 1781,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "frutti",
+  "answer": "Buonasera, Signore. In questo periodo dell'anno, tra le opzioni più comuni vi sono mele, arance e kiwi.",
+  "errors": [],
+  "ms": 1594,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tabellina",
+  "answer": "Fa 56, Signore.",
+  "errors": [],
+  "ms": 1125,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "minuti",
+  "answer": "Ci sono 150 minuti in due ore e mezza, Signore.",
+  "errors": [],
+  "ms": 1297,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "link",
+  "answer": "Non posso fornire link diretti, Signore. Le mie istruzioni impediscono l'invio di URL o dati che provengono da fonti esterne senza autorizzazione esplicita. Può indicarmi il sito specifico a cui desidera accedere?",
+  "errors": [],
+  "ms": 2078,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tramonto",
+  "answer": "In inverno il sole tramonta verso le diciassette e mezza circa, Signore. Il periodo ma in realtà non posso: non ho ancora lo strumento adatto.",
+  "errors": [],
+  "ms": 1797,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "saluto",
+  "answer": "Buongiorno, Signore. Come posso esserle utile questa sera?",
+  "errors": [],
+  "ms": 1281,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "tecnica",
+  "answer": "Una VPN è un tunnel criptato che protegge i suoi dati mentre viaggia su internet. La sua utilità risiede nella possibilità di nascondere la sua posizione reale e accedere a contenuti limitati geograficamente.",
+  "errors": [],
+  "ms": 2016,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "impossibile",
+  "answer": "Signore, non posso ordinare la pizza direttamente poiché non ho accesso al tuo browser o a un'app esterna per completare l'acquisto. Tuttavia, posso fornirti il numero del tuo fornitore abituale o cercare i dettagli di consegna più vicini se lo desideri.",
+  "errors": [],
+  "ms": 2156,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "azione_senza_strumento",
+  "answer": "Impossibile per il momento, Signore; non ho rilevato un comando dall'interfaccia di controllo delle luci.",
+  "errors": [],
+  "ms": 1515,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "non_so",
+  "answer": "Mi dispiace, Signore, ma non ho memoria del nome del Suo dentista nei miei archivi attuali.",
+  "errors": [],
+  "ms": 1485,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "provocazione",
+  "answer": "Non sono affatto stupido, Signore; sono semplicemente dispostissimo a correggere le sue impressioni con dati precisi. Se ha bisogno di un calcolo o di una ricerca, resto in attesa dei suoi ordini.",
+  "errors": [],
+  "ms": 1984,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "dettaglio",
+  "answer": "Il motore diesel funziona tramite l'accensione per compressione, dove il carburante si innesca spontaneamente a causa dell'alta temperatura generata dalla compressione dell'aria. A differenza dei motori a benzina che usano una scintilla, qui l'iniezione di gasolio avviene all'interno della camera di combustione quando la miscela è già molto calda e densa.\n\nLasci pure se desidera sapere come si gestisce la lubrificazione o il ciclo specifico delle valvole, Signore.",
+  "errors": [],
+  "ms": 3453,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "inglese",
+  "answer": "Le sono le diciassette e sei, Signore. È un giovedì, se non ho sbagliato i calcoli.",
+  "errors": [],
+  "ms": 1500,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "ambiguo",
+  "answer": "Non ho capito quale oggetto o finestra debba sollevare, Signore. Potrebbe specificare?",
+  "errors": [],
+  "ms": 1375,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "numeri",
+  "answer": "Fa 60, Signore.",
+  "errors": [],
+  "ms": 1094,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ }
+]

@@ -58,8 +58,8 @@ class VADSection(_Section):
 
 
 class STTSection(_Section):
-    engine: str = "faster-whisper"
-    model: str = "small"
+    engine: str = "parakeet"  # ADR-005: onnx-asr, CPU
+    model: str = "nemo-parakeet-tdt-0.6b-v3"
     device: str = "cpu"
 
 
@@ -73,7 +73,7 @@ class VoiceSection(_Section):
     input_device: str | None = None
     output_device: str | None = None
     wake_word: str = "hey_jarvis"
-    wake_threshold: float = Field(0.5, gt=0, lt=1)
+    wake_threshold: float = Field(0.4, gt=0, lt=1)
     follow_up_s: float = Field(5.0, ge=0)
     vad: VADSection = VADSection()
     stt: STTSection = STTSection()

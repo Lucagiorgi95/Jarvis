@@ -32,18 +32,18 @@ voice:
   input_device: null           # null = dispositivo di default
   output_device: null
   wake_word: hey_jarvis
-  wake_threshold: 0.5
+  wake_threshold: 0.4         # ADR-005 (provvisoria: da validare sulla voce dell'utente)
   follow_up_s: 5.0             # ascolto senza wake word dopo una risposta
   vad:
     threshold: 0.5
     silence_ms: 700            # silenzio che chiude il turno
   stt:
-    engine: faster-whisper     # da confermare con lo spike T-006 (ADR-005)
-    model: small
+    engine: parakeet           # ADR-005: Parakeet TDT v3 via onnx-asr (CPU, ~0,3 s/frase)
+    model: nemo-parakeet-tdt-0.6b-v3
     device: cpu
   tts:
     engine: kokoro
-    voice: im_nicola           # voce italiana maschile
+    voice: im_nicola           # Kokoro, voce italiana maschile (ADR-005)
 
 memory:
   enabled: true

@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 14:57 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 15:01 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -168,4 +168,9 @@
   - class PreRoll: push(frame: AudioFrame) -> None; snapshot() -> list[AudioFrame]; clear() -> None
   - class MicStream: async start() -> None; async stop() -> None; async read() -> AudioFrame
   - class Speaker: playing() -> bool; async start() -> None; async aclose() -> None; play(clip: AudioClip) -> None; stop() -> None; async wait_done() -> None
+- `jarvis/voice/sounds.py` (27) — Suoni di sistema generati in codice (nessun asset esterno né protetto da copyright).
+  - chime(sample_rate: int=24000, volume: float=0.25) -> AudioClip
+- `jarvis/voice/wake.py` (91) — Wake word: openWakeWord (modelli ONNX inclusi nel pacchetto) + loop con soglia e cooldown.
+  - class OpenWakeWordDetector: score(frame: AudioFrame) -> float; reset() -> None
+  - class WakeLoop: async feed(frame: AudioFrame) -> bool; close() -> None
 

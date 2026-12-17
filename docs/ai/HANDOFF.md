@@ -21,7 +21,7 @@ Esito: ✅ completato
 
 ## Problemi aperti / domande per l'utente
 - Il modello dev da 36 GB non entra in 10 GB di VRAM + 16 GB di RAM: valutare quello da 25 GB o un coder più piccolo.
-- Mancano ripgrep e make; `python` è l'alias del Store (usare `py`/`uv run`).
+- ripgrep e make installati; `python` resta l'alias del Store (usare `py`/`uv run`).
 - Variabili Ollama da impostare (contesto, flash attention, KV q8_0): vedi ENVIRONMENT.
 
 ## File toccati
@@ -32,6 +32,5 @@ Esito: ✅ completato
   (`HardwareInformation.qwMemorySize`), non da Win32_VideoController (limitato a 4 GB).
 
 ## Prossimo passo esatto
-Utente: `winget install BurntSushi.ripgrep.MSVC` e `winget install ezwinports.make`.
-Poi RUOLO=DEVOPS · TASK=T-002 · primo passo: leggere `docs/ai/tasks/T-002.md` e decidere
-make o un task runner alternativo per `make check` su Windows (vedi Inbox).
+RUOLO=DEVOPS · TASK=T-002 · primo passo: leggere `docs/ai/tasks/T-002.md`; usare il Makefile
+(GNU Make 4.4.1 installato) per `make check`.

@@ -24,7 +24,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #2 (DEVOPS, T-001)
 | Modello dev 36 GB > VRAM+RAM (26 GB): lento, in swap | nuovo | l'utente valuta un modello da 25 GB o più piccolo |
 | Contesto Ollama non impostato, KEEP_ALIVE=-1 | nuovo | impostare le variabili (ENVIRONMENT §Problemi) |
 | Finestra dev reale 131k, non 300k | ✅ risolto | soglie riallineate in AGENTS.md §2 |
-| ripgrep e make mancanti | nuovo | `winget install` prima di T-002 |
+| ripgrep e make mancanti | ✅ risolto | installati via winget |
 
 ## Metriche chiave (ultima misura)
 | Metrica | Target | Ultimo valore |

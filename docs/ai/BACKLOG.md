@@ -11,7 +11,7 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | Data | Nota | Trovato in |
 |---|---|---|
 | 2026-12-17 | ✅ FATTO — Finestra reale del modello dev = 131k: soglie riallineate in AGENTS.md, BRIEF, ADR-002 | T-001 |
-| 2026-12-17 | `make` assente su Windows: T-002 deve scegliere tra make via winget o un task runner alternativo (es. `uv run` + script) | T-001 |
+| 2026-12-17 | ✅ FATTO — `make` installato (GNU Make 4.4.1 via winget): T-002 può usare il Makefile | T-001 |
 | 2026-12-17 | GPU AMD senza CUDA: aggiungere whisper.cpp (Vulkan) ai candidati dello spike T-006 | T-001 |
 | 2026-12-17 | `tools/ctx_budget.py` va in crash su Windows (cp1252 non stampa ✅): workaround `PYTHONUTF8=1`; fix in T-002 | T-001 |
 

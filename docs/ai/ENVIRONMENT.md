@@ -29,7 +29,7 @@
 | Python | 3.12.3 tramite `py` (`python` = alias del Microsoft Store, inutilizzabile) |
 | uv / node / git | 0.11.26 / 22.23.0 / 2.45.1 |
 | Ollama | 0.40.23 · LM Studio CLI presente (server spento, nessun modello) |
-| ripgrep / make / llama-server | **mancanti** |
+| ripgrep / make | 16.0.0 / GNU Make 4.4.1 (winget, 2026-12-17) · llama-server assente |
 
 ## Server LLM e contesto
 - Server Ollama: `OLLAMA_CONTEXT_LENGTH=0` (auto, **non impostato**), `FLASH_ATTENTION=false`,
@@ -54,6 +54,5 @@ non entra nemmeno da solo (10 GB VRAM + 16 GB RAM).
 3. `KEEP_ALIVE=-1` blocca NFR-RES-003: prima di usare Jarvis, `ollama stop <modello-dev>`.
 4. Senza CUDA faster-whisper (CTranslate2) gira solo su CPU: è un rischio di latenza.
    Valutare whisper.cpp con Vulkan nello spike T-005/T-006.
-5. Installare: `winget install BurntSushi.ripgrep.MSVC` (indispensabile),
-   `winget install ezwinports.make` (o target alternativi per `make check`).
+5. ✅ Installati ripgrep e make via winget (aprire una shell nuova per il PATH).
 6. Disattivare l'alias Store di `python` (Impostazioni → Alias di esecuzione app) o usare `uv run`.

@@ -109,3 +109,17 @@ frase; base/tiny — WER 27–37%; Parakeet int8 — output inutilizzabile.
 prima proposizione TTS 0,6 ≈ 1,25 s. Da rivalutare dopo le registrazioni dell'utente
 (WER reale, soglia wake word, falsi positivi/ora). Attribuzione CC-BY per Parakeet nel README.
 
+## ADR-007 — Numeri: cifre dall'LLM, parole dal normalizzatore TTS
+**Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-108 · Dati: `evals/results/m1-*.json`
+**Contesto.** La persona v1 chiede all'LLM numeri e orari "in forma naturale". Con
+qwen3.5:9b gli errori sono sistematici: "cinquisei", "Sessant'è", "cinquanta e sei",
+"diciassettemaggio" (casi numerici dell'eval M1: 0/2 in due esecuzioni).
+**Decisione.** Persona v2: numeri, date, orari e importi in cifre standard ("56",
+"17 dicembre", "16:30", "3,20 €"). La verbalizzazione italiana è deterministica nel
+normalizzatore TTS (T-206, FR-VOC-008). La chat testuale mostra le cifre;
+`AssistantMessage.spoken_text` porta il testo normalizzato.
+**Alternative scartate.** Sampling più conservativo (l'errore è nella composizione delle
+parole, non nella casualità); modello più grande (non entra in 10 GB di VRAM, ADR-004).
+**Conseguenze.** T-206 include persona v2 e l'aggiornamento dei casi `evals/m1/parlato.yaml`
+che vietano le cifre (`tramonto`); l'eval M1 va rieseguita dopo il cambio.
+

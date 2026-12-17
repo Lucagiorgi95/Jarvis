@@ -1,11 +1,12 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #16 (QA, T-107)
+Ultimo aggiornamento: 2026-12-17 — sessione #17 (ARCHITECT, T-108)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
-**M1 — Cervello testuale** · task completati 7/8 (T-101…T-107 ✅)
+**M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
+**M2 — Voce** · corrente · task completati 0/8 (card T-201…T-208 pronte)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -58,5 +59,5 @@ Ultimo aggiornamento: 2026-12-17 — sessione #16 (QA, T-107)
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. ARCHITECT — T-108 chiusura M1 (review, debito), pianificazione M2
-2. Decisione numeri a parole (Inbox) prima di M2
+1. VOICE — T-201 audio I/O
+2. VOICE — T-202 wake word · T-203 VAD

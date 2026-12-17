@@ -46,6 +46,10 @@ class KokoroTTS:
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tts")
         log.info("tts_loaded", load_s=round(time.monotonic() - start, 1))
 
+    def warm_up(self, voice: str) -> None:
+        """La prima sintesi è lenta (grafo ONNX a freddo): farla all'avvio (bloccante)."""
+        self._create("Pronto.", voice)
+
     def _create(self, text: str, voice: str) -> AudioClip:
         samples, rate = self._kokoro.create(text, voice=voice, speed=self._speed, lang=self._lang)
         pcm = (np.clip(samples, -1, 1) * 32767).astype(np.int16).tobytes()

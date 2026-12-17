@@ -1,12 +1,12 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #24 (VOICE, T-207a)
+Ultimo aggiornamento: 2026-12-17 — sessione #25 (VOICE, T-207b)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
-**M2 — Voce** · corrente · task completati 7/9 (T-201…T-206, T-207a ✅)
+**M2 — Voce** · corrente · task completati 8/9 (T-201…T-207b ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -27,6 +27,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #24 (VOICE, T-207a)
   (`python -m jarvis.llm.smoke` reale: TTFT 546 ms).
 - EventBus asyncio: ordine per sottoscrittore, isolamento errori, 10.000 eventi < 1 s.
 - Orchestrator: turno testuale in streaming, cancellazione, ripiego su errore LLM.
+- `jarvis run --voice` (T-207b): prova reale su wav sintetici OK, fine parlato → audio 3,1 s.
 - Pipeline vocale con motori finti (T-207a): wake → STT → LLM → TTS, barge-in, follow-up, anti-eco.
 - Normalizzatore italiano per il TTS + persona v2 con cifre (T-206, ADR-007).
 - TTS Kokoro per proposizione (T-205): prima proposizione sintetizzata in 0,68 s.
@@ -61,10 +62,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #24 (VOICE, T-207a)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 245/245 |
+| Test verdi | 100% | 246/246 |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 93% (28/30 in 2 esecuzioni, persona v2; era 87–90%) |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. VOICE — T-207b composizione reale e `jarvis run --voice`
-2. QA — T-208 benchmark end-to-end
+1. QA — T-208 benchmark end-to-end + ottimizzazione latenza

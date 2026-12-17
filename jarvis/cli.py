@@ -53,9 +53,27 @@ def chat(
 
 
 @app.command()
-def run(fake: bool = typer.Option(False, "--fake", help="LLM finto")) -> None:
-    """Avvia Jarvis. Per ora apre la chat testuale (la voce arriva in M2)."""
-    chat(fake=fake)
+def run(
+    fake: bool = typer.Option(False, "--fake", help="LLM finto"),
+    voice: bool | None = typer.Option(None, "--voice/--text", help="voce o chat (default: config)"),
+) -> None:
+    """Avvia Jarvis: a voce se `voice.enabled` (o `--voice`), altrimenti la chat testuale."""
+    from jarvis.core.config import load  # noqa: PLC0415
+    from jarvis.core.logging import configure_logging  # noqa: PLC0415
+
+    cfg = load()
+    if not (cfg.voice.enabled if voice is None else voice):
+        chat(fake=fake)
+        return
+    from jarvis.live import run_live  # noqa: PLC0415  (import pesante: solo se serve)
+
+    configure_logging(
+        cfg.app.log_level,
+        module_levels=cfg.app.log_levels,
+        log_file=cfg.app.log_file,
+        console=False,
+    )
+    run_live(cfg, fake_llm=fake)
 
 
 def main() -> None:

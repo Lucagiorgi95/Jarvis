@@ -60,7 +60,7 @@ plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 # Motori voce (extra opzionale) senza type hints: tipizzati negli adapter di jarvis.voice.
-module = ["sounddevice", "soundfile", "kokoro_onnx", "onnx_asr", "openwakeword.*", "openwakeword", "scipy.*"]
+module = ["sounddevice", "soundfile", "kokoro_onnx", "onnx_asr", "openwakeword.*", "openwakeword", "scipy.*", "onnxruntime", "onnxruntime.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 15:01 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 15:04 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -58,7 +58,7 @@
 - `jarvis/core/bus.py` (173) — EventBus asyncio in-process: publish non bloccante, una coda e un task per sottoscrittore.
   - class Subscription: name() -> str; async unsubscribe() -> None
   - class EventBus: subscribe(event_type: type[E] | Literal['*'], handler: Callable[[E], Awaitable[None]], *, name: s...) -> Subscription; publish(event: Event) -> None; async close(timeout_s: float=2.0) -> None
-- `jarvis/core/config.py` (191) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
+- `jarvis/core/config.py` (193) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
   - class AppSection(_Section)
   - class LLMSection(_Section)
   - class RuntimeContextSection(_Section)
@@ -170,6 +170,10 @@
   - class Speaker: playing() -> bool; async start() -> None; async aclose() -> None; play(clip: AudioClip) -> None; stop() -> None; async wait_done() -> None
 - `jarvis/voice/sounds.py` (27) — Suoni di sistema generati in codice (nessun asset esterno né protetto da copyright).
   - chime(sample_rate: int=24000, volume: float=0.25) -> AudioClip
+- `jarvis/voice/vad.py` (155) — VAD Silero (ONNX incluso in openwakeword) ed endpointing della frase dell'utente.
+  - class SileroVAD: speech_prob(frame: AudioFrame) -> float; reset() -> None
+  - class EndpointState(StrEnum)
+  - class Endpointer: arm(preroll: list[AudioFrame] | None=None) -> None; disarm() -> None; async feed(frame: AudioFrame) -> EndpointState; close() -> None
 - `jarvis/voice/wake.py` (91) — Wake word: openWakeWord (modelli ONNX inclusi nel pacchetto) + loop con soglia e cooldown.
   - class OpenWakeWordDetector: score(frame: AudioFrame) -> float; reset() -> None
   - class WakeLoop: async feed(frame: AudioFrame) -> bool; close() -> None

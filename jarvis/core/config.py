@@ -64,6 +64,8 @@ class RuntimeContextSection(_Section):
 class VADSection(_Section):
     threshold: float = Field(0.5, gt=0, lt=1)
     silence_ms: int = Field(700, ge=100, le=5000)
+    max_utterance_s: float = Field(15.0, gt=1, le=60)  # frase più lunga accettata
+    no_speech_timeout_s: float = Field(5.0, gt=0.5, le=30)  # armato ma nessuno parla
 
 
 class STTSection(_Section):

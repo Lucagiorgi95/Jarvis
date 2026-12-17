@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-201
+**Stato.** in sviluppo — ultimo task: T-202
 
 ## API pubblica
 ```python
@@ -16,11 +16,17 @@ class Speaker(*, device=None, sample_rate=24000, block_ms=20, stream_factory=Non
     playing: bool                         # stop() → silenzio dal blocco successivo (20 ms)
 class PreRoll(seconds=1.5): push(frame); snapshot() -> list[AudioFrame]; clear()
 def resample(pcm: bytes, src_rate, dst_rate) -> np.ndarray   # lineare, int16
+# wake.py — openWakeWord 0.4, modello hey_jarvis (CC BY-NC-SA: solo uso personale)
+class OpenWakeWordDetector(wake_word="hey_jarvis")   # WakeWordDetector, ~2,2 ms/frame CPU
+class WakeLoop(detector, bus, *, threshold=0.4, cooldown_s=2.0, on_detect=None)
+    async def feed(frame) -> bool; active: bool; close()   # score in thread dedicato
+# sounds.py
+def chime(sample_rate=24000, volume=0.25) -> AudioClip    # 2 note, ~150 ms, generato in codice
 ```
 
 ## Eventi
-- Consuma: — (arrivano con T-202…T-207)
-- Produce: — (`on_start`/`on_finish` dello Speaker diventeranno PlaybackStarted/Finished in T-207)
+- Consuma: — (i frame arrivano da MicStream via `WakeLoop.feed`)
+- Produce: `WakeWordDetected(score)` (`on_start`/`on_finish` dello Speaker diventeranno PlaybackStarted/Finished in T-207)
 
 ## Dipendenze
 - interne: `jarvis.core` · esterne: sounddevice (MIT), numpy (BSD) — extra `voice`
@@ -30,4 +36,5 @@ def resample(pcm: bytes, src_rate, dst_rate) -> np.ndarray   # lineare, int16
   e 24 kHz in uscita senza resampling software.
 
 ## Limiti noti / TODO
+- Wake word sintetica: 7/8 a soglia 0,4 (8/8 a 0,3). Soglia da tarare sulla voce dell'utente (T-006).
 - I callback PortAudio non loggano: i contatori `dropped`/`overflows` finiscono nel log a `stop()`.

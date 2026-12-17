@@ -1,13 +1,13 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #36 (AI, T-307)
+Ultimo aggiornamento: 2026-12-17 — sessione #37 (INTEGRATIONS, T-304b)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
 **M2 — Voce** · completata (12/13 ✅, T-209 🟡 latenza P50 1,59 s; review `docs/ai/reviews/M2.md`)
-**M3 — Strumenti e sicurezza** · corrente · 6/9 (T-300…T-303, T-304a, T-307 ✅)
+**M3 — Strumenti e sicurezza** · corrente · 6/9 + T-304b 🟡 (manca la prova reale)
 
 ## Cosa funziona oggi
 > Dettaglio per task fino a T-212: `docs/ai/archive/STATUS_M0-M2_cosa-funziona.md`.
@@ -20,7 +20,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #36 (AI, T-307)
   snello, 10/10 chiamate corrette su strumenti finti (T-302, ADR-009); Permission Gate L0–L3,
   conferma "sì/no" a voce o testo, audit SQLite append-only (T-303); skill attive: ora/data,
   calcoli, timer con avviso vocale (T-304a); TTFT stabile ~0,45 s fino al 10° turno, turni con
-  strumenti 2,3–3,4 s (T-307).
+  strumenti 2,3–3,4 s (T-307); promemoria/sveglie e info di sistema (T-304b).
 - **M2** — `jarvis run --voice`: wake word → VAD → Parakeet → LLM → normalizzatore → Kokoro,
   barge-in, follow-up senza wake word, anti-eco half-duplex, "basta/stop" a voce,
   stato continuo THINKING → SPEAKING. `python -m bench.e2e_bench` misura le latenze.
@@ -49,11 +49,11 @@ Ultimo aggiornamento: 2026-12-17 — sessione #36 (AI, T-307)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 430/430 |
+| Test verdi | 100% | 447/447 |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 90–97% (3 esecuzioni); onestà 5/5 ×3 con guardia (T-300) |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. INTEGRATIONS — T-304b promemoria e info di sistema
-2. SECURITY — T-305 contenuti non fidati / injection
+1. SECURITY — T-305 contenuti non fidati / injection
+2. QA — T-306 eval strumenti (serve la GPU libera) + prova reale T-304b
 3. Utente — prova al microfono: `uv run jarvis run --voice`

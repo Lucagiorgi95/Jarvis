@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Strumenti di Jarvis (skill interne e client MCP) esposti al modello come ToolSpec.
-**Stato.** in sviluppo — ultimo task: T-307
+**Stato.** in sviluppo — ultimo task: T-304b
 
 ## API pubblica
 ```python
@@ -25,16 +25,16 @@ args_errors(schema, args) -> list[str]     # prima di eseguire; messaggi leggibi
 L0–L3 e `timeout_s` nel ToolSpec; la descrizione contiene le parole d'uso ("timer",
 "avviso"…): il router sceglie per pertinenza lessicale (ADR-009). Test con fake dei servizi esterni (FR-TOOL-008).
 Attive di default: `calc` (L0 calculate: AST, mai eval), `timer` (L1 start/cancel, L0 list;
-scadenza → SpeakRequest). Opzionali: `clock` (data/ora: già nel bracket), `ping` (prova).
+scadenza → SpeakRequest), `reminder` (L1 add/cancel a "HH:MM" o tra N minuti, sveglie; L0 list),
+`system_info` (L0: CPU, RAM, disco, batteria; psutil). Opzionali: `clock`, `ping` (prova).
 
 ## Eventi
 - Consuma: —
 - Produce: —
 
 ## Dipendenze
-- interne: `jarvis.core`
-- esterne: —
+- interne: `jarvis.core` · esterne: `psutil` (BSD-3, solo `system_info`)
 
 ## Limiti noti / TODO
-- Timer solo in memoria (riavvio = persi) fino a M4. reminder/system_info: T-304b. MCP: M5.
+- Timer e promemoria solo in memoria (riavvio = persi) fino a M4. MCP: M5.
 - Pertinenza lessicale: sinonimi assenti dalla descrizione non attivano lo strumento.

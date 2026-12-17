@@ -63,7 +63,7 @@ security:
   l3_enabled: false            # azioni distruttive disattivate di default
 
 skills:
-  enabled: [calc, timer]       # jarvis/skills/builtin; clock opzionale: data e ora sono già
+  enabled: [calc, timer, reminder, system_info]  # jarvis/skills/builtin; clock opzionale: data e ora sono già
                                # in ogni messaggio (T-307), ping: solo prova
   max_calls_per_turn: 5        # catene multi-step (FR-TOOL-006)
   decision_pass: true          # ADR-009: passo snello che decide le chiamate agli strumenti

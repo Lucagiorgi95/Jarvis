@@ -278,3 +278,28 @@ async def test_spoken_stop_cancels_without_llm_turn() -> None:
     assert any(isinstance(e, CancelRequested) for e in seen)
     assert len(llm.calls) == 1  # "Basta!" non è diventato una domanda
     await finish(bus, orch)
+
+
+async def test_honesty_guard_replaces_claim_without_tool_result() -> None:
+    """T-300: "Ho impostato la sveglia" senza strumenti non arriva né all'utente né alla storia."""
+    from jarvis.security.claims import is_action_claim  # noqa: PLC0415 (solo per questo test)
+
+    bus, ctx, seen = EventBus(), FakeContextBuilder(), []
+
+    async def record(ev: Event) -> None:
+        seen.append(ev)
+
+    bus.subscribe("*", record)
+    orch = Orchestrator(
+        bus, FakeLLM(["Ho impostato la sveglia alle 7, Signore."]), ctx, claim_check=is_action_claim
+    )
+    orch.start()
+    await orch.submit("svegliami alle 7")
+    await orch.wait_idle()
+    await asyncio.sleep(0.02)
+    await finish(bus, orch)
+    message = next(e for e in seen if isinstance(e, AssistantMessage))
+    spoken = "".join(e.text for e in seen if isinstance(e, AssistantTextDelta))
+    assert "impostato" not in message.text and "impostato" not in spoken
+    assert message.text.startswith("Non posso farlo davvero")
+    assert "impostato" not in ctx.history[-1].content

@@ -12,6 +12,7 @@ from jarvis.core.contracts import LLMClient
 from jarvis.core.orchestrator import Orchestrator
 from jarvis.llm.echo import EchoLLM
 from jarvis.llm.openai_compat import OpenAICompatClient
+from jarvis.security.claims import is_action_claim
 from jarvis.voice.normalize import normalize_it
 
 
@@ -53,6 +54,7 @@ def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, voice: bool = False)
         speech_text=normalize_it,
         follow_up=voice and cfg.voice.follow_up_s > 0,
         voice_output=voice,
+        claim_check=is_action_claim,
     )
     orchestrator.start()
     return JarvisApp(cfg, bus, llm, context, orchestrator)

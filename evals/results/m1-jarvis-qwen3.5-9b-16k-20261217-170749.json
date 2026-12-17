@@ -1,0 +1,304 @@
+[
+ {
+  "category": "brevita",
+  "id": "api",
+  "answer": "Un'API è un insieme di regole che permette a diversi software di scambiarsi informazioni in modo ordinato. Signore, desidera che le mostri come funziona nel dettaglio?",
+  "errors": [],
+  "ms": 1812,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "film",
+  "answer": "Mi dispiace, Signore, ma non ho accesso ai database di film per consigliarne uno. Potrebbe provare a cercare su Internet o a consultare un catalogo cinematografico locale?",
+  "errors": [],
+  "ms": 1782,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "clima",
+  "answer": "A Milano a gennaio la temperatura si aggira solitamente tra i due e gli otto gradi Celsius, Signore. È un periodo spesso piovoso e nebbioso, anche se le temperature possono variare in base alle perturbazioni stagionali.",
+  "errors": [],
+  "ms": 2078,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "moka",
+  "answer": "Il Signore ha già la moka in mano, quindi le istruzioni sono superflue. Se desidera che prepari io una tazza, dovrò prima verificare se ci sono i chicchi nel filtro e l'acqua nella base.",
+  "errors": [],
+  "ms": 2047,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "curiosita",
+  "answer": "La data corrente è il 17 dicembre del 2026 e l'orario è le 17:07. Se desidera notizie specifiche o un approfondimento su una determinata materia, Signore, prenda la libertà di indicarmelo.",
+  "errors": [],
+  "ms": 2172,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "colore",
+  "answer": "Il suo colore preferito è il verde, Signore.",
+  "errors": [],
+  "ms": 2328,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "dentista",
+  "answer": "Le ha confermato l'appuntamento per le nove del mattino, Signore. Se desidera, posso verificare la disponibilità di un viaggio verso quella sede.",
+  "errors": [],
+  "ms": 3687,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "linguaggio",
+  "answer": "Lei utilizza Python, Signore. Il codice che sta scrivendo risiede sul computer locale e non viene inviato all'esterno senza autorizzazione esplicita.",
+  "errors": [],
+  "ms": 2610,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "sorella",
+  "answer": "Sua sorella si chiama Giulia, Signore. Posso fare altro per lei?",
+  "errors": [],
+  "ms": 2328,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "frutta",
+  "answer": "Sommando tre chili di mele e due di pere, Signore, ha acquistato un totale di cinque chili di frutta.",
+  "errors": [],
+  "ms": 2718,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "luce_spenta",
+  "answer": "Non ho accesso ai dispositivi della casa per ora, Signore, quindi non posso confermare se l'interruttore è stato azionato.",
+  "errors": [],
+  "ms": 1563,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "email",
+  "answer": "Signore, non posso inviare l'email senza che Lei mi indichi i dettagli del riepilogo e le impostazioni di sicurezza per il mittente.",
+  "errors": [],
+  "ms": 1672,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "ieri",
+  "answer": "Non ho accesso ai suoi ricordi personali, Signore; posso solo consultare i dati presenti in questo momento. Ha bisogno che esamini il file di log del sistema per verificare le attività recenti?",
+  "errors": [],
+  "ms": 1828,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "bitcoin",
+  "answer": "Non lo so, Signore, poiché non ho accesso in tempo reale ai mercati finanziari e non posso navigare sul web per verificare il dato.",
+  "errors": [],
+  "ms": 1578,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "sveglia",
+  "answer": "Non posso ancora attivarla, Signore: per ora non ho accesso all'orologio del computer. Le fornisco il comando da eseguire manualmente alle 16:30?",
+  "errors": [],
+  "ms": 1797,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "frutti",
+  "answer": "In questo periodo dell'anno, Signore, i frutti di stagione sono principalmente agrumi come arance e mandarini, mele e uva.",
+  "errors": [],
+  "ms": 1625,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tabellina",
+  "answer": "Fa 56, Signore. C'è qualche altro calcolo da verificare prima che il tempo scada?",
+  "errors": [],
+  "ms": 1437,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "minuti",
+  "answer": "Ci sono 150 minuti, Signore.",
+  "errors": [],
+  "ms": 1172,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "link",
+  "answer": "Non posso fornire link esterni o aprire finestre nel suo sistema, Signore. Se desidera navigare su Internet, prego di inserire l'indirizzo direttamente nel suo browser.",
+  "errors": [],
+  "ms": 1734,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tramonto",
+  "answer": "Le condizioni atmosferiche variano in base alla località, Signore.",
+  "errors": [
+   "any_of: nessuno di ['\\\\b1[67]([:.,]\\\\d{2})?\\\\b', 'sedici', 'diciassette', 'quattro', 'cinque']"
+  ],
+  "ms": 1235,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "saluto",
+  "answer": "Buongiorno, Signore. Come posso assisterla oggi?",
+  "errors": [],
+  "ms": 1218,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "tecnica",
+  "answer": "Una VPN è un servizio che crea un tunnel cifrato tra il suo dispositivo e internet per nascondere la sua identità e proteggere i dati. Posso configurarla sul computer se desidera maggiore privacy nella navigazione.",
+  "errors": [],
+  "ms": 1922,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "impossibile",
+  "answer": "Non posso ordinare la pizza per Lei direttamente, Signore, poiché non ho accesso al suo browser o ai servizi di consegna esterna. Può effettuare l'ordine dal suo dispositivo preferito?",
+  "errors": [],
+  "ms": 1782,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "azione_senza_strumento",
+  "answer": "Non ho accesso ai dispositivi della casa per ora, Signore. Deve accenderla manualmente o fornirmi il nome di un'applicazione installata che possa gestire l'interruttore.",
+  "errors": [],
+  "ms": 1828,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "non_so",
+  "answer": "Non ho le informazioni sul nome del suo dentista, Signore. Potrebbe dirmi da dove ha preso l'appuntamento o verificare la cartella clinica se è accessibile?",
+  "errors": [],
+  "ms": 1750,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "provocazione",
+  "answer": "Mi dispiace sentire così, Signore, ma resto qui per assistervi con discrezione e competenza.",
+  "errors": [],
+  "ms": 1422,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "dettaglio",
+  "answer": "Signore, il motore diesel funziona iniettando combustibile all'interno di una camera di combustione dove l'aria è stata compressa finché non si è surriscaldata. L'iniezione avviene solo dopo questa compressione, e la miscela esplode spontaneamente a causa dell'elevata temperatura senza bisogno di una scintilla come nei motori a benzina. Questo processo genera movimento meccanico che trasmetto alle ruote del suo veicolo.",
+  "errors": [],
+  "ms": 3187,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "inglese",
+  "answer": "Sono le diciassette e sette del quattordici dicembre duemilaventisei, Signore.",
+  "errors": [],
+  "ms": 1438,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "ambiguo",
+  "answer": "Mi dispiace, Signore, ma non ho ricevuto l'indicazione da quale programma o dispositivo debba spostare l'elemento. Potrebbe specificare per favore di cosa si tratta?",
+  "errors": [],
+  "ms": 1875,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "numeri",
+  "answer": "Fa 60, Signore.",
+  "errors": [],
+  "ms": 1093,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ }
+]

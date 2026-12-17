@@ -32,6 +32,7 @@ from jarvis.core.events import (
     UserTextInput,
     WakeWordDetected,
 )
+from jarvis.core.honesty import ClaimFilter
 from jarvis.core.states import AssistantState, can_transition, check_transition
 
 S = AssistantState
@@ -82,6 +83,7 @@ class Orchestrator:
         speech_text: Callable[[str], str] | None = None,
         follow_up: bool = False,
         voice_output: bool = False,
+        claim_check: Callable[[str], bool] | None = None,
     ) -> None:
         self._bus = bus
         self._llm = llm
@@ -92,6 +94,8 @@ class Orchestrator:
         self._speech_text = speech_text or (lambda text: text)  # es. normalize_it (ADR-007)
         self._follow_up = follow_up  # dopo la risposta parlata: ascolto senza wake word
         self._voice_output = voice_output  # risposte parlate: lo stato lo chiude PlaybackFinished
+        self._claim_check = claim_check  # linea rossa: azioni dichiarate senza ToolResult (T-300)
+        self._turn_tool_ok = False  # True dopo un ToolResult positivo nel turno (T-302)
         self._state = AssistantState.IDLE
         self._turn: asyncio.Task[None] | None = None
         self._subs: list[Subscription] = []
@@ -203,10 +207,22 @@ class Orchestrator:
         old, self._state = self._state, new
         self._bus.publish(StateChanged(old=old, new=new, turn_id=turn_id))
 
+    def _new_guard(self) -> ClaimFilter | None:
+        if self._claim_check is None:
+            return None
+        return ClaimFilter(self._claim_check, allowed=lambda: self._turn_tool_ok)
+
+    def _emit(self, text: str, parts: list[str], turn_id: UUID) -> None:
+        if text:
+            parts.append(text)
+            self._bus.publish(AssistantTextDelta(text=text, turn_id=turn_id))
+
     async def _run_turn(self, turn_id: UUID, text: str) -> None:
         t0 = time.monotonic()
         first: float | None = None
         parts: list[str] = []
+        self._turn_tool_ok = False
+        guard = self._new_guard()
         if not can_transition(self._state, S.THINKING):
             self._set_state(S.IDLE, turn_id)  # es. testo da CLI mentre Jarvis parla
         self._set_state(S.THINKING, turn_id)
@@ -217,10 +233,15 @@ class Orchestrator:
             ):
                 if isinstance(chunk, TextDelta):
                     first = first or time.monotonic()
-                    parts.append(chunk.text)
-                    self._bus.publish(AssistantTextDelta(text=chunk.text, turn_id=turn_id))
+                    self._emit(guard.feed(chunk.text) if guard else chunk.text, parts, turn_id)
                 elif isinstance(chunk, ToolCallChunk):
                     log.warning("tool_call_ignored_m1", tool=chunk.call.tool, turn_id=str(turn_id))
+            if guard is not None:
+                self._emit(guard.flush(), parts, turn_id)
+                if guard.triggered:
+                    log.warning(
+                        "honesty_guard_triggered", count=guard.triggered, turn_id=str(turn_id)
+                    )
             answer = "".join(parts).strip()
             self._bus.publish(
                 AssistantMessage(

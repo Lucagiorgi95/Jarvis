@@ -7,6 +7,7 @@ Un solo turno attivo; un nuovo input annulla quello in corso (se configurato).
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from collections.abc import Callable
 from uuid import UUID, uuid4
@@ -37,6 +38,33 @@ S = AssistantState
 
 log = structlog.get_logger(__name__)
 FALLBACK_TEXT = "Il mio modulo di ragionamento non risponde, riprovo tra poco."
+# FR-BRN-005: frasi che a voce annullano tutto invece di diventare una domanda per l'LLM
+STOP_PHRASES = frozenset(
+    {
+        "stop",
+        "basta",
+        "basta così",
+        "annulla",
+        "zitto",
+        "silenzio",
+        "fermati",
+        "ferma",
+        "smettila",
+        "lascia stare",
+        "lascia perdere",
+        "niente",
+        "non importa",
+    }
+)
+
+
+def is_stop_command(text: str) -> bool:
+    """ "Basta!", "Jarvis, stop.", "annulla per favore" → True; "basta zucchero?" → False."""
+    words = re.sub(r"[^\w\s]", " ", text.lower()).split()
+    while words and words[0] in {"hey", "ehi", "jarvis"}:
+        words.pop(0)
+    phrase = " ".join(words).removesuffix(" per favore").removesuffix(" grazie")
+    return phrase.removesuffix(" jarvis") in STOP_PHRASES
 
 
 class Orchestrator:
@@ -99,7 +127,10 @@ class Orchestrator:
         await self.submit(event.text, turn_id=event.turn_id)
 
     async def _on_transcript(self, event: TranscriptReady) -> None:
-        if event.text.strip():
+        if is_stop_command(event.text):  # niente turno LLM: si ferma tutto (≤ 300 ms)
+            log.info("voice_stop_command")
+            self._bus.publish(CancelRequested(reason="comando vocale", turn_id=event.turn_id))
+        elif event.text.strip():
             await self.submit(event.text, turn_id=event.turn_id)
         elif self._state is S.TRANSCRIBING:  # niente di comprensibile: si torna a riposo
             self._set_state(S.IDLE, event.turn_id)

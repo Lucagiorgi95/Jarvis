@@ -24,7 +24,7 @@ from jarvis.core.events import (
     TranscriptReady,
     UserTextInput,
 )
-from jarvis.core.orchestrator import FALLBACK_TEXT, Orchestrator
+from jarvis.core.orchestrator import FALLBACK_TEXT, Orchestrator, is_stop_command
 from jarvis.core.states import AssistantState as S
 from jarvis.core.states import can_transition
 from tests.fakes import FakeContextBuilder, FakeLLM
@@ -247,3 +247,34 @@ async def test_voice_output_stays_thinking_until_playback() -> None:
     assert orch.state is S.IDLE
     await orch.stop()
     await bus.close()
+
+
+@pytest.mark.parametrize(
+    ("text", "stop"),
+    [
+        ("Basta!", True),
+        ("Jarvis, stop.", True),
+        ("Hey Jarvis annulla per favore", True),
+        ("Lascia stare.", True),
+        ("basta zucchero nel caffè?", False),
+        ("Che ore sono?", False),
+        ("", False),
+    ],
+)
+def test_is_stop_command(text: str, stop: bool) -> None:
+    assert is_stop_command(text) is stop
+
+
+async def test_spoken_stop_cancels_without_llm_turn() -> None:
+    """FR-BRN-005: "basta" mentre Jarvis pensa → annullato, nessun nuovo turno LLM."""
+    llm = SlowLLM()
+    bus, orch, _, seen = await setup(llm)
+    await orch.submit("raccontami una storia")
+    await asyncio.sleep(0.05)
+    bus.publish(TranscriptReady(text="Basta!"))
+    await asyncio.sleep(0.1)
+    assert orch.state is S.IDLE
+    assert not orch.busy
+    assert any(isinstance(e, CancelRequested) for e in seen)
+    assert len(llm.calls) == 1  # "Basta!" non è diventato una domanda
+    await finish(bus, orch)

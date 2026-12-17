@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Contratti, eventi, errori, config, logging, EventBus e Orchestrator: il nucleo da cui dipendono tutti gli altri moduli.
-**Stato.** in sviluppo — ultimo task: T-209
+**Stato.** in sviluppo — ultimo task: T-212
 
 ## API pubblica
 Contratti: vedi `docs/ai/CONTRACTS.md` (riassunto di `contracts.py`, `events.py`, `states.py`).
@@ -20,6 +20,7 @@ class Orchestrator(bus, llm, context, *, max_tokens=512, temperature=0.6,
                    cancel_on_new_input=True, speech_text=None, follow_up=False,
                    voice_output=False)   # True: fine turno = PlaybackFinished, non IDLE
     start(); stop(); submit(text, *, turn_id=None); cancel_turn(); wait_idle(); state; busy
+is_stop_command(text) -> bool   # "basta", "stop"… a voce → CancelRequested, nessun turno LLM
 # errors.py
 JarvisError → ConfigError(key) · ExternalServiceError(service, recoverable)
             · PermissionDenied · ToolTimeout · ContractViolation

@@ -67,6 +67,8 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-208 | Benchmark latenza end-to-end e report | QA | T-207 | S | ✅ |
 | T-209 | Latenza primo audio ≤ 1,5 s + stato THINKING fino all'audio | VOICE | T-208 | S | 🟡 P50 1,59 s |
 | T-210 | Spike: Kokoro su GPU AMD (onnxruntime-directml) + ADR | VOICE | T-209 | S | ✅ respinto (ADR-008) |
+| T-212 | Comandi di stop a voce (FR-BRN-005) + nessun audio su disco (FR-SEC-009) | CORE | T-207 | S | ✅ |
+| T-211 | Review e chiusura M2, pianificazione M3 | ARCHITECT | T-212 | S | ⬜ |
 **Uscita M2:** "Hey Jarvis, che ore sono?" funziona a voce · P50 ≤ 1,5 s · barge-in ≤ 200 ms.
 
 ## M3 — Strumenti e sicurezza

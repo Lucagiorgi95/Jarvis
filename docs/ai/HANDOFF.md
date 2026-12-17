@@ -2,21 +2,17 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #28 · Data: 2026-12-17 · Ruolo: VOICE · Task: T-210 (spike Kokoro su GPU)
-Esito: ✅ completato — esito negativo, ADR-008
+Sessione: #29 · Data: 2026-12-17 · Ruolo: CORE · Task: T-212 (stop a voce, nessun audio su disco)
+Esito: ✅ completato
 
 ## Fatto
-- Venv di prova separato con onnxruntime-directml 1.24.4: Kokoro su DML fallisce sul nodo
-  ConvTranspose del decoder F0 (anche senza ottimizzazioni del grafo).
-- Misure CPU: 5/10/20 parole = 0,67/1,0/2,3 s, invariate con Ollama in generazione.
-- ADR-008: Kokoro resta su CPU; leve di latenza spostate a M9 (endpointing adattivo, TTS).
-- Nessuna modifica al codice né alle dipendenze del progetto.
-
-## Problemi aperti
-- NFR-PERF-001 a −90 ms dal budget (P50 1,59 s): rischio in STATUS.
+- Preparando la review M2: FR-BRN-005 e FR-SEC-009 (requisiti M2) non avevano verifica.
+- `is_stop_command`: "Basta!", "Jarvis, stop", "annulla per favore", "lascia stare" →
+  `CancelRequested` (audio fermato, turno annullato, nessuna chiamata all'LLM).
+- Test di assenza di file audio dopo una sessione vocale completa.
 
 ## Stato dei test
-- `make check` verde (nessun cambio di codice).
+- `make check` verde: 262 passati.
 
 ## Prossimo passo esatto
-RUOLO=ARCHITECT · TASK=T-211 (chiusura M2) · primo passo: review M2 in `docs/ai/reviews/M2.md`.
+RUOLO=ARCHITECT · TASK=T-211 (chiusura M2) · primo passo: `docs/ai/reviews/M2.md`.

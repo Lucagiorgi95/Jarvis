@@ -12,6 +12,7 @@ Verifica:
 Exit code 1 se un limite e' superato (cosi' `make check` fallisce).
 La stima usa ~3.3 caratteri per token: prudente per italiano e codice.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -43,7 +44,10 @@ def tokens(path: pathlib.Path) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    # La console di Windows usa cp1252 e non stampa ✅/❌: forza UTF-8 (bug trovato in T-001).
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--repo", default=".")
     ap.add_argument("--quiet", action="store_true", help="stampa solo problemi e totale")
     ns = ap.parse_args()
@@ -67,8 +71,12 @@ def main() -> int:
                 rows.append((p.relative_to(repo).as_posix(), t, limit))
         max_by_glob[pattern] = biggest
 
-    boot = sum(t for rel, t, _ in rows if rel in ("AGENTS.md", "docs/ai/PROJECT_BRIEF.md",
-                                                  "docs/ai/STATUS.md", "docs/ai/HANDOFF.md"))
+    boot = sum(
+        t
+        for rel, t, _ in rows
+        if rel
+        in ("AGENTS.md", "docs/ai/PROJECT_BRIEF.md", "docs/ai/STATUS.md", "docs/ai/HANDOFF.md")
+    )
     boot += sum(max_by_glob.values())
 
     for rel, t, limit in rows:

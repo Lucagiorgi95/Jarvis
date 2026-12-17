@@ -47,39 +47,57 @@ Base: `Event(id: UUID, ts: datetime, turn_id: UUID | None)`
 ## 5. Interfacce (firme indicative, definitive in T-004)
 ```python
 class LLMClient(Protocol):
-    async def stream_chat(self, messages: list[ChatMessage], tools: list[ToolSpec] | None = None,
-                          *, max_tokens: int = 512, temperature: float = 0.6
-                          ) -> AsyncIterator[LLMChunk]: ...   # LLMChunk: text delta | tool_call | done
+    async def stream_chat(
+        self,
+        messages: list[ChatMessage],
+        tools: list[ToolSpec] | None = None,
+        *,
+        max_tokens: int = 512,
+        temperature: float = 0.6,
+    ) -> AsyncIterator[LLMChunk]: ...  # LLMChunk: text delta | tool_call | done
     def count_tokens(self, text: str) -> int: ...
 
+
 class STTEngine(Protocol):
-    async def transcribe(self, clip: AudioClip, *, language: str = "it",
-                         hint: str | None = None) -> Transcript: ...
+    async def transcribe(
+        self, clip: AudioClip, *, language: str = "it", hint: str | None = None
+    ) -> Transcript: ...
+
 
 class TTSEngine(Protocol):
     def synthesize(self, text: str, *, voice: str) -> AsyncIterator[AudioClip]: ...
 
+
 class WakeWordDetector(Protocol):
     def score(self, frame: AudioFrame) -> float: ...
+
 
 class VoiceActivityDetector(Protocol):
     def speech_prob(self, frame: AudioFrame) -> float: ...
 
+
 class Skill(Protocol):
     name: str
+
     def tools(self) -> list[ToolSpec]: ...
     async def execute(self, tool: str, args: dict[str, Any], ctx: ToolContext) -> ToolResult: ...
 
+
 class MemoryStore(Protocol):
     async def add(self, item: MemoryItem) -> str: ...
-    async def search(self, query: str, *, k: int = 5, kinds: set[MemoryKind] | None = None
-                     ) -> list[MemoryHit]: ...
+    async def search(
+        self, query: str, *, k: int = 5, kinds: set[MemoryKind] | None = None
+    ) -> list[MemoryHit]: ...
     async def forget(self, item_id: str) -> bool: ...
 
-class PermissionGate(Protocol):
-    async def check(self, call: ToolCall, ctx: ToolContext) -> Decision: ...  # allow | confirm | deny
 
-class ContextBuilder(Protocol):   # implementato da brain.ContextManager
+class PermissionGate(Protocol):
+    async def check(
+        self, call: ToolCall, ctx: ToolContext
+    ) -> Decision: ...  # allow | confirm | deny
+
+
+class ContextBuilder(Protocol):  # implementato da brain.ContextManager
     async def build(self, user_text: str, *, tools: list[ToolSpec]) -> list[ChatMessage]: ...
     async def record(self, user_text: str, assistant_text: str) -> None: ...  # dopo la risposta
 ```

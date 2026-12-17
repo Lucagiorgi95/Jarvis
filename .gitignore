@@ -4,3 +4,25 @@ JARVIS_Requisiti.pdf
 
 # graphify knowledge graph output
 graphify-out/
+
+# Ambiente e build
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+node_modules/
+
+# Mai nel repository: modelli, dati dell'utente, segreti, audio
+models/
+data/
+.env
+config/local.yaml
+bench/out/
+*.wav
+!tests/data/*.wav

@@ -14,14 +14,14 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | 2026-12-17 | ✅ FATTO — `make` installato (GNU Make 4.4.1 via winget): T-002 può usare il Makefile | T-001 |
 | 2026-12-17 | Ex modelli dev `qwen4:35b` (~86 GB su C:) non più usati: l'utente decide se rimuoverli | T-008 |
 | 2026-12-17 | GPU AMD senza CUDA: aggiungere whisper.cpp (Vulkan) ai candidati dello spike T-006 | T-001 |
-| 2026-12-17 | `tools/ctx_budget.py` va in crash su Windows (cp1252 non stampa ✅): workaround `PYTHONUTF8=1`; fix in T-002 | T-001 |
+| 2026-12-17 | ✅ FATTO — `tools/ctx_budget.py` crash cp1252 su Windows: stdout forzato a UTF-8 | T-002 |
 
 ## M0 — Fondamenta
 Obiettivo: repository pronto, ambiente misurato, contratti v1 congelati, modelli scelti con dati.
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |
 |---|---|---|---|---|---|
 | T-001 | Audit hardware e ambiente → ENVIRONMENT.md | DEVOPS | — | S | ✅ |
-| T-002 | Scheletro repo e tooling (uv, ruff, mypy, pytest, pre-commit, Makefile) | DEVOPS | T-001 | M | ⬜ |
+| T-002 | Scheletro repo e tooling (uv, ruff, mypy, pytest, pre-commit, Makefile) | DEVOPS | T-001 | M | ✅ |
 | T-003 | Config (pydantic-settings + YAML) e logging (structlog) | CORE | T-002 | S | ⬜ |
 | T-004 | Contratti v1: eventi, interfacce, errori, stati | ARCHITECT | T-002 | M | ⬜ |
 | T-005 | Spike LLM: TTFT, token/s, tool calling su 2–3 modelli → ADR-004 | AI | T-001 | M | ⬜ |

@@ -2,26 +2,24 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #34 · Data: 2026-12-17 · Ruolo: SECURITY · Task: T-303 (Permission Gate)
-Esito: ✅ completato
+Sessione: #35 · Data: 2026-12-17 · Ruolo: INTEGRATIONS · Task: T-304a (skill di base)
+Esito: ✅ completato (T-304 spezzato: T-304b promemoria + system_info)
 
 ## Fatto
-- `jarvis/security/gate.py`: PolicyGate (L0/L1 allow, L2 confirm, L3 deny salvo l3_enabled+PIN;
-  untrusted L1→L2), `verify_pin` a tempo costante.
-- `jarvis/security/audit.py`: SQLite append-only (trigger), alimentato da `ToolCallCompleted` +
-  decisioni del Gate; file creato al primo uso; segreti oscurati negli argomenti.
-- `jarvis/core/confirm.py`: ConfirmationDesk posseduta dall'Orchestrator; ConfirmationRequired +
-  SpeakRequest, AWAITING_CONFIRMATION, risposta via `submit` ("sì"/"no", PIN per L3), timeout.
-- CLI chat e vista live mostrano la domanda (🔐). ToolRouter.use_confirmer.
-- Prova reale (9B): "Manda un messaggio a Marco" → "Procedo? … Risponda sì o no." → sì esegue,
-  no annulla; due righe in audit.
+- Skill attive di default: `clock` (L0), `calc` (L0, AST sicuro: percentuali, "per", radice),
+  `timer` (L1 start/cancel, L0 list; scadenza → SpeakRequest "Signore, il timer … è scaduto").
+- Registry: `SkillDeps(bus, now)`, factory `create(cfg, deps)`, `aclose()` (chiamato da app).
+- Router: parole da 3 lettere ("ora", "ore") + stopword italiane.
+- CLI chat e vista live mostrano gli avvisi 🔔 (SpeakRequest), senza ripetere la conferma 🔐.
+- Prova reale (9B): ora/data, 1234×56, 15% di 80, timer 5 s con avviso, elenco timer: tutto ok.
+- Copertura `jarvis/skills` 95%.
 
 ## Problemi aperti
-- Orchestrator a 312 righe (Inbox → M9). L'utente chiede quando avrà l'HUD (M6): proposta di
-  anticiparlo dopo M3, in attesa di risposta.
+- **Latenza:** saluto al 7° turno 5 s, turni con strumenti 3,3–7,3 s → T-307 (prossimo).
+- HUD: l'utente chiede quando arriva; proposta di anticipare M6 dopo M3 (in attesa).
 
 ## Stato dei test
-- `make check` verde: 395 passati.
+- `make check` verde: 427 passati.
 
 ## Prossimo passo esatto
-RUOLO=AI · TASK=T-304 · primo passo: `jarvis/skills/builtin/clock.py` (data/ora, L0) + timer (L1).
+RUOLO=AI · TASK=T-307 · primo passo: `bench/turn_latency.py` (10 turni, TTFT per turno).

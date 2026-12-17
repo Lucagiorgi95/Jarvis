@@ -29,5 +29,5 @@ class PingSkill:
         return ToolResult(ok=True, content=f"pong {note}".strip())
 
 
-def create(cfg: JarvisConfig) -> PingSkill:
+def create(cfg: JarvisConfig, deps: object) -> PingSkill:
     return PingSkill()

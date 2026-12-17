@@ -17,6 +17,7 @@ from jarvis.core.events import (
     AssistantTextDelta,
     ConfirmationRequired,
     Event,
+    SpeakRequest,
     StateChanged,
     UserTextInput,
 )
@@ -32,6 +33,7 @@ class ChatView:
     def __init__(self, write: Writer) -> None:
         self._write = write
         self.turn_over = asyncio.Event()
+        self._asked = ""  # domanda di conferma: già stampata, non ripeterla
 
     async def on_event(self, event: Event) -> None:
         if isinstance(event, AssistantTextDelta):
@@ -39,8 +41,11 @@ class ChatView:
         elif isinstance(event, AssistantMessage):
             self._write("\n")
         elif isinstance(event, ConfirmationRequired):  # la prossima riga è la risposta
+            self._asked = event.summary
             self._write(f"\n  🔐 {event.summary}\n")
             self.turn_over.set()
+        elif isinstance(event, SpeakRequest) and event.text != self._asked:
+            self._write(f"\n  🔔 {event.text}\n")  # avvisi fuori turno (timer…)
         elif isinstance(event, StateChanged) and event.new is AssistantState.IDLE:
             self.turn_over.set()
 

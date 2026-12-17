@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 14:26 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 14:29 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -32,7 +32,7 @@
 
 ## jarvis/core/
 - `jarvis/core/__init__.py` (2) — jarvis.core: Contratti, eventi, errori, config, logging, EventBus e Orchestrator.
-- `jarvis/core/config.py` (183) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
+- `jarvis/core/config.py` (184) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
   - class AppSection(_Section)
   - class LLMSection(_Section)
   - class RuntimeContextSection(_Section)
@@ -111,7 +111,13 @@
   - check_transition(old: AssistantState, new: AssistantState) -> None
 
 ## jarvis/llm/
-- `jarvis/llm/__init__.py` (2) — jarvis.llm: client verso il server LLM locale (API compatibile OpenAI).
+- `jarvis/llm/__init__.py` (6) — jarvis.llm: client verso il server LLM locale (API compatibile OpenAI).
+- `jarvis/llm/openai_compat.py` (264) — Client asincrono per server con API compatibile OpenAI (Ollama, llama.cpp, LM Studio, vLLM).
+  - to_wire(msg: ChatMessage) -> dict[str, Any]
+  - tool_to_wire(spec: ToolSpec) -> dict[str, Any]
+  - class OpenAICompatClient: async aclose() -> None; count_tokens(text: str) -> int; async stream_chat(messages: list[ChatMessage], tools: list[ToolSpec] | None=None, *, max_tokens: int=512,...) -> AsyncIterator[LLMChunk]
+- `jarvis/llm/smoke.py` (41) — Prova reale del client: `uv run python -m jarvis.llm.smoke "Ciao, chi sei?"`.
+  - async run(prompt: str) -> str
 
 ## jarvis/memory/
 - `jarvis/memory/__init__.py` (2) — jarvis.memory: Memoria a lungo termine.

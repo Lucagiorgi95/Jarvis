@@ -2,21 +2,18 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #9 · Data: 2026-12-17 · Ruolo: DEVOPS · Task: T-007 (jarvis doctor)
-Esito: ✅ completato — M0 chiusa (T-006 🟡 per i dati dell'utente)
+Sessione: #10 · Data: 2026-12-17 · Ruolo: CORE · Task: T-101 (LLMClient)
+Esito: ✅ completato
 
 ## Fatto
-- `jarvis/app_doctor.py` + `jarvis doctor`: 8 controlli paralleli con timeout, tabella
-  ✅/⚠️/❌ con correzione, exit code 1 se c'è un ❌. Reale: tutto ✅ in 3,6 s.
-- `scripts/setup_models.py`: pull + alias Ollama, Kokoro con SHA-256, Parakeet in cache HF.
-- CLI: stdout/stderr forzati a UTF-8 (console Windows cp1252).
-- Config: `app.models_dir`. mypy: override per librerie voce senza stub.
+- `jarvis/llm/openai_compat.py`: OpenAICompatClient (SSE, tool call ricomposte, timeout
+  connessione/primo token/totale, retry solo prima dello stream, cancellazione pulita).
+- `jarvis/llm/smoke.py` + test `llm` sul server reale. Config: `llm.first_token_timeout_s` (30 s,
+  un prompt freddo da 6k token impiega ~17 s), `connect_timeout_s` 2 s.
+- 10 test con httpx.MockTransport (tool call in 4 chunk, 500→retry, 404 no retry, cancel).
 
 ## Stato dei test
-- `make check` verde: 92 test passati.
-
-## Problemi aperti / domande per l'utente
-- T-006: registrazioni e voti (Inbox). Ex modelli qwen4 ~86 GB (Inbox).
+- `make check` verde: 102 passati; `pytest -m llm` verde sul server reale.
 
 ## Prossimo passo esatto
-RUOLO=CORE · TASK=T-101 · primo passo: leggere `docs/ai/tasks/T-101.md`.
+RUOLO=CORE · TASK=T-102 · primo passo: bozza in scratchpad (bus.py, test_bus.py) da rivedere.

@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 14:29 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 14:30 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -32,6 +32,9 @@
 
 ## jarvis/core/
 - `jarvis/core/__init__.py` (2) — jarvis.core: Contratti, eventi, errori, config, logging, EventBus e Orchestrator.
+- `jarvis/core/bus.py` (173) — EventBus asyncio in-process: publish non bloccante, una coda e un task per sottoscrittore.
+  - class Subscription: name() -> str; async unsubscribe() -> None
+  - class EventBus: subscribe(event_type: type[E] | Literal['*'], handler: Callable[[E], Awaitable[None]], *, name: s...) -> Subscription; publish(event: Event) -> None; async close(timeout_s: float=2.0) -> None
 - `jarvis/core/config.py` (184) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
   - class AppSection(_Section)
   - class LLMSection(_Section)

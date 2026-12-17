@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Contratti, eventi, errori, config, logging, EventBus e Orchestrator: il nucleo da cui dipendono tutti gli altri moduli.
-**Stato.** in sviluppo — ultimo task: T-004 (contratti v1.0 congelati)
+**Stato.** in sviluppo — ultimo task: T-102
 
 ## API pubblica
 Contratti: vedi `docs/ai/CONTRACTS.md` (riassunto di `contracts.py`, `events.py`, `states.py`).
@@ -14,6 +14,11 @@ class JarvisConfig  # frozen; sezioni: app, llm, runtime_context, voice, memory,
 # logging.py
 def configure_logging(level="INFO", *, module_levels=None, log_file=None, console=True) -> None
 def redact_secrets(logger, method, event_dict) -> event_dict   # processor structlog
+# bus.py — publish non bloccante, una coda (256) + un task per sottoscrittore
+class EventBus(*, queue_size=256, put_timeout_s=0.5, droppable=(), log_events=True)
+    def subscribe(event_type | "*", handler: async (ev) -> None, *, name=None) -> Subscription
+    def publish(event) -> None;  async def close(timeout_s=2.0) -> None
+class Subscription:  async def unsubscribe(self) -> None
 # errors.py
 JarvisError → ConfigError(key) · ExternalServiceError(service, recoverable)
             · PermissionDenied · ToolTimeout · ContractViolation
@@ -35,4 +40,6 @@ Cartella alternativa: `JARVIS_CONFIG_DIR`. Chiavi sconosciute = errore. Segreti:
 
 ## Limiti noti / TODO
 - Nessun hot reload della config (fuori ambito T-003).
-- EventBus e Orchestrator: T-102, T-103.
+- Orchestrator: T-103.
+- Bus: eccezione di un handler → `ErrorOccurred(module=nome, recoverable=True)`; coda piena →
+  eventi `droppable` scartano il più vecchio, gli altri vanno in overflow ordinato (timeout 0,5 s).

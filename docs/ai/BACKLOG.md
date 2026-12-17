@@ -39,7 +39,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |
 |---|---|---|---|---|---|
 | T-101 | LLMClient compatibile OpenAI (streaming, timeout, retry, cancel) + FakeLLM | CORE | T-004 | M | ✅ |
-| T-102 | EventBus asyncio tipizzato | CORE | T-004 | S | ⬜ |
+| T-102 | EventBus asyncio tipizzato | CORE | T-004 | S | ✅ |
 | T-103 | Orchestrator: macchina a stati e turno di dialogo | CORE | T-101, T-102 | M | ⬜ |
 | T-104 | Persona Jarvis e prompt versionati | AI | T-004 | S | ⬜ |
 | T-105 | ContextManager runtime: budget, finestra mobile, riassunto | AI | T-101, T-104 | M | ⬜ |

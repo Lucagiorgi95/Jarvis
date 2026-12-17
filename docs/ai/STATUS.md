@@ -1,12 +1,13 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #29 (CORE, T-212)
+Ultimo aggiornamento: 2026-12-17 — sessione #30 (ARCHITECT, T-211)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
-**M2 — Voce** · corrente · task completati 11/13 (T-201…T-208, T-210, T-212 ✅; T-209 🟡)
+**M2 — Voce** · completata (12/13 ✅, T-209 🟡 latenza P50 1,59 s; review `docs/ai/reviews/M2.md`)
+**M3 — Strumenti e sicurezza** · corrente · 0/7 (T-300 guardia di onestà per prima)
 
 ## Cosa funziona oggi
 > Dettaglio per task fino a T-212: `docs/ai/archive/STATUS_M0-M2_cosa-funziona.md`.
@@ -48,4 +49,6 @@ Ultimo aggiornamento: 2026-12-17 — sessione #29 (CORE, T-212)
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. ARCHITECT — T-211 chiusura M2 (review) e pianificazione M3
+1. SECURITY — T-300 guardia di onestà (linea rossa)
+2. CORE — T-301 Skill registry
+3. Utente — prova al microfono: `uv run jarvis run --voice`

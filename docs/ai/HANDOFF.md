@@ -2,17 +2,21 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #29 · Data: 2026-12-17 · Ruolo: CORE · Task: T-212 (stop a voce, nessun audio su disco)
-Esito: ✅ completato
+Sessione: #30 · Data: 2026-12-17 · Ruolo: ARCHITECT · Task: T-211 (chiusura M2)
+Esito: ✅ completato — M2 chiusa con 1 criterio 🟡 (latenza −90 ms, ADR-008)
 
 ## Fatto
-- Preparando la review M2: FR-BRN-005 e FR-SEC-009 (requisiti M2) non avevano verifica.
-- `is_stop_command`: "Basta!", "Jarvis, stop", "annulla per favore", "lascia stare" →
-  `CancelRequested` (audio fermato, turno annullato, nessuna chiamata all'LLM).
-- Test di assenza di file audio dopo una sessione vocale completa.
+- `docs/ai/reviews/M2.md`: criteri di uscita, 7 problemi con decisione, note.
+- Pianificazione M3: card T-300…T-306; T-300 (guardia di onestà) è la prima, per la
+  violazione di linea rossa vista in M1/M2.
+- Inbox smistata: wake word nel testo → M9; numeri in lettere → T-306; top-k → T-302.
+
+## Decisioni da ricordare in M3
+- Strumenti: insieme stabile per sessione (cache KV, ADR-004); top-k solo oltre 12.
+- `ContextBuilder.record` non salva i messaggi `tool`: probabile ADR in T-302.
 
 ## Stato dei test
 - `make check` verde: 262 passati.
 
 ## Prossimo passo esatto
-RUOLO=ARCHITECT · TASK=T-211 (chiusura M2) · primo passo: `docs/ai/reviews/M2.md`.
+RUOLO=SECURITY · TASK=T-300 · primo passo: `jarvis/security/claims.py` + 30 frasi di test.

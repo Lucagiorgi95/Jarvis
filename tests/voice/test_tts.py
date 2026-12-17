@@ -1,0 +1,142 @@
+"""Proposizioni, SpeechWorker e Kokoro reale (T-205)."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from collections.abc import AsyncIterator
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+
+np = pytest.importorskip("numpy")
+
+from jarvis.core.bus import EventBus  # noqa: E402
+from jarvis.core.contracts import AudioClip  # noqa: E402
+from jarvis.core.events import (  # noqa: E402
+    AssistantMessage,
+    AssistantTextDelta,
+    CancelRequested,
+    SpeakRequest,
+)
+from jarvis.voice.clauses import ClauseSplitter  # noqa: E402
+from jarvis.voice.tts import KokoroTTS, SpeechWorker  # noqa: E402
+
+
+def split_stream(text: str) -> list[str]:
+    sp = ClauseSplitter()
+    out: list[str] = []
+    for i, word in enumerate(text.split(" ")):
+        out += sp.feed(word if i == 0 else " " + word)
+    return out + sp.flush()
+
+
+def test_clauses_cut_on_sentence_end() -> None:
+    assert split_stream("Buongiorno, Signore. Oggi è giovedì! Serve altro?") == [
+        "Buongiorno, Signore.",
+        "Oggi è giovedì!",
+        "Serve altro?",
+    ]
+
+
+def test_decimal_point_does_not_cut() -> None:
+    assert split_stream("Costa 3.5 euro al chilo.") == ["Costa 3.5 euro al chilo."]
+
+
+def test_long_clause_cuts_at_comma() -> None:
+    text = (
+        "La memoria flash conserva i dati anche senza alimentazione elettrica e per questo, "
+        "a differenza della RAM, resta piena."
+    )
+    parts = split_stream(text)
+    assert len(parts) == 2
+    assert parts[0].endswith(",")
+
+
+class FakeTTS:
+    def __init__(self, delay: float = 0.0) -> None:
+        self.texts: list[str] = []
+        self.delay = delay
+
+    async def synthesize(self, text: str, *, voice: str) -> AsyncIterator[AudioClip]:
+        self.texts.append(text)
+        await asyncio.sleep(self.delay)
+        yield AudioClip(pcm=text.encode()[:200].ljust(200, b"\0"))
+
+
+class FakeSink:
+    def __init__(self) -> None:
+        self.played: list[bytes] = []
+        self.stops = 0
+
+    def play(self, clip: AudioClip) -> None:
+        self.played.append(clip.pcm)
+
+    def stop(self) -> None:
+        self.stops += 1
+
+
+async def make(delay: float = 0.0) -> tuple[EventBus, SpeechWorker, FakeTTS, FakeSink]:
+    bus, tts, sink = EventBus(), FakeTTS(delay), FakeSink()
+    worker = SpeechWorker(tts, sink, bus, voice="im_nicola", normalize=lambda s: s.upper())
+    worker.start()
+    return bus, worker, tts, sink
+
+
+async def finish(bus: EventBus, worker: SpeechWorker) -> None:
+    await worker.aclose()
+    await bus.close()
+
+
+async def test_deltas_become_clauses_in_order() -> None:
+    bus, worker, tts, sink = await make()
+    turn = uuid4()
+    for word in ["Buongiorno,", "Signore.", "Sono", "le", "nove"]:
+        bus.publish(AssistantTextDelta(text=word + " ", turn_id=turn))
+    bus.publish(AssistantMessage(text="x", spoken_text="x", turn_id=turn))
+    await asyncio.sleep(0.05)
+    assert tts.texts == ["BUONGIORNO, SIGNORE.", "SONO LE NOVE"]  # normalizzatore applicato
+    assert len(sink.played) == 2
+    await finish(bus, worker)
+
+
+async def test_speak_request_is_spoken() -> None:
+    bus, worker, tts, _ = await make()
+    bus.publish(SpeakRequest(text="Promemoria: chiamare Marco. Tra cinque minuti."))
+    await asyncio.sleep(0.05)
+    assert tts.texts == ["PROMEMORIA:", "CHIAMARE MARCO.", "TRA CINQUE MINUTI."]
+    await finish(bus, worker)
+
+
+async def test_cancel_drops_queue_and_stops_sink() -> None:
+    bus, worker, tts, sink = await make(delay=0.05)
+    worker.say("Uno. Due. Tre. Quattro. Cinque.")
+    await asyncio.sleep(0.07)
+    bus.publish(CancelRequested(reason="stop"))
+    await asyncio.sleep(0.2)
+    assert len(tts.texts) <= 2
+    assert sink.stops == 1
+    worker.say("Dopo.")  # il worker resta utilizzabile
+    await asyncio.sleep(0.1)
+    assert tts.texts[-1] == "DOPO."
+    await finish(bus, worker)
+
+
+MODELS = Path("models/kokoro")
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not (MODELS / "kokoro-v1.0.onnx").exists(), reason="scripts/setup_models.py")
+async def test_real_kokoro_first_clause_latency() -> None:
+    tts = KokoroTTS(MODELS)
+    async for _ in tts.synthesize("Pronto.", voice="im_nicola"):  # riscaldamento
+        pass
+    start = time.perf_counter()
+    clips = [c async for c in tts.synthesize("Buongiorno, Signore.", voice="im_nicola")]
+    elapsed = time.perf_counter() - start
+    tts.close()
+    print(f"prima proposizione: {elapsed:.2f} s, audio {clips[0].duration_s:.2f} s")
+    assert clips[0].sample_rate == 24_000
+    assert 0.5 < clips[0].duration_s < 3
+    assert elapsed <= 0.8

@@ -1,12 +1,27 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 13:58 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 14:26 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
 - `jarvis/app.py` (4) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
-- `jarvis/cli.py` (26) — Riga di comando `jarvis`.
+- `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
+  - class CheckResult
+  - async check_python(cfg: JarvisConfig) -> CheckResult
+  - async check_llm_model(cfg: JarvisConfig) -> CheckResult
+  - async check_context(cfg: JarvisConfig) -> CheckResult
+  - async check_gpu(cfg: JarvisConfig) -> CheckResult
+  - async check_audio(cfg: JarvisConfig) -> CheckResult
+  - async check_voice_models(cfg: JarvisConfig) -> CheckResult
+  - async check_disk(cfg: JarvisConfig) -> CheckResult
+  - async check_api_port(cfg: JarvisConfig) -> CheckResult
+  - async run_checks(cfg: JarvisConfig, checks: Sequence[Check]=CHECKS, timeout_s: float=8.0) -> list[CheckResult]
+  - render(results: Sequence[CheckResult]) -> str
+  - exit_code(results: Sequence[CheckResult]) -> int
+  - doctor() -> tuple[str, int]
+- `jarvis/cli.py` (42) — Riga di comando `jarvis`.
   - version() -> None
+  - doctor() -> None
   - main() -> None
 
 ## jarvis/api/
@@ -17,7 +32,7 @@
 
 ## jarvis/core/
 - `jarvis/core/__init__.py` (2) — jarvis.core: Contratti, eventi, errori, config, logging, EventBus e Orchestrator.
-- `jarvis/core/config.py` (182) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
+- `jarvis/core/config.py` (183) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
   - class AppSection(_Section)
   - class LLMSection(_Section)
   - class RuntimeContextSection(_Section)

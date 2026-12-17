@@ -29,6 +29,7 @@ class AppSection(_Section):
     language: str = "it"
     user_title: str = "Signore"
     data_dir: Path = Path("data")
+    models_dir: Path = Path("models")  # modelli voce scaricati (mai nel repository)
     log_level: LogLevel = "INFO"
     log_levels: dict[str, LogLevel] = Field(default_factory=dict)  # per modulo
     log_file: Path | None = Path("data/logs/jarvis.jsonl")

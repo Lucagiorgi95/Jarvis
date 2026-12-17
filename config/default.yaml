@@ -7,6 +7,7 @@ app:
   language: it
   user_title: Signore          # appellativo usato dalla persona
   data_dir: data               # dati dell'utente: mai nel repository
+  models_dir: models           # modelli voce (scripts/setup_models.py)
   log_level: INFO
   log_levels: {}               # livello per modulo, es. {jarvis.voice: DEBUG}
   log_file: data/logs/jarvis.jsonl   # JSON con rotazione (5 x 5 MB)

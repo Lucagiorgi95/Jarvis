@@ -3,6 +3,7 @@
 
 **Scopo.** Monolite modulare asyncio (ADR-001): ogni sottopacchetto è un modulo che dipende
 solo da `jarvis.core`; `app.py` (composition root) e `cli.py` collegano tutto.
+`app_doctor.py`: controlli di `jarvis doctor` (funzioni `async (cfg) -> CheckResult`).
 
 ## Moduli
 | Modulo | Scopo |

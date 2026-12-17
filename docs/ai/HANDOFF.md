@@ -2,28 +2,21 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #8 · Data: 2026-12-17 · Ruolo: VOICE · Task: T-006 (spike voce)
-Esito: 🟡 parziale (scelte fatte su dati sintetici; mancano registrazioni e voti utente)
+Sessione: #9 · Data: 2026-12-17 · Ruolo: DEVOPS · Task: T-007 (jarvis doctor)
+Esito: ✅ completato — M0 chiusa (T-006 🟡 per i dati dell'utente)
 
 ## Fatto
-- Bench: `bench/tts_bench.py`, `stt_bench.py`, `wake_bench.py`, `record.py`, `audio_utils.py`,
-  frasi `bench/phrases_it.txt`. Risultati: `bench/results/voice_2026-12-17.md`.
-- ADR-005 Accettato provvisorio: STT Parakeet TDT v3 (onnx-asr, CPU fp32, ~0,28 s, WER 3,7%),
-  TTS Kokoro im_nicola per proposizione (~0,6 s), wake word openWakeWord hey_jarvis 0.4.
-- Extra: `voice` (motori scelti + sounddevice), `bench` (faster-whisper, piper-tts GPL).
-- Config: `voice.stt` = parakeet, `voice.wake_threshold` = 0.4.
+- `jarvis/app_doctor.py` + `jarvis doctor`: 8 controlli paralleli con timeout, tabella
+  ✅/⚠️/❌ con correzione, exit code 1 se c'è un ❌. Reale: tutto ✅ in 3,6 s.
+- `scripts/setup_models.py`: pull + alias Ollama, Kokoro con SHA-256, Parakeet in cache HF.
+- CLI: stdout/stderr forzati a UTF-8 (console Windows cp1252).
+- Config: `app.models_dir`. mypy: override per librerie voce senza stub.
 
 ## Stato dei test
-- `make check` verde. Bench eseguiti sulla macchina reale (CPU).
+- `make check` verde: 92 test passati.
 
 ## Problemi aperti / domande per l'utente
-- Registrare: `uv run python -m bench.record` e `uv run python -m bench.record --wake`;
-  votare 1–5 i WAV in `bench/out/tts/`. Poi rieseguire stt_bench e wake_bench.
-- Licenze: modello hey_jarvis CC BY-NC-SA (solo uso personale); Parakeet CC-BY (attribuzione).
-
-## Da NON rifare
-- Whisper su CPU: troppo lento. Parakeet int8 di onnx-asr: output inutilizzabile.
-- openwakeword ≥ 0.5 non si installa su Windows/Py3.12 (tflite-runtime).
+- T-006: registrazioni e voti (Inbox). Ex modelli qwen4 ~86 GB (Inbox).
 
 ## Prossimo passo esatto
-RUOLO=DEVOPS · TASK=T-007 · primo passo: leggere `docs/ai/tasks/T-007.md`.
+RUOLO=CORE · TASK=T-101 · primo passo: leggere `docs/ai/tasks/T-101.md`.

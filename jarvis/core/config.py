@@ -36,7 +36,8 @@ class AppSection(_Section):
 
 class LLMSection(_Section):
     base_url: str = "http://127.0.0.1:11434/v1"
-    model: str = "qwen3.5:9b"
+    model: str = "jarvis-qwen3.5-9b-16k"  # alias Ollama di qwen3.5:9b (ADR-004)
+    disable_thinking: bool = True  # reasoning_effort "none": il thinking rovina la latenza
     api_key: SecretStr | None = None
     connect_timeout_s: float = Field(5.0, gt=0)
     timeout_s: float = Field(60.0, gt=0)

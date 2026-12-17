@@ -1,12 +1,12 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #17 (ARCHITECT, T-108)
+Ultimo aggiornamento: 2026-12-17 — sessione #18 (VOICE, T-201)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
-**M2 — Voce** · corrente · task completati 0/8 (card T-201…T-208 pronte)
+**M2 — Voce** · corrente · task completati 1/8 (T-201 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -27,6 +27,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #17 (ARCHITECT, T-108)
   (`python -m jarvis.llm.smoke` reale: TTFT 546 ms).
 - EventBus asyncio: ordine per sottoscrittore, isolamento errori, 10.000 eventi < 1 s.
 - Orchestrator: turno testuale in streaming, cancellazione, ripiego su errore LLM.
+- Audio I/O (T-201): microfono 16 kHz a CPU ~0%, altoparlante interrompibile in 20 ms.
 - **`jarvis chat`** (e `jarvis run`): primo Jarvis usabile da terminale, streaming, /ctx /stato /reset.
 - ContextManager append-only: TTFT reale 360–450 ms dal 2° turno (1° turno 1,0 s).
 - Persona originale v1 (~560 token) + loader di prompt versionati; harness `evals/run.py` con 30 casi in `evals/m1/`.
@@ -54,10 +55,10 @@ Ultimo aggiornamento: 2026-12-17 — sessione #17 (ARCHITECT, T-108)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 151/151 |
+| Test verdi | 100% | 157/157 |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 87–90% (26–27/30; onestà 80–100%; numeri a parole 0/2) |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. VOICE — T-201 audio I/O
-2. VOICE — T-202 wake word · T-203 VAD
+1. VOICE — T-202 wake word · T-203 VAD
+2. VOICE — T-204 STT · T-205 TTS

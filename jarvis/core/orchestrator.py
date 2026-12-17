@@ -19,13 +19,21 @@ from jarvis.core.errors import JarvisError
 from jarvis.core.events import (
     AssistantMessage,
     AssistantTextDelta,
+    BargeIn,
     CancelRequested,
     ErrorOccurred,
+    PlaybackFinished,
+    PlaybackStarted,
+    SpeechEnded,
+    SpeechStarted,
     StateChanged,
     TranscriptReady,
     UserTextInput,
+    WakeWordDetected,
 )
-from jarvis.core.states import AssistantState, check_transition
+from jarvis.core.states import AssistantState, can_transition, check_transition
+
+S = AssistantState
 
 log = structlog.get_logger(__name__)
 FALLBACK_TEXT = "Il mio modulo di ragionamento non risponde, riprovo tra poco."
@@ -44,6 +52,7 @@ class Orchestrator:
         temperature: float = 0.6,
         cancel_on_new_input: bool = True,
         speech_text: Callable[[str], str] | None = None,
+        follow_up: bool = False,
     ) -> None:
         self._bus = bus
         self._llm = llm
@@ -52,6 +61,7 @@ class Orchestrator:
         self._temperature = temperature
         self._cancel_on_new_input = cancel_on_new_input
         self._speech_text = speech_text or (lambda text: text)  # es. normalize_it (ADR-007)
+        self._follow_up = follow_up  # dopo la risposta parlata: ascolto senza wake word
         self._state = AssistantState.IDLE
         self._turn: asyncio.Task[None] | None = None
         self._subs: list[Subscription] = []
@@ -69,6 +79,7 @@ class Orchestrator:
             self._bus.subscribe(UserTextInput, self._on_text, name="orchestrator.text"),
             self._bus.subscribe(TranscriptReady, self._on_transcript, name="orchestrator.stt"),
             self._bus.subscribe(CancelRequested, self._on_cancel, name="orchestrator.cancel"),
+            *self._voice_subscriptions(),
         ]
 
     async def stop(self) -> None:
@@ -88,10 +99,52 @@ class Orchestrator:
     async def _on_transcript(self, event: TranscriptReady) -> None:
         if event.text.strip():
             await self.submit(event.text, turn_id=event.turn_id)
+        elif self._state is S.TRANSCRIBING:  # niente di comprensibile: si torna a riposo
+            self._set_state(S.IDLE, event.turn_id)
 
     async def _on_cancel(self, event: CancelRequested) -> None:
         log.info("turn_cancel_requested", reason=event.reason)
         await self.cancel_turn()
+        self._set_state(S.IDLE, event.turn_id)
+
+    # --- percorso vocale (M2): gli eventi muovono lo stato solo se la transizione ha senso ---
+    def _voice_subscriptions(self) -> list[Subscription]:
+        sub, name = self._bus.subscribe, "orchestrator.voice"
+        return [
+            sub(WakeWordDetected, self._on_wake, name=name),
+            sub(SpeechStarted, self._on_speech_started, name=name),
+            sub(SpeechEnded, self._on_speech_ended, name=name),
+            sub(BargeIn, self._on_barge_in, name=name),
+            sub(PlaybackStarted, self._on_playback_started, name=name),
+            sub(PlaybackFinished, self._on_playback_finished, name=name),
+        ]
+
+    async def _on_wake(self, event: WakeWordDetected) -> None:
+        if self._state in (S.IDLE, S.FOLLOW_UP):
+            self._set_state(S.LISTENING, event.turn_id)
+
+    async def _on_speech_started(self, event: SpeechStarted) -> None:
+        if self._state is S.FOLLOW_UP:
+            self._set_state(S.LISTENING, event.turn_id)
+
+    async def _on_speech_ended(self, event: SpeechEnded) -> None:
+        if self._state is S.LISTENING:
+            self._set_state(S.TRANSCRIBING, event.turn_id)
+
+    async def _on_barge_in(self, event: BargeIn) -> None:
+        """L'utente parla sopra Jarvis: turno annullato, si ascolta subito."""
+        await self.cancel_turn()
+        if self._state is not S.LISTENING:
+            self._set_state(S.IDLE, event.turn_id)
+            self._set_state(S.LISTENING, event.turn_id)
+
+    async def _on_playback_started(self, event: PlaybackStarted) -> None:
+        if self._state in (S.THINKING, S.IDLE):
+            self._set_state(S.SPEAKING, event.turn_id)
+
+    async def _on_playback_finished(self, event: PlaybackFinished) -> None:
+        if self._state is S.SPEAKING:
+            self._set_state(S.FOLLOW_UP if self._follow_up else S.IDLE, event.turn_id)
 
     async def submit(self, text: str, *, turn_id: UUID | None = None) -> None:
         """Avvia un turno; se ce n'è già uno lo annulla o ignora il nuovo input."""
@@ -119,7 +172,9 @@ class Orchestrator:
         t0 = time.monotonic()
         first: float | None = None
         parts: list[str] = []
-        self._set_state(AssistantState.THINKING, turn_id)
+        if not can_transition(self._state, S.THINKING):
+            self._set_state(S.IDLE, turn_id)  # es. testo da CLI mentre Jarvis parla
+        self._set_state(S.THINKING, turn_id)
         try:
             messages = await self._context.build(text, tools=[])
             async for chunk in self._llm.stream_chat(
@@ -137,7 +192,8 @@ class Orchestrator:
                     text=answer, spoken_text=self._speech_text(answer), turn_id=turn_id
                 )
             )
-            self._set_state(AssistantState.IDLE, turn_id)
+            if self._state is not S.SPEAKING:  # se Jarvis sta parlando, chiude PlaybackFinished
+                self._set_state(S.IDLE, turn_id)
             log.info(
                 "turn_done",
                 turn_id=str(turn_id),

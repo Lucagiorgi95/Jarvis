@@ -76,6 +76,9 @@ class FakeSink:
     def stop(self) -> None:
         self.stops += 1
 
+    async def wait_done(self) -> None:
+        return None
+
 
 async def make(delay: float = 0.0) -> tuple[EventBus, SpeechWorker, FakeTTS, FakeSink]:
     bus, tts, sink = EventBus(), FakeTTS(delay), FakeSink()

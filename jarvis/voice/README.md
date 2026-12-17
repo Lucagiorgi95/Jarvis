@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-206
+**Stato.** in sviluppo — ultimo task: T-207a
 
 ## API pubblica
 ```python
@@ -11,7 +11,7 @@ MicStream(*, device=None, queue_size=64, stream_factory=None)  # 16 kHz int16, f
     start(); stop(); read() -> AudioFrame; async for; dropped; overflows
 Speaker(*, device=None, sample_rate=24000, block_ms=20, on_start=None, on_finish=None)
     start(); aclose(); play(clip); stop() (silenzio dal blocco dopo); wait_done(); playing
-PreRoll(seconds=1.5).push/snapshot/clear · resample(pcm, src, dst) -> np.ndarray
+PreRoll(seconds=1.5).push/snapshot/clear · resample(pcm, src, dst) · chime() (sounds.py)
 # wake.py — openWakeWord 0.4 hey_jarvis, ~2,2 ms/frame
 OpenWakeWordDetector(wake_word="hey_jarvis")             # WakeWordDetector
 WakeLoop(detector, bus, *, threshold=0.4, cooldown_s=2.0).feed(frame) -> bool; active
@@ -30,8 +30,8 @@ ClauseSplitter().feed(delta)/flush()/reset()   # clauses.py: . ! ? … ; : e vir
 # normalize.py / numbers_it.py — testo per il TTS (ADR-007), funzioni pure
 normalize_it(text) -> str   # numeri, orari, date, €, %, unità, ordinali, sigle; via markdown/URL/emoji
 number_to_words(n) -> str   # 0 – 999 miliardi: "ventitré", "centotto", "duemilaventisei"
-# sounds.py
-chime(sample_rate=24000, volume=0.25) -> AudioClip   # 2 note, ~150 ms, generato in codice
+# pipeline.py — frame → wake word o cattura; barge-in; anti-eco half-duplex
+VoicePipeline(bus, frames, wake, endpointer, *, chime=None, follow_up_s=0, deaf_s=0.3).process(f)
 ```
 
 ## Eventi
@@ -46,4 +46,4 @@ chime(sample_rate=24000, volume=0.25) -> AudioClip   # 2 note, ~150 ms, generato
 ## Limiti noti / TODO
 - Misure (Ryzen 5 3600): microfono CPU ~0%; STT WER 3,7% sintetico, 0,27 s/frase, carico 7 s.
 - Wake word sintetica 7/8 a 0,4: soglia da tarare sulla voce dell'utente (T-006).
-- Speaker `on_start`/`on_finish` → PlaybackStarted/Finished in T-207.
+- Composizione e `jarvis run --voice`: T-207b. SpeechWorker pubblica PlaybackStarted/Finished.

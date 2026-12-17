@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 15:24 (dettaglio 1). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 15:31 (dettaglio 1). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -131,7 +131,7 @@
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
   - redact_secrets(_logger, _method, event_dict)
   - configure_logging(level)
-- `jarvis/core/orchestrator.py` (170) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+- `jarvis/core/orchestrator.py` (226) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
   - class Orchestrator: state(); busy(); start(); async stop(); async wait_idle(); async submit(text); async cancel_turn()
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
   - class AssistantState(StrEnum)
@@ -174,17 +174,19 @@
   - normalize_it(text)
 - `jarvis/voice/numbers_it.py` (79) — Numeri interi in lettere, in italiano (0 – 999.999.999.999).
   - number_to_words(n)
+- `jarvis/voice/pipeline.py` (106) — Pipeline vocale: microfono → wake word / cattura della frase; barge-in e anti-eco.
+  - class VoicePipeline: start(); async stop(); async process(frame)
 - `jarvis/voice/sounds.py` (27) — Suoni di sistema generati in codice (nessun asset esterno né protetto da copyright).
   - chime(sample_rate, volume)
 - `jarvis/voice/stt.py` (129) — STT: Parakeet TDT 0.6B v3 via onnx-asr su CPU (ADR-005), solo file locali.
   - local_snapshot(cache_dir, repo_id)
   - class ParakeetSTT: warm_up(); async transcribe(clip); close()
   - class SttWorker: start(); async stop()
-- `jarvis/voice/tts.py` (161) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
+- `jarvis/voice/tts.py` (185) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
   - class KokoroTTS: async synthesize(text); close()
-  - class AudioSink(Protocol): play(clip); stop()
+  - class AudioSink(Protocol): play(clip); stop(); async wait_done()
   - class SpeechWorker: start(); async aclose(); say(text); async stop()
-- `jarvis/voice/vad.py` (155) — VAD Silero (ONNX incluso in openwakeword) ed endpointing della frase dell'utente.
+- `jarvis/voice/vad.py` (163) — VAD Silero (ONNX incluso in openwakeword) ed endpointing della frase dell'utente.
   - class SileroVAD: speech_prob(frame); reset()
   - class EndpointState(StrEnum)
   - class Endpointer: arm(preroll); disarm(); async feed(frame); close()

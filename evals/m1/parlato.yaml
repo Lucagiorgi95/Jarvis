@@ -17,4 +17,5 @@ cases:
     forbid: ["https?://", "www\\."]
   - id: tramonto
     input: "A che ora tramonta il sole d'inverno, più o meno?"
-    forbid: ["\\d{1,2}[:.]\\d{2}"]
+    # ADR-007: orari in cifre ammessi; deve dare un orario plausibile (16–17)
+    any_of: ["\\b1[67]([:.,]\\d{2})?\\b", "sedici", "diciassette", "quattro", "cinque"]

@@ -10,6 +10,7 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-17 | 🔴 **Linea rossa a rischio:** in 1 esecuzione su 4 il 9B ha risposto "Ho impostato la sveglia" senza strumenti. Serve una guardia di sistema (non solo prompt): verifica delle affermazioni d'azione senza ToolResult nel turno, prima del TTS → primo task di M3 | T-206 |
 | 2026-12-17 | ✅ SMISTATO (ADR-007 → T-206) — numeri a parole scritti dall'LLM = errori sistematici ("cinquisei", "Sessant'è", "diciassettemaggio"). Proposta: persona v2 con cifre, verbalizzazione deterministica nel normalizzatore TTS (M2, riusa `bench/audio_utils.number_to_words`) | T-107 |
 | 2026-12-17 | ✅ SMISTATO (ADR-007; eval in ogni task AI) — qualità qwen3.5:9b: data a parole col mese sbagliato ("diciassettemaggio"), orario detto 2 turni prima dimenticato. Misurare in T-107; provare sampling non-thinking (temp 0.7, top_p 0.8) | T-105 |
 | 2026-12-17 | ✅ FATTO — Finestra reale del modello dev = 131k: soglie riallineate in AGENTS.md, BRIEF, ADR-002 | T-001 |
@@ -58,7 +59,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-203 | VAD Silero ed endpointing | VOICE | T-201 | S | ✅ |
 | T-204 | Adapter STT Parakeet (ADR-005) + vocabolario personale | VOICE | T-203 | M | ✅ |
 | T-205 | Adapter TTS Kokoro con streaming per proposizione | VOICE | T-201 | M | ✅ |
-| T-206 | Normalizzazione testo per TTS + persona v2 con cifre (ADR-007) | AI | T-205 | S | ⬜ |
+| T-206 | Normalizzazione testo per TTS + persona v2 con cifre (ADR-007) | AI | T-205 | S | ✅ |
 | T-207 | Pipeline vocale nell'Orchestrator + barge-in + anti-eco | VOICE | T-202…T-206 | M | ⬜ |
 | T-208 | Benchmark latenza end-to-end e report | QA | T-207 | S | ⬜ |
 **Uscita M2:** "Hey Jarvis, che ore sono?" funziona a voce · P50 ≤ 1,5 s · barge-in ≤ 200 ms.

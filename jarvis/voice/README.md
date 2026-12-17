@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-205
+**Stato.** in sviluppo — ultimo task: T-206
 
 ## API pubblica
 ```python
@@ -27,6 +27,9 @@ local_snapshot(cache_dir, repo_id) -> Path · apply_vocabulary(text, vocab, 0.85
 KokoroTTS(model_dir, *, lang="it", speed=1.0)   # TTSEngine, un clip per testo
 SpeechWorker(engine, sink, bus, *, voice, normalize=str.strip).start()/aclose()/say(t)/stop()
 ClauseSplitter().feed(delta)/flush()/reset()   # clauses.py: . ! ? … ; : e virgola oltre 12 parole
+# normalize.py / numbers_it.py — testo per il TTS (ADR-007), funzioni pure
+normalize_it(text) -> str   # numeri, orari, date, €, %, unità, ordinali, sigle; via markdown/URL/emoji
+number_to_words(n) -> str   # 0 – 999 miliardi: "ventitré", "centotto", "duemilaventisei"
 # sounds.py
 chime(sample_rate=24000, volume=0.25) -> AudioClip   # 2 note, ~150 ms, generato in codice
 ```
@@ -37,13 +40,10 @@ chime(sample_rate=24000, volume=0.25) -> AudioClip   # 2 note, ~150 ms, generato
 - Produce: `WakeWordDetected`, `SpeechStarted`, `SpeechEnded(clip)`, `TranscriptReady`.
 
 ## Dipendenze
-- interne: `jarvis.core` · esterne (extra `voice`): sounddevice, numpy, onnxruntime,
-  openwakeword, onnx-asr, kokoro-onnx. Modelli: Parakeet TDT v3 © NVIDIA, CC BY 4.0;
-  hey_jarvis CC BY-NC-SA 4.0 (solo uso personale).
-
-## Misure (2026-12-17, CPU Ryzen 5 3600, MME)
-- Microfono: CPU ~0%, 0 frame persi. STT: WER 3,7% (sintetico), 0,27 s/frase, carico 7 s.
+- `jarvis.core`; extra `voice`: sounddevice, numpy, onnxruntime, openwakeword, onnx-asr, kokoro-onnx.
+- Modelli: Parakeet TDT v3 © NVIDIA CC BY 4.0; hey_jarvis CC BY-NC-SA 4.0 (uso personale).
 
 ## Limiti noti / TODO
+- Misure (Ryzen 5 3600): microfono CPU ~0%; STT WER 3,7% sintetico, 0,27 s/frase, carico 7 s.
 - Wake word sintetica 7/8 a 0,4: soglia da tarare sulla voce dell'utente (T-006).
 - Speaker `on_start`/`on_finish` → PlaybackStarted/Finished in T-207.

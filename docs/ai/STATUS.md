@@ -1,12 +1,12 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #27 (VOICE, T-209)
+Ultimo aggiornamento: 2026-12-17 — sessione #28 (VOICE, T-210)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
-**M2 — Voce** · corrente · task completati 9/11 (T-201…T-208 ✅, T-209 🟡)
+**M2 — Voce** · corrente · task completati 10/11 (T-201…T-208, T-210 ✅; T-209 🟡)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -47,7 +47,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #27 (VOICE, T-209)
 ## Bloccanti e rischi aperti
 | Rischio | Stato | Prossima azione |
 |---|---|---|
-| Latenza vocale su questo hardware | P50 1,59 s (budget 1,5) | T-210: Kokoro su GPU (DirectML) |
+| Latenza vocale su questo hardware | P50 1,59 s (budget 1,5); DirectML respinto (ADR-008) | M9: endpointing adattivo, TTS alternativo |
 | Dati voce solo sintetici | aperto | l'utente registra frasi e wake word (Inbox) |
 | Affidabilità del tool calling del modello runtime | 95% (bench T-005) | eval reali in M3 |
 | GPU AMD senza CUDA: faster-whisper solo su CPU | nuovo | T-006: confronto con whisper.cpp Vulkan |
@@ -70,5 +70,4 @@ Ultimo aggiornamento: 2026-12-17 — sessione #27 (VOICE, T-209)
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. VOICE — T-210 spike Kokoro su GPU (DirectML)
-2. ARCHITECT — chiusura M2 (review) e pianificazione M3
+1. ARCHITECT — T-211 chiusura M2 (review) e pianificazione M3

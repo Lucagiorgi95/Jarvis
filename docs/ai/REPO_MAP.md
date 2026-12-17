@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 15:08 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 15:12 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -168,12 +168,18 @@
   - class PreRoll: push(frame: AudioFrame) -> None; snapshot() -> list[AudioFrame]; clear() -> None
   - class MicStream: async start() -> None; async stop() -> None; async read() -> AudioFrame
   - class Speaker: playing() -> bool; async start() -> None; async aclose() -> None; play(clip: AudioClip) -> None; stop() -> None; async wait_done() -> None
+- `jarvis/voice/clauses.py` (42) — Taglio in proposizioni del testo in streaming: il TTS parte alla prima proposizione.
+  - class ClauseSplitter: feed(delta: str) -> list[str]; flush() -> list[str]; reset() -> None
 - `jarvis/voice/sounds.py` (27) — Suoni di sistema generati in codice (nessun asset esterno né protetto da copyright).
   - chime(sample_rate: int=24000, volume: float=0.25) -> AudioClip
 - `jarvis/voice/stt.py` (129) — STT: Parakeet TDT 0.6B v3 via onnx-asr su CPU (ADR-005), solo file locali.
   - local_snapshot(cache_dir: Path, repo_id: str) -> Path
   - class ParakeetSTT: warm_up() -> None; async transcribe(clip: AudioClip, *, language: str='it', hint: str | None=None) -> Transcript; close() -> None
   - class SttWorker: start() -> None; async stop() -> None
+- `jarvis/voice/tts.py` (161) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
+  - class KokoroTTS: async synthesize(text: str, *, voice: str) -> AsyncIterator[AudioClip]; close() -> None
+  - class AudioSink(Protocol): play(clip: AudioClip) -> None; stop() -> None
+  - class SpeechWorker: start() -> None; async aclose() -> None; say(text: str) -> None; async stop() -> None
 - `jarvis/voice/vad.py` (155) — VAD Silero (ONNX incluso in openwakeword) ed endpointing della frase dell'utente.
   - class SileroVAD: speech_prob(frame: AudioFrame) -> float; reset() -> None
   - class EndpointState(StrEnum)

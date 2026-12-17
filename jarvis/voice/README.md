@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-204
+**Stato.** in sviluppo — ultimo task: T-205
 
 ## API pubblica
 ```python
@@ -23,17 +23,22 @@ Endpointer(vad, bus, *, threshold=0.5, silence_ms=700, max_utterance_s=15, no_sp
 ParakeetSTT(model, snapshot, *, vocabulary=None).warm_up()/transcribe(clip)   # STTEngine
 SttWorker(engine, bus).start()/stop()   # SpeechEnded → TranscriptReady (anche vuoto)
 local_snapshot(cache_dir, repo_id) -> Path · apply_vocabulary(text, vocab, 0.85) -> str
+# tts.py — Kokoro v1.0 im_nicola (kokoro-onnx, CPU, 24 kHz), prima proposizione ~0,7 s
+KokoroTTS(model_dir, *, lang="it", speed=1.0)   # TTSEngine, un clip per testo
+SpeechWorker(engine, sink, bus, *, voice, normalize=str.strip).start()/aclose()/say(t)/stop()
+ClauseSplitter().feed(delta)/flush()/reset()   # clauses.py: . ! ? … ; : e virgola oltre 12 parole
 # sounds.py
 chime(sample_rate=24000, volume=0.25) -> AudioClip   # 2 note, ~150 ms, generato in codice
 ```
 
 ## Eventi
-- Consuma: `SpeechEnded` (SttWorker); i frame arrivano da MicStream via `feed()`.
+- Consuma: `SpeechEnded` (SttWorker); `AssistantTextDelta`, `AssistantMessage`, `SpeakRequest`,
+  `CancelRequested` (SpeechWorker); i frame arrivano da MicStream via `feed()`.
 - Produce: `WakeWordDetected`, `SpeechStarted`, `SpeechEnded(clip)`, `TranscriptReady`.
 
 ## Dipendenze
 - interne: `jarvis.core` · esterne (extra `voice`): sounddevice, numpy, onnxruntime,
-  openwakeword, onnx-asr. Modelli: Parakeet TDT v3 © NVIDIA, CC BY 4.0;
+  openwakeword, onnx-asr, kokoro-onnx. Modelli: Parakeet TDT v3 © NVIDIA, CC BY 4.0;
   hey_jarvis CC BY-NC-SA 4.0 (solo uso personale).
 
 ## Misure (2026-12-17, CPU Ryzen 5 3600, MME)

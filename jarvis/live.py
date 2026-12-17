@@ -17,6 +17,7 @@ from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import AudioFrame
 from jarvis.core.events import (
     AssistantMessage,
+    ConfirmationRequired,
     ErrorOccurred,
     Event,
     StateChanged,
@@ -48,6 +49,8 @@ class LiveView:
             self._write(f"Lei › {event.text or '(non ho capito)'}\n")
         elif isinstance(event, AssistantMessage):
             self._write(f"{self._name} › {event.text}\n")
+        elif isinstance(event, ConfirmationRequired):
+            self._write(f"  🔐 {event.summary}\n")
         elif isinstance(event, ErrorOccurred):
             self._write(f"  ⚠️  {event.message}\n")
 

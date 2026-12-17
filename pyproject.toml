@@ -16,6 +16,20 @@ dependencies = [
 [project.scripts]
 jarvis = "jarvis.cli:main"
 
+[project.optional-dependencies]
+voice = [
+    "kokoro-onnx>=0.6.1",
+    "numpy>=2.5.5",
+    "onnx-asr[hub]>=0.13.0",
+    "openwakeword>=0.4,<0.5",  # 0.5+ richiede tflite-runtime: niente wheel per Python 3.12
+    "sounddevice>=0.5.6",
+    "soundfile>=0.14.0",
+]
+bench = [
+    "faster-whisper>=1.2.1",
+    "piper-tts>=1.9.2",
+]
+
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]
 build-backend = "uv_build"
@@ -35,6 +49,7 @@ ignore = ["PLR2004", "PLR0913", "RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR2004", "S101"]
 "tools/**" = ["PLR0912", "PLR0915"]
+"bench/**" = ["PLC0415"]  # import pigri: dipendenze opzionali (extra voice)
 
 [tool.mypy]
 python_version = "3.12"
@@ -92,6 +107,7 @@ forbidden_modules = ["jarvis.app", "jarvis.cli"]
 [dependency-groups]
 dev = [
     "import-linter>=2.18",
+    "jiwer>=4.0.0",
     "mypy>=2.5.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",

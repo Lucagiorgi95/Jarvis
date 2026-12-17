@@ -1,10 +1,10 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #7 (AI, T-005)
+Ultimo aggiornamento: 2026-12-17 — sessione #8 (VOICE, T-006)
 
 ## Milestone corrente
-**M0 — Fondamenta** · task completati 6/8 (T-001…T-005, T-008 ✅)
+**M0 — Fondamenta** · task completati 6/8 (T-001…T-005, T-008 ✅; T-006 🟡)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -17,6 +17,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #7 (AI, T-005)
   log structlog console + JSONL con rotazione e oscuramento dei segreti.
 - Contratti v1.0 congelati: eventi, stati, Protocol, errori; fake per ogni Protocol. ADR-003 accettato.
 - Modello runtime scelto con dati (ADR-004): qwen3.5:9b, thinking off, prompt append-only.
+- Motori voce (ADR-005, provvisorio): STT Parakeet su CPU, TTS Kokoro im_nicola, wake word 0.4.
 
 ## In lavorazione
 - —
@@ -24,7 +25,8 @@ Ultimo aggiornamento: 2026-12-17 — sessione #7 (AI, T-005)
 ## Bloccanti e rischi aperti
 | Rischio | Stato | Prossima azione |
 |---|---|---|
-| Latenza vocale su questo hardware | LLM ok solo a cache calda | prompt append-only (ADR-004); STT/TTS in T-006 |
+| Latenza vocale su questo hardware | stima ~1,25 s (sintetico) | misurare end-to-end in M2 |
+| Dati voce solo sintetici | aperto | l'utente registra frasi e wake word (Inbox) |
 | Affidabilità del tool calling del modello runtime | 95% (bench T-005) | eval reali in M3 |
 | GPU AMD senza CUDA: faster-whisper solo su CPU | nuovo | T-006: confronto con whisper.cpp Vulkan |
 | Modello dev 36 GB > VRAM+RAM (26 GB): lento, in swap | ✅ superato | ADR-006: sviluppo con Claude Code |
@@ -35,12 +37,14 @@ Ultimo aggiornamento: 2026-12-17 — sessione #7 (AI, T-005)
 ## Metriche chiave (ultima misura)
 | Metrica | Target | Ultimo valore |
 |---|---|---|
-| Fine parlato → primo audio (P50) | ≤ 1,5 s | n/d |
+| Fine parlato → primo audio (P50) | ≤ 1,5 s | stima 1,25 s (STT 0,3 + LLM 0,35 + TTS 0,6) |
+| STT per frase (Parakeet, CPU) | — | ~0,28 s, WER 3,7% (sintetico) |
+| TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
 | Test verdi | 100% | 88/88 |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. VOICE — T-006 spike voce
+1. DEVOPS — T-007 jarvis doctor
 2. CORE — T-101/T-102 (M1)

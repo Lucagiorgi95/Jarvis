@@ -10,7 +10,7 @@
 | ADR-002 | Sviluppo con IA a contesto limitato | Accettato (modello e soglie sostituiti da ADR-006) |
 | ADR-003 | Stack tecnologico di default | Accettato (T-004) |
 | ADR-004 | Modello LLM runtime | Accettato (T-005) |
-| ADR-005 | Motori STT e TTS | Da scrivere (T-006) |
+| ADR-005 | Motori STT, TTS e wake word | Accettato (provvisorio: dati sintetici) |
 | ADR-006 | Sviluppo con Claude Code | Accettato |
 
 ---
@@ -90,4 +90,22 @@ nessun testo entro 200 token.
 **Conseguenze.** NFR-PERF TTFT ≤ 600 ms a 8k: rispettato solo a cache calda (prompt freddo
 6k = 17 s). Top-k strumenti per turno (FR-TOOL-003) rompe la cache: usare un insieme
 stabile per sessione. Rivalutare con un secondo modello (es. denso 4–8B) quando disponibile.
+
+## ADR-005 — Motori STT, TTS e wake word
+**Stato.** Accettato, provvisorio · **Data.** 2026-12-17 · **Task.** T-006 · Dati: `bench/results/voice_2026-12-17.md`
+**Contesto.** Niente CUDA (RX 6700): STT e TTS su CPU (Ryzen 5 3600). Budget fine parlato →
+primo audio ≤ 1,5 s. Misure su voce sintetica: mancano le registrazioni dell'utente.
+**Decisione.**
+- STT: **Parakeet TDT 0.6B v3** (NVIDIA, CC-BY-4.0, italiano supportato) via `onnx-asr`
+  (MIT), fp32 su CPU: ~0,25–0,3 s per frase, WER 3,7–6,2%.
+- TTS: **Kokoro v1.0** (Apache-2.0) via `kokoro-onnx` (MIT), voce `im_nicola`, sintesi per
+  proposizione (prima ~0,6 s). Fallback opzionale: Piper `it_IT-paola-medium` (GPL-3.0,
+  extra `bench`, mai obbligatorio).
+- Wake word: openWakeWord 0.4 (Apache-2.0) con il modello pre-addestrato `hey_jarvis`
+  (CC BY-NC-SA 4.0: solo uso personale), soglia 0.4. VAD: Silero ONNX incluso in openWakeWord.
+**Alternative scartate.** faster-whisper small/medium/large-v3-turbo su CPU — 2–10 s per
+frase; base/tiny — WER 27–37%; Parakeet int8 — output inutilizzabile.
+**Conseguenze.** Tutto su CPU, GPU libera per l'LLM. Budget stimato: STT 0,3 + LLM 0,35 +
+prima proposizione TTS 0,6 ≈ 1,25 s. Da rivalutare dopo le registrazioni dell'utente
+(WER reale, soglia wake word, falsi positivi/ora). Attribuzione CC-BY per Parakeet nel README.
 

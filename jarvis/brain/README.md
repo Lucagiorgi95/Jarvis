@@ -14,7 +14,7 @@ class Prompt:  name, version: int, template_sha: str, text: str   # frozen
 class ContextManager(llm, budget: RuntimeContextSection, *, persona, profile="",
                      user_title="Signore", caps=SectionCaps(), clock=datetime.now)
     async def build(user_text, *, tools) -> list[ChatMessage]; async def record(u, a)
-    async def warm_up(); async def wait_background(); async def aclose(); summary; folding
+    async def warm_up(); async def reset(); stats() -> dict; async def aclose(); summary
 ```
 ```text
 Prompt in `jarvis/brain/prompts/*.md` con intestazione `---\nversion: N\n---` e variabili

@@ -1,10 +1,12 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 14:40 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 14:43 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
-- `jarvis/app.py` (4) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+- `jarvis/app.py` (51) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+  - class JarvisApp: async aclose() -> None
+  - build_app(cfg: JarvisConfig, *, fake_llm: bool=False) -> JarvisApp
 - `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
   - class CheckResult
   - async check_python(cfg: JarvisConfig) -> CheckResult
@@ -19,9 +21,15 @@
   - render(results: Sequence[CheckResult]) -> str
   - exit_code(results: Sequence[CheckResult]) -> int
   - doctor() -> tuple[str, int]
-- `jarvis/cli.py` (42) — Riga di comando `jarvis`.
+- `jarvis/chat.py` (131) — `jarvis chat`: chat da terminale con streaming.
+  - class ChatView: async on_event(event: Event) -> None
+  - class ChatSession: async ask(text: str) -> None; async cancel() -> None; async command(line: str) -> bool
+  - run_chat(cfg: JarvisConfig, *, fake: bool, read: Callable[[str], str]=input, write: Writer | Non...) -> None
+- `jarvis/cli.py` (67) — Riga di comando `jarvis`.
   - version() -> None
   - doctor() -> None
+  - chat(fake: bool=typer.Option(False, '--fake', help='LLM finto: nessun server richiesto')) -> None
+  - run(fake: bool=typer.Option(False, '--fake', help='LLM finto')) -> None
   - main() -> None
 
 ## jarvis/api/
@@ -29,9 +37,9 @@
 
 ## jarvis/brain/
 - `jarvis/brain/__init__.py` (2) — jarvis.brain: Persona, prompt versionati e ContextManager.
-- `jarvis/brain/context_manager.py` (228) — ContextManager: costruisce i messaggi di ogni turno entro il budget runtime (ADR-004).
+- `jarvis/brain/context_manager.py` (245) — ContextManager: costruisce i messaggi di ogni turno entro il budget runtime (ADR-004).
   - class SectionCaps
-  - class ContextManager: async build(user_text: str, *, tools: list[ToolSpec]) -> list[ChatMessage]; async record(user_text: str, assistant_text: str) -> None; folding() -> bool; summary() -> str; async wait_background() -> None; async aclose() -> None; async warm_up() -> None
+  - class ContextManager: async build(user_text: str, *, tools: list[ToolSpec]) -> list[ChatMessage]; async record(user_text: str, assistant_text: str) -> None; folding() -> bool; summary() -> str; async wait_background() -> None; async aclose() -> None; async reset() -> None; stats() -> dict[str, int]; async warm_up() -> None
 - `jarvis/brain/context_utils.py` (59) — Utilità del ContextManager: data in italiano, troncamento, stima dei messaggi.
   - italian_now(now: datetime) -> str
   - truncate_middle(text: str, max_tokens: int, count: Counter) -> str
@@ -50,7 +58,7 @@
 - `jarvis/core/bus.py` (173) — EventBus asyncio in-process: publish non bloccante, una coda e un task per sottoscrittore.
   - class Subscription: name() -> str; async unsubscribe() -> None
   - class EventBus: subscribe(event_type: type[E] | Literal['*'], handler: Callable[[E], Awaitable[None]], *, name: s...) -> Subscription; publish(event: Event) -> None; async close(timeout_s: float=2.0) -> None
-- `jarvis/core/config.py` (185) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
+- `jarvis/core/config.py` (191) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
   - class AppSection(_Section)
   - class LLMSection(_Section)
   - class RuntimeContextSection(_Section)
@@ -132,6 +140,8 @@
 
 ## jarvis/llm/
 - `jarvis/llm/__init__.py` (6) — jarvis.llm: client verso il server LLM locale (API compatibile OpenAI).
+- `jarvis/llm/echo.py` (35) — EchoLLM: LLM finto per `jarvis chat --fake` (nessun server, risposta deterministica).
+  - class EchoLLM: count_tokens(text: str) -> int; async stream_chat(messages: list[ChatMessage], tools: list[ToolSpec] | None=None, *, max_tokens: int=512,...) -> AsyncIterator[LLMChunk]
 - `jarvis/llm/openai_compat.py` (264) — Client asincrono per server con API compatibile OpenAI (Ollama, llama.cpp, LM Studio, vLLM).
   - to_wire(msg: ChatMessage) -> dict[str, Any]
   - tool_to_wire(spec: ToolSpec) -> dict[str, Any]

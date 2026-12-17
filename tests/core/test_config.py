@@ -72,3 +72,10 @@ def test_broken_yaml_is_config_error(tmp_path: Path) -> None:
     (tmp_path / "local.yaml").write_text("llm: [unclosed\n")
     with pytest.raises(ConfigError):
         load(tmp_path, env_file=None)
+
+
+def test_empty_log_file_disables_file_logging(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("JARVIS__APP__LOG_FILE", "")
+    assert load(tmp_path, env_file=None).app.log_file is None

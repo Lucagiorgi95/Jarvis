@@ -9,7 +9,6 @@ background (dopo la risposta), poi la cache del server viene riscaldata (max_tok
 from __future__ import annotations
 
 import asyncio
-import contextlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -122,13 +121,31 @@ class ContextManager:
 
     async def wait_background(self) -> None:
         if self._fold_task is not None:
-            with contextlib.suppress(asyncio.CancelledError):
-                await self._fold_task
+            await asyncio.wait({self._fold_task})
 
     async def aclose(self) -> None:
         if self.folding and self._fold_task is not None:
             self._fold_task.cancel()
         await self.wait_background()
+
+    async def reset(self) -> None:
+        """Nuova conversazione: storia e riassunto azzerati (persona e profilo restano)."""
+        await self.aclose()
+        self._history, self._summary, self._pending = [], "", None
+        self._system = self._render_system()
+
+    def stats(self) -> dict[str, int]:
+        """Token per sezione (stima) per `/ctx` e diagnostica."""
+        return {
+            "persona": self._count(self._persona),
+            "profilo": self._count(self._profile),
+            "riassunto": self._count(self._summary),
+            "strumenti": self._tools_tokens,
+            "storia": messages_tokens(self._history, self._count),
+            "turni": len(self._history) // 2,
+            "totale": self._used(),
+            "budget": self._available,
+        }
 
     async def warm_up(self) -> None:
         """Fa calcolare al server il prefisso attuale (system + storia): max_tokens 1."""

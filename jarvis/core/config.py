@@ -71,7 +71,10 @@ class VADSection(_Section):
 class STTSection(_Section):
     engine: str = "parakeet"  # ADR-005: onnx-asr, CPU
     model: str = "nemo-parakeet-tdt-0.6b-v3"
+    repo_id: str = "istupakov/parakeet-tdt-0.6b-v3-onnx"  # cache HF in app.models_dir/hf
     device: str = "cpu"
+    vocabulary: list[str] = Field(default_factory=list)  # nomi propri, stanze, dispositivi
+    vocabulary_threshold: float = Field(0.85, gt=0.5, le=1)
 
 
 class TTSSection(_Section):

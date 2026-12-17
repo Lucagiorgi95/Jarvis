@@ -2,18 +2,22 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #20 · Data: 2026-12-17 · Ruolo: VOICE · Task: T-203 (VAD)
+Sessione: #21 · Data: 2026-12-17 · Ruolo: VOICE · Task: T-204 (STT)
 Esito: ✅ completato
 
 ## Fatto
-- `jarvis/voice/vad.py`: SileroVAD (onnxruntime, 1 thread, stato h/c) ed Endpointer
-  (avvio dopo 2 frame di parlato, isteresi, pre-roll interno 320 ms, fine a 700 ms di
-  silenzio o 15 s, timeout 5 s senza parlato, silenzio finale tagliato a 240 ms).
-- Config: `voice.vad.max_utterance_s`, `voice.vad.no_speech_timeout_s`.
-- Test: 5 con VAD finto + 1 `slow` con Silero reale su frase sintetica.
+- `jarvis/voice/stt.py`: ParakeetSTT (onnx-asr da snapshot locale, nessuna rete a runtime,
+  thread dedicato, warm-up) e SttWorker (SpeechEnded → TranscriptReady; errore → ErrorOccurred
+  + trascrizione vuota). `vocabulary.py`: correzione per n-grammi (difflib, soglia 0,85).
+- Config: `voice.stt.repo_id`, `vocabulary`, `vocabulary_threshold`.
+- Reale (sintetico, 10 frasi): WER 3,7%, 0,27 s/frase; caricamento 7 s, prima inferenza +1 s.
+
+## Da NON rifare
+- `snapshot_download(local_files_only=True)` rifiuta lo snapshot parziale di onnx-asr:
+  leggere `refs/main` della cache (`local_snapshot`).
 
 ## Stato dei test
-- `make check` verde: 167 passati.
+- `make check` verde: 175 passati.
 
 ## Prossimo passo esatto
-RUOLO=VOICE · TASK=T-204 · primo passo: `jarvis/voice/stt.py` con onnx-asr (vedi `bench/stt_bench.py`).
+RUOLO=VOICE · TASK=T-205 · primo passo: `jarvis/voice/tts.py` con kokoro-onnx (vedi `bench/tts_bench.py`).

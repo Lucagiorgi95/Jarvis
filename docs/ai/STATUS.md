@@ -1,12 +1,12 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #20 (VOICE, T-203)
+Ultimo aggiornamento: 2026-12-17 — sessione #21 (VOICE, T-204)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
-**M2 — Voce** · corrente · task completati 3/8 (T-201…T-203 ✅)
+**M2 — Voce** · corrente · task completati 4/8 (T-201…T-204 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -27,6 +27,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #20 (VOICE, T-203)
   (`python -m jarvis.llm.smoke` reale: TTFT 546 ms).
 - EventBus asyncio: ordine per sottoscrittore, isolamento errori, 10.000 eventi < 1 s.
 - Orchestrator: turno testuale in streaming, cancellazione, ripiego su errore LLM.
+- STT Parakeet offline (T-204): WER 3,7% sintetico, 0,27 s/frase, vocabolario personale.
 - VAD Silero + endpointing (T-203): 0,5 ms/frame, fine frase a 700 ms di silenzio.
 - Wake word "Hey Jarvis" (T-202): 2,2 ms/frame, cooldown 2 s, segnale sonoro originale.
 - Audio I/O (T-201): microfono 16 kHz a CPU ~0%, altoparlante interrompibile in 20 ms.
@@ -57,10 +58,10 @@ Ultimo aggiornamento: 2026-12-17 — sessione #20 (VOICE, T-203)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 167/167 |
+| Test verdi | 100% | 175/175 |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 87–90% (26–27/30; onestà 80–100%; numeri a parole 0/2) |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. VOICE — T-204 STT Parakeet
-2. VOICE — T-205 TTS Kokoro
+1. VOICE — T-205 TTS Kokoro
+2. AI — T-206 normalizzazione + persona v2

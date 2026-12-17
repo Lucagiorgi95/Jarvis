@@ -34,24 +34,23 @@
 ## Server LLM e contesto
 - Server Ollama: `OLLAMA_CONTEXT_LENGTH=0` (auto, **non impostato**), `FLASH_ATTENTION=false`,
   `KV_CACHE_TYPE` default (f16), `KEEP_ALIVE=-1` (i modelli non vengono mai scaricati).
-- **Modello di sviluppo: `qwen4:35b-uncensored-128k` → contesto reale 131 072 token**
-  (`num_ctx` nel Modelfile). Soglie AGENTS.md in percentuale: 🟡 ~43k · 🔴 ~65k.
-- Altri modelli: `qwen4:35b-iq3-320k` (25 GB, 327 680 ctx), `qwen4-35b` (25 GB, 128k),
-  `qwen3.5:9b` (6,6 GB) → candidato runtime di Jarvis.
+- **Sviluppo: Claude Code (ADR-006), nessun modello di sviluppo locale.**
+- Modelli presenti: `qwen3.5:9b` (6,6 GB) → candidato runtime di Jarvis. Ex modelli dev, non
+  più usati: `qwen4:35b-uncensored-128k` (36 GB), `qwen4:35b-iq3-320k` e `qwen4-35b` (25 GB l'uno).
 
 ## Tier: **A — base**
 GPU da 10 GB (fascia 8 GB, sotto i 16 GB del Tier B), RAM 16 GB (minimo del Tier A).
 Runtime Jarvis: modello 7–9B Q4 interamente in VRAM (es. `qwen3.5:9b` con contesto 16k).
 STT faster-whisper small su CPU, TTS Kokoro/Piper su CPU.
-**Non entra in memoria**: modello di sviluppo e runtime insieme; il modello dev da 36 GB
-non entra nemmeno da solo (10 GB VRAM + 16 GB RAM).
+Con lo sviluppo fuori dalla macchina (ADR-006), VRAM e RAM sono tutte per il runtime.
 
 ## Problemi e raccomandazioni
-1. Il modello di sviluppo (36 GB) supera VRAM+RAM: va in swap o mmap dal disco, quindi è
-   lentissimo. Usare `qwen4:35b-iq3-320k`/`qwen4-35b` (25 GB, al limite) o un coder più piccolo.
-2. Impostare il contesto in modo esplicito (Appendice B): `setx OLLAMA_CONTEXT_LENGTH 131072`,
-   `setx OLLAMA_FLASH_ATTENTION 1`, `setx OLLAMA_KV_CACHE_TYPE q8_0`.
-3. `KEEP_ALIVE=-1` blocca NFR-RES-003: prima di usare Jarvis, `ollama stop <modello-dev>`.
+1. ✅ Superato (ADR-006): il modello dev da 36 GB non serve più. I tre `qwen4:35b` occupano
+   ~86 GB su C: (99 GB liberi): rimuoverli con `ollama rm` se non servono ad altro.
+2. Runtime: contesto 16k impostato dal client (Appendice B); consigliati comunque
+   `setx OLLAMA_FLASH_ATTENTION 1` e `setx OLLAMA_KV_CACHE_TYPE q8_0`.
+3. `KEEP_ALIVE=-1` va bene per il runtime, ma tiene in VRAM ogni modello caricato: non
+   lanciare gli ex modelli dev mentre Jarvis è in uso.
 4. Senza CUDA faster-whisper (CTranslate2) gira solo su CPU: è un rischio di latenza.
    Valutare whisper.cpp con Vulkan nello spike T-005/T-006.
 5. ✅ Installati ripgrep e make via winget (aprire una shell nuova per il PATH).

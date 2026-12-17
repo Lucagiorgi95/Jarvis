@@ -7,10 +7,11 @@
 |---|---|---|
 | ADR-000 | Locale per default | Accettato |
 | ADR-001 | Monolite modulare asyncio | Accettato |
-| ADR-002 | Sviluppo con IA a contesto limitato | Accettato |
+| ADR-002 | Sviluppo con IA a contesto limitato | Accettato (modello e soglie sostituiti da ADR-006) |
 | ADR-003 | Stack tecnologico di default | Proposto (conferma in T-004) |
 | ADR-004 | Modello LLM runtime | Da scrivere (T-005) |
 | ADR-005 | Motori STT e TTS | Da scrivere (T-006) |
+| ADR-006 | Sviluppo con Claude Code | Accettato |
 
 ---
 ## ADR-000 — Locale per default
@@ -39,7 +40,31 @@ contratti congelati, review in sessione separata.
 `tools/ctx_budget.py`.
 **Aggiornamento 2026-12-17.** La finestra misurata in T-001 è di 131k token: le soglie
 assolute di AGENTS.md §2 sono state ricalcolate (🟡 43k, 🔴 65k); percentuali invariate.
+**Aggiornamento 2026-12-17 (2).** Modello di sviluppo e soglie numeriche sostituiti da
+ADR-006; memoria su file, una chat per task, contratti congelati e review restano validi.
 
 ## ADR-003 — Stack tecnologico di default (Proposto)
 **Decisione proposta.** Vedi tabella in PROJECT_BRIEF. Da confermare o correggere in T-004
 alla luce di ENVIRONMENT.md (sistema operativo, GPU, RAM).
+
+## ADR-006 — Sviluppo con Claude Code
+**Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-008
+**Contesto.** ADR-002 assumeva un'IA di sviluppo locale (`qwen4:35b-uncensored-128k`, 131k
+token). Sulla macchina reale (T-001) il modello da 36 GB non entra in 10 GB di VRAM + 16 GB
+di RAM e compete con il runtime di Jarvis. L'utente ha deciso di sviluppare con Claude Code.
+**Decisione.** Il codice e i documenti di Jarvis li scrive Claude Code. Non c'è più un modello
+di sviluppo locale: GPU e RAM della macchina sono riservate al runtime di Jarvis.
+Restano in vigore da ADR-002: memoria su file in `docs/ai/`, una chat = una sessione = un
+task, bootstrap ≤ 12k token (`tools/ctx_budget.py`), contratti congelati, review separata.
+Le soglie numeriche (🟡 43k, 🔴 65k, conteggio di tool call e file) sono abolite: la sessione
+si chiude a task completato, quando il task esce dalla card o dopo più di una compattazione
+automatica del contesto (AGENTS.md §2).
+**Alternative scartate.** Modello dev locale da 25 GB — al limite della memoria, lento, e
+comunque incompatibile con il runtime acceso; coder locale più piccolo — qualità insufficiente
+per l'architettura prevista.
+**Conseguenze.** Più facile: task meno frammentati, niente gestione della VRAM tra dev e
+runtime (NFR-RES-003 superato), T-005 sceglie il modello runtime su tutta la VRAM.
+Più difficile: codice e documenti escono dalla macchina durante lo sviluppo. Il prodotto
+resta locale (ADR-000 invariato), ma **nessun dato personale di Jarvis** (conversazioni,
+memoria, audio, `data/`, `.env`) va mai letto o incollato in una sessione di sviluppo.
+Da monitorare: la documentazione deve restare compatta anche senza vincolo di finestra.

@@ -4,9 +4,9 @@
 |---|---|
 | Documento | Specifica dei Requisiti Software (SRS) |
 | Prodotto | J.A.R.V.I.S. Local — assistente personale vocale, 100% locale |
-| Versione | 1.0 — baseline per l'avvio di M0 |
+| Versione | 1.0 — baseline per l'avvio di M0 · rev. 2026-12-17: sviluppo con Claude Code (ADR-006) |
 | Data | 10 dicembre 2026 |
-| Destinatari | Owner del progetto; team di sviluppo virtuale (IA locale) |
+| Destinatari | Owner del progetto; team di sviluppo virtuale (Claude Code, ADR-006) |
 | Uso da parte dell'IA | Non leggere per intero: cercare per ID (`rg -n "FR-VOC-00" docs/REQUIREMENTS.md`) |
 
 ## 1. Introduzione
@@ -80,8 +80,9 @@ Scenari principali:
 - Hardware consumer (vedi Appendice A); il sistema deve funzionare almeno sul Tier A.
 - LLM servito da un runtime locale con API compatibile OpenAI (Ollama, llama.cpp, LM Studio,
   vLLM), intercambiabile da configurazione.
-- **Sviluppo eseguito da un'IA locale con finestra massima di 300.000 token.** L'architettura e
-  il processo devono permettere di lavorare in sessioni indipendenti e brevi (§6.2).
+- **Sviluppo eseguito da un agente di coding (Claude Code, ADR-006), fuori dalla macchina.**
+  L'architettura e il processo devono permettere di lavorare in sessioni indipendenti e
+  brevi (§6.2); i dati personali di Jarvis non entrano mai nelle sessioni di sviluppo.
 
 ### 2.3 Vincoli legali ed etici
 - Nessuna clonazione della voce di persone reali (attori inclusi) senza consenso scritto.
@@ -343,7 +344,7 @@ un endpointing adattivo è una leva di ottimizzazione in M9.
 |---|---|---|
 | NFR-RES-001 | Funzionamento sul Tier A con funzioni ridotte e latenza dichiarata | Vedi Appendice A |
 | NFR-RES-002 | Modelli caricati una sola volta e condivisi | Nessun doppio caricamento nei log |
-| NFR-RES-003 | Possibilità di scaricare dalla GPU il modello di sviluppo quando Jarvis è in uso | Documentato in ENVIRONMENT.md |
+| NFR-RES-003 | ~~Possibilità di scaricare dalla GPU il modello di sviluppo quando Jarvis è in uso~~ | Superato da ADR-006: lo sviluppo non usa la GPU locale |
 
 ### 5.3 Affidabilità
 | ID | Requisito | Target |
@@ -367,7 +368,7 @@ un endpointing adattivo è una leva di ottimizzazione in M9.
 | NFR-SEC-002 | Dipendenze bloccate e con licenza compatibile | `uv.lock` + elenco licenze |
 | NFR-SEC-003 | Set di regressione con ≥ 20 casi di prompt injection | Eseguito in `make test-all` |
 
-### 5.6 Manutenibilità (progettata per lo sviluppo con IA a contesto limitato)
+### 5.6 Manutenibilità (progettata per lo sviluppo a sessioni con un agente IA)
 | ID | Requisito | Target |
 |---|---|---|
 | NFR-MNT-001 | File e funzioni piccoli | File ≤ 400 righe; funzioni ≤ 50 righe |
@@ -411,12 +412,12 @@ L'ordine è fisso e le sezioni stabili stanno in testa, così il server LLM rius
 del prefisso tra un turno e l'altro. Il riassunto si aggiorna dopo la risposta, fuori dal
 percorso critico.
 
-### 6.2 Contesto durante lo sviluppo (IA locale, ≤ 300k token)
+### 6.2 Contesto durante lo sviluppo (sessioni con agente IA, ADR-006)
 | Principio | Applicazione |
 |---|---|
 | Una chat = una sessione = un task | Nessuna chat continua per più task |
 | La memoria vive nei file | `docs/ai/`: brief, stato, handoff, backlog, contratti, ADR |
-| Soglie di sessione | 🟢 < 33% · 🟡 33–50% (chiudere il passo) · 🔴 > 50% (chiusura immediata) |
+| Chiusura della sessione | A task completato, se il task esce dalla card, o dopo più di una compattazione del contesto |
 | Bootstrap leggero | ≤ 12k token per iniziare una sessione, verificato da `tools/ctx_budget.py` |
 | Leggere per indice | Mappa del repo generata, schede README, ricerche per ID; mai file interi superflui |
 | Checkpoint continui | Una riga in HANDOFF dopo ogni passo: un crash non perde il lavoro |
@@ -522,7 +523,7 @@ file oltre i limiti · token del bootstrap di sessione.
 | Falsi positivi della wake word | Media | Medio | Soglia, cooldown, verifica VAD, modello personalizzato |
 | Jarvis trascrive la propria voce | Media | Medio | Gating durante la riproduzione, AEC, cuffie in sviluppo |
 | L'IA di sviluppo perde coerenza tra sessioni | Alta | Alto | Memory bank, contratti congelati, ADR, repo map, review indipendenti |
-| Contesto di sviluppo esaurito a metà task | Media | Medio | Soglie 33/50%, checkpoint, task S/M, prompt di emergenza |
+| Contesto di sviluppo esaurito a metà task | Bassa | Medio | Task S/M, checkpoint in HANDOFF, chiusura dopo compattazioni ripetute |
 | Prompt injection da web, email, file | Media | Alto | Contenuti marcati, Permission Gate nel codice, conferme |
 | Licenze incompatibili di modelli o voci | Bassa | Medio | Verifica negli ADR, preferenza MIT/Apache |
 | Hardware insufficiente | Media | Alto | Tier, quantizzazione, modelli più piccoli, funzioni opzionali |
@@ -538,10 +539,8 @@ La scelta definitiva si fa con lo spike T-005 sulla macchina reale.
 | B — consigliato | GPU 16–24 GB o Apple Silicon 32–64 GB | MoE ~30B con ~3B attivi, o denso 12–27B Q4 | large-v3-turbo | Kokoro |
 | C — avanzato | 48+ GB di VRAM o Apple Silicon 96+ GB | Modello conversazionale + modello di ragionamento separati | large-v3-turbo | Kokoro o Qwen3-TTS |
 
-Modello di **sviluppo** (quello che scrive il codice, diverso dal runtime): un modello orientato
-al coding con contesto lungo, per esempio Qwen3-Coder 30B (256k), Qwen 3.6 27B/35B-A3B,
-Devstral 24B o GLM 4.7 Flash. Se sviluppo e runtime girano sulla stessa GPU, raramente
-entrano insieme: si scarica uno dei due quando si usa l'altro.
+Sviluppo: dal 2026-12-17 il codice lo scrive Claude Code (ADR-006), fuori dalla macchina.
+Nessun modello di sviluppo locale: tutta la GPU è disponibile per il runtime di Jarvis.
 
 ## Appendice B — Configurazione consigliata del server LLM
 Il contesto **va impostato esplicitamente**: alcuni runtime scelgono un default molto più basso
@@ -549,10 +548,8 @@ in base alla VRAM e troncano in silenzio ciò che eccede.
 
 | Runtime | Impostazioni |
 |---|---|
-| Ollama (sviluppo) | `OLLAMA_CONTEXT_LENGTH` pari alla finestra scelta (es. 131072–262144); `OLLAMA_FLASH_ATTENTION=1`; `OLLAMA_KV_CACHE_TYPE=q8_0` per dimezzare la memoria della KV cache |
-| Ollama (runtime Jarvis) | contesto 16384 impostato dal client; `OLLAMA_KEEP_ALIVE` lungo per evitare ricaricamenti |
+| Ollama (runtime Jarvis) | contesto 16384 impostato dal client; `OLLAMA_KEEP_ALIVE` lungo per evitare ricaricamenti; `OLLAMA_FLASH_ATTENTION=1` e `OLLAMA_KV_CACHE_TYPE=q8_0` per ridurre la memoria della KV cache |
 | llama.cpp | `llama-server -m modello.gguf -c <contesto> --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --jinja` (`--jinja` abilita i template per il tool calling) |
-| Agente di sviluppo | Finestra dichiarata all'agente uguale a quella del server; consigliati almeno 64k |
 
 ## Appendice C — Tracciabilità requisiti → milestone
 | Milestone | Requisiti principali |

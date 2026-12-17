@@ -22,7 +22,7 @@ Obiettivo: repository pronto, ambiente misurato, contratti v1 congelati, modelli
 |---|---|---|---|---|---|
 | T-001 | Audit hardware e ambiente → ENVIRONMENT.md | DEVOPS | — | S | ✅ |
 | T-002 | Scheletro repo e tooling (uv, ruff, mypy, pytest, pre-commit, Makefile) | DEVOPS | T-001 | M | ✅ |
-| T-003 | Config (pydantic-settings + YAML) e logging (structlog) | CORE | T-002 | S | ⬜ |
+| T-003 | Config (pydantic-settings + YAML) e logging (structlog) | CORE | T-002 | S | ✅ |
 | T-004 | Contratti v1: eventi, interfacce, errori, stati | ARCHITECT | T-002 | M | ⬜ |
 | T-005 | Spike LLM: TTFT, token/s, tool calling su 2–3 modelli → ADR-004 | AI | T-001 | M | ⬜ |
 | T-006 | Spike voce: STT/TTS italiano, qualità e latenza → ADR-005 | VOICE | T-001 | M | ⬜ |

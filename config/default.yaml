@@ -1,0 +1,63 @@
+# Configurazione di default di Jarvis. NON metterci segreti: vanno in .env
+# (es. JARVIS__LLM__API_KEY=...). Override locali in config/local.yaml (non versionato),
+# override puntuali con variabili d'ambiente JARVIS__SEZIONE__CHIAVE.
+
+app:
+  name: Jarvis
+  language: it
+  user_title: Signore          # appellativo usato dalla persona
+  data_dir: data               # dati dell'utente: mai nel repository
+  log_level: INFO
+  log_levels: {}               # livello per modulo, es. {jarvis.voice: DEBUG}
+  log_file: data/logs/jarvis.jsonl   # JSON con rotazione (5 x 5 MB)
+
+llm:
+  base_url: http://127.0.0.1:11434/v1   # server locale con API compatibile OpenAI
+  model: qwen3.5:9b                     # da confermare con lo spike T-005 (ADR-004)
+  connect_timeout_s: 5.0
+  timeout_s: 60.0
+  max_retries: 2
+  temperature: 0.6
+  max_tokens: 512
+
+runtime_context:               # budget del contesto a runtime (FR-BRN)
+  total_tokens: 16384
+  response_reserve_tokens: 1024
+  summary_trigger_ratio: 0.8   # oltre questa frazione si riassumono i turni vecchi
+
+voice:
+  enabled: false               # si attiva in M2
+  input_device: null           # null = dispositivo di default
+  output_device: null
+  wake_word: hey_jarvis
+  wake_threshold: 0.5
+  follow_up_s: 5.0             # ascolto senza wake word dopo una risposta
+  vad:
+    threshold: 0.5
+    silence_ms: 700            # silenzio che chiude il turno
+  stt:
+    engine: faster-whisper     # da confermare con lo spike T-006 (ADR-005)
+    model: small
+    device: cpu
+  tts:
+    engine: kokoro
+    voice: im_nicola           # voce italiana maschile
+
+memory:
+  enabled: true
+  db_path: data/memory.sqlite
+
+security:
+  audit_db_path: data/audit.sqlite
+  confirm_timeout_s: 20.0
+  l3_enabled: false            # azioni distruttive disattivate di default
+
+api:
+  host: 127.0.0.1              # solo locale
+  port: 8765
+
+integrations:                  # tutte opt-in (ADR-000)
+  home_assistant: {enabled: false}
+  calendar: {enabled: false}
+  email: {enabled: false}
+  web: {enabled: false}

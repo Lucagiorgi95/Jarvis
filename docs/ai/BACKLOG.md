@@ -75,7 +75,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |
 |---|---|---|---|---|---|
 | T-300 | Guardia di onestà: nessuna azione dichiarata senza ToolResult (linea rossa) | SECURITY | M2 | S | ✅ |
-| T-301 | Interfaccia Skill, registry, discovery | CORE | T-300 | M | ⬜ |
+| T-301 | Interfaccia Skill, registry, discovery | CORE | T-300 | M | ✅ |
 | T-302 | ToolRouter: selezione top-k, esecuzione, errori, fallback JSON | AI | T-301 | M | ⬜ |
 | T-303 | Permission Gate L0–L3, conferma vocale/HUD, audit log | SECURITY | T-301 | M | ⬜ |
 | T-304 | Skill base: data/ora, timer, promemoria, calcoli, info sistema | INTEGRATIONS | T-302, T-303 | M | ⬜ |

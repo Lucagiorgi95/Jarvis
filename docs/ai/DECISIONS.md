@@ -163,3 +163,9 @@ ibrido la cache di prefisso non si riusa comunque (misura in T-302). Turni d'azi
 complessivi (vs 1,2–1,8 s): voce di filler in ACTING da valutare (M9). Le descrizioni degli
 strumenti devono contenere le parole d'uso ("timer", "avviso", "tempo"…). La storia registra
 solo la risposta finale, non i messaggi `tool`: `ContextBuilder.record` invariato.
+**Aggiornamento T-307.** Con il modello ibrido la cache vale solo se il nuovo prompt *estende*
+esattamente il precedente. Quindi: (1) la risposta parlata non riceve mai strumenti (blocco
+system costante tra i turni: torna valido il vincolo "strumenti stabili" di ADR-004); tutte le
+chiamate, anche in catena, le decide il passo snello in ciclo fino al primo "NO"; (2) la
+finestra del passo di decisione è ancorata all'inizio del turno (3 messaggi prima + quelli del
+turno), così il secondo passo estende il primo. Misure: `bench/results/turn_latency_2026-12-17.md`.

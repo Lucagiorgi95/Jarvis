@@ -10,6 +10,8 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-17 | → M9 — Turni con strumenti ancora 2,3–3,4 s di TTFT: far dire la conferma breve al passo snello (estensione in cache, ~−0,8 s) oppure filler vocale in ACTING | T-307 |
+| 2026-12-17 | → M3 review — `tools/repo_map.py` è sceso al dettaglio 0 (solo file) per stare in 4000 token: valutare budget o mappa per modulo | T-304a |
 | 2026-12-17 | → M9 — `core/orchestrator.py` a 312 righe (limite morbido 300): estrarre i gestori vocali in un modulo a parte | T-303 |
 | 2026-12-17 | ✅ SMISTATO (T-307) — Cache di prefisso inefficace col modello ibrido qwen3.5: cambiando solo l'ultimo messaggio il TTFT passa da 0,2 a 1,2 s (storia di 12 scambi). Il bracket `[ora: …]` tolto dalla storia rompe l'append-only di ADR-004? Misurare il TTFT al crescere della storia | T-302 |
 | 2026-12-17 | → T-306 — Il 9B sbaglia il giorno della settimana pur avendolo nel bracket ("un mercoledì tranquillo" di giovedì) | T-302 |
@@ -85,7 +87,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-304b | Skill base: promemoria/sveglie (in memoria) e info di sistema (psutil) | INTEGRATIONS | T-304a | S | ⬜ |
 | T-305 | Marcatura contenuti non fidati e difesa da prompt injection | SECURITY | T-303 | S | ⬜ |
 | T-306 | Eval tool calling (≥ 95%) e casi di injection | QA | T-304b, T-305 | M | ⬜ |
-| T-307 | Latenza dei turni: cache di prefisso col modello ibrido, costo del passo di decisione | AI | T-304a | M | ⬜ |
+| T-307 | Latenza dei turni: cache di prefisso col modello ibrido, costo del passo di decisione | AI | T-304a | M |✅ |
 **Uscita M3:** timer e promemoria a voce · nessuna azione L2+ senza conferma · eval ≥ 95%.
 
 ## M4 — Memoria

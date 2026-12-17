@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 18:22 (dettaglio 0). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 18:34 (dettaglio 0). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -34,7 +34,7 @@
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
 - `jarvis/core/orchestrator.py` (313) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
-- `jarvis/core/tool_loop.py` (184) — Ciclo di un turno con strumenti (T-302): LLM → chiamate → risultati → LLM, max N chiamate.
+- `jarvis/core/tool_loop.py` (197) — Ciclo di un turno con strumenti (T-302): LLM → chiamate → risultati → LLM, max N chiamate.
 
 ## jarvis/llm/
 - `jarvis/llm/__init__.py` (6) — jarvis.llm: client verso il server LLM locale (API compatibile OpenAI).

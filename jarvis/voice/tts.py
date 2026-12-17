@@ -47,8 +47,10 @@ class KokoroTTS:
         log.info("tts_loaded", load_s=round(time.monotonic() - start, 1))
 
     def warm_up(self, voice: str) -> None:
-        """La prima sintesi è lenta (grafo ONNX a freddo): farla all'avvio (bloccante)."""
+        """Le prime sintesi di ogni lunghezza sono lente (forme ONNX nuove): una corta e una
+        lunga all'avvio (bloccante, ~2 s). Con la sola corta la prima frase lunga costava 1,7 s."""
         self._create("Pronto.", voice)
+        self._create("Sono le quindici e trenta di giovedì diciassette dicembre, Signore.", voice)
 
     def _create(self, text: str, voice: str) -> AudioClip:
         samples, rate = self._kokoro.create(text, voice=voice, speed=self._speed, lang=self._lang)
@@ -180,10 +182,11 @@ class SpeechWorker:
                 self._bus.publish(ErrorOccurred(module="tts", message=message, recoverable=True))
 
     async def _end_utterance(self) -> None:
-        """Fine enunciato: attende che l'audio finisca, poi `PlaybackFinished`."""
-        if not self._playing:
-            return
-        await self._sink.wait_done()
-        if self._playing and self._queue.empty():
-            self._playing = False
-            self._bus.publish(PlaybackFinished(turn_id=self._turn_id))
+        """Fine enunciato: attende che l'audio finisca, poi `PlaybackFinished` (anche se non
+        c'era niente da dire: chi aspetta la fine del parlato non resta appeso)."""
+        if self._playing:
+            await self._sink.wait_done()
+            if not self._queue.empty():  # un altro enunciato è già in coda: si continua a parlare
+                return
+        self._playing = False
+        self._bus.publish(PlaybackFinished(turn_id=self._turn_id))

@@ -91,6 +91,7 @@ async def build(sink: Sink, *, follow_up_s: float = 0.0) -> tuple[EventBus, Voic
         FakeContextBuilder(),
         speech_text=normalize_it,
         follow_up=follow_up_s > 0,
+        voice_output=True,
     )
     orch.start()
     SttWorker(FakeSTT(), bus).start()
@@ -144,7 +145,8 @@ async def test_wake_question_answer_back_to_idle() -> None:
         (S.TRANSCRIBING, S.THINKING),
     ]
     assert chain[-1][1] is S.IDLE
-    assert (S.THINKING, S.SPEAKING) in chain or (S.IDLE, S.SPEAKING) in chain
+    assert (S.THINKING, S.SPEAKING) in chain  # T-209: nessun IDLE prima dell'audio
+    assert (S.THINKING, S.IDLE) not in chain
     assert sink.played == ["Sono le sedici e trenta."]  # normalizzato prima del TTS
     await pipeline.stop()
     await bus.close()

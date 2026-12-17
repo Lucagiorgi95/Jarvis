@@ -53,6 +53,7 @@ class Orchestrator:
         cancel_on_new_input: bool = True,
         speech_text: Callable[[str], str] | None = None,
         follow_up: bool = False,
+        voice_output: bool = False,
     ) -> None:
         self._bus = bus
         self._llm = llm
@@ -62,6 +63,7 @@ class Orchestrator:
         self._cancel_on_new_input = cancel_on_new_input
         self._speech_text = speech_text or (lambda text: text)  # es. normalize_it (ADR-007)
         self._follow_up = follow_up  # dopo la risposta parlata: ascolto senza wake word
+        self._voice_output = voice_output  # risposte parlate: lo stato lo chiude PlaybackFinished
         self._state = AssistantState.IDLE
         self._turn: asyncio.Task[None] | None = None
         self._subs: list[Subscription] = []
@@ -145,6 +147,8 @@ class Orchestrator:
     async def _on_playback_finished(self, event: PlaybackFinished) -> None:
         if self._state is S.SPEAKING:
             self._set_state(S.FOLLOW_UP if self._follow_up else S.IDLE, event.turn_id)
+        elif self._state is S.THINKING and not self.busy:  # risposta senza audio (vuota/errore)
+            self._set_state(S.IDLE, event.turn_id)
 
     async def submit(self, text: str, *, turn_id: UUID | None = None) -> None:
         """Avvia un turno; se ce n'è già uno lo annulla o ignora il nuovo input."""
@@ -192,7 +196,7 @@ class Orchestrator:
                     text=answer, spoken_text=self._speech_text(answer), turn_id=turn_id
                 )
             )
-            if self._state is not S.SPEAKING:  # se Jarvis sta parlando, chiude PlaybackFinished
+            if not self._voice_output:  # a voce resta THINKING → SPEAKING → PlaybackFinished
                 self._set_state(S.IDLE, turn_id)
             log.info(
                 "turn_done",

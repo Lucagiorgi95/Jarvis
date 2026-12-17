@@ -18,6 +18,8 @@ from jarvis.core.events import (
     CancelRequested,
     ErrorOccurred,
     Event,
+    PlaybackFinished,
+    PlaybackStarted,
     StateChanged,
     TranscriptReady,
     UserTextInput,
@@ -222,3 +224,26 @@ async def test_spoken_text_uses_speech_normalizer() -> None:
     message = next(e for e in seen if isinstance(e, AssistantMessage))
     assert message.text == "Sono le 16:30"
     assert message.spoken_text == "SONO LE 16:30"
+
+
+async def test_voice_output_stays_thinking_until_playback() -> None:
+    """T-209: a voce niente IDLE tra fine testo e audio; senza audio chiude PlaybackFinished."""
+    bus = EventBus()
+    orch = Orchestrator(bus, FakeLLM(["Ecco."]), FakeContextBuilder(), voice_output=True)
+    orch.start()
+    await orch.submit("ciao")
+    await orch.wait_idle()
+    assert orch.state is S.THINKING  # il TTS non ha ancora iniziato
+    bus.publish(PlaybackStarted())
+    await asyncio.sleep(0.02)
+    assert orch.state is S.SPEAKING
+    bus.publish(PlaybackFinished())
+    await asyncio.sleep(0.02)
+    assert orch.state is S.IDLE
+    await orch.submit("ancora")  # risposta che non produce audio (es. errore TTS)
+    await orch.wait_idle()
+    bus.publish(PlaybackFinished())
+    await asyncio.sleep(0.02)
+    assert orch.state is S.IDLE
+    await orch.stop()
+    await bus.close()

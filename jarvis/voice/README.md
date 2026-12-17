@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-208
+**Stato.** in sviluppo — ultimo task: T-209
 
 ## API pubblica
 ```python
@@ -23,7 +23,7 @@ local_snapshot(cache_dir, repo_id) -> Path · apply_vocabulary(text, vocab, 0.85
 # tts.py — Kokoro v1.0 im_nicola (kokoro-onnx, CPU, 24 kHz), prima proposizione ~0,7 s
 KokoroTTS(model_dir, *, lang="it", speed=1.0).warm_up(voice)   # TTSEngine, un clip per testo
 SpeechWorker(engine, sink, bus, *, voice, normalize=str.strip).start()/aclose()/say(t)/stop()
-ClauseSplitter().feed(delta)/flush()/reset()   # clauses.py: . ! ? … ; : e virgola oltre 12 parole
+ClauseSplitter().feed/flush/reset   # . ! ? … ; :, virgola > 12 parole; 1° pezzo corto (T-209)
 # normalize.py / numbers_it.py — testo per il TTS (ADR-007), funzioni pure
 normalize_it(text) -> str   # numeri, orari, date, €, %, unità, ordinali, sigle; via markdown/URL/emoji
 number_to_words(n) -> str   # 0 – 999 miliardi: "ventitré", "centotto", "duemilaventisei"
@@ -45,5 +45,5 @@ load_engines(cfg) -> VoiceEngines (bloccante, ~9 s con warm-up) · VoiceRuntime(
 ## Limiti noti / TODO
 - Ryzen 5 3600: mic CPU ~0%; STT WER 3,7% sintetico, 0,27 s/frase, carico 7 s.
 - Wake word sintetica 7/8 a 0,4: soglia da tarare sulla voce dell'utente (T-006).
-- e2e (`bench.e2e_bench`): primo audio P50 1,64 s > 1,5 → T-209. La wake word riceve tutti
-  i frame anche da inattiva (openWakeWord non svuota le feature con reset).
+- e2e (`bench.e2e_bench`): primo audio P50 1,59 s > 1,5 → T-210 (Kokoro GPU). La wake word
+  riceve tutti i frame anche da inattiva (openWakeWord non svuota le feature con reset).

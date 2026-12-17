@@ -40,6 +40,8 @@ voice:
   vad:
     threshold: 0.5
     silence_ms: 700            # silenzio che chiude il turno
+    max_utterance_s: 15.0      # frase più lunga accettata
+    no_speech_timeout_s: 5.0   # dopo la wake word, se nessuno parla
   stt:
     engine: parakeet           # ADR-005: Parakeet TDT v3 via onnx-asr (CPU, ~0,3 s/frase)
     model: nemo-parakeet-tdt-0.6b-v3

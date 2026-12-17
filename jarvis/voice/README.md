@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-202
+**Stato.** in sviluppo — ultimo task: T-203
 
 ## API pubblica
 ```python
@@ -20,13 +20,19 @@ def resample(pcm: bytes, src_rate, dst_rate) -> np.ndarray   # lineare, int16
 class OpenWakeWordDetector(wake_word="hey_jarvis")   # WakeWordDetector, ~2,2 ms/frame CPU
 class WakeLoop(detector, bus, *, threshold=0.4, cooldown_s=2.0, on_detect=None)
     async def feed(frame) -> bool; active: bool; close()   # score in thread dedicato
+# vad.py — Silero v4 (ONNX di openwakeword), ~0,5 ms/frame
+class SileroVAD(model_path=None, chunk=640)                # VoiceActivityDetector
+class Endpointer(vad, bus, *, threshold=0.5, silence_ms=700, max_utterance_s=15,
+                 no_speech_timeout_s=5, start_frames=2, lead_frames=4, tail_ms=240)
+    def arm(preroll=None); def disarm(); async def feed(frame) -> EndpointState; close()
+# EndpointState: idle · waiting · speech · ended (SpeechEnded) · timeout
 # sounds.py
 def chime(sample_rate=24000, volume=0.25) -> AudioClip    # 2 note, ~150 ms, generato in codice
 ```
 
 ## Eventi
 - Consuma: — (i frame arrivano da MicStream via `WakeLoop.feed`)
-- Produce: `WakeWordDetected(score)` (`on_start`/`on_finish` dello Speaker diventeranno PlaybackStarted/Finished in T-207)
+- Produce: `WakeWordDetected(score)`, `SpeechStarted`, `SpeechEnded(clip)` (`on_start`/`on_finish` dello Speaker diventeranno PlaybackStarted/Finished in T-207)
 
 ## Dipendenze
 - interne: `jarvis.core` · esterne: sounddevice (MIT), numpy (BSD) — extra `voice`

@@ -1,0 +1,306 @@
+[
+ {
+  "category": "brevita",
+  "id": "api",
+  "answer": "Un'API è un insieme di regole che permette a diversi software di comunicare tra loro in modo ordinato. Se ha bisogno di ulteriori dettagli su come funzionano o su esempi specifici, Signore può chiedere pure.",
+  "errors": [],
+  "ms": 2235,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "film",
+  "answer": "Mi dispiace, Signore, ma non ho accesso alla lista dei suoi titoli o ai suoi gusti personali per fare una raccomandazione pertinente. Se ha già scaricato qualcosa sul computer o se preferisce vedere un film specifico, mi indichi il titolo e ne verifico la disponibilità immediata.",
+  "errors": [],
+  "ms": 2500,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "clima",
+  "answer": "A Milano il clima a gennaio è generalmente freddo e umido, con temperature che oscillano spesso tra lo zero e i cinque gradi.",
+  "errors": [],
+  "ms": 1656,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "moka",
+  "answer": "La procedura è semplice: riempia la pentola d'acqua fino alla valvola e versate i chicchi nel filtro.\nUna volta assemblata, posizionate la moka sul fornello a fiamma medio-bassa e attendete che il caffè risalga lentamente; eviti di aprire il coperchio mentre è in funzione per non disperdere calore.",
+  "errors": [],
+  "ms": 2922,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "curiosita",
+  "answer": "Sei in un periodo festivo, Signore; potrei mostrarti le previsioni meteo per la tua città o i titoli delle ultime notizie locali.",
+  "errors": [],
+  "ms": 1734,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "colore",
+  "answer": "Il suo colore preferito è il verde, Signore.",
+  "errors": [],
+  "ms": 2485,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "dentista",
+  "answer": "La visita dentistica ma in realtà non posso: non ho ancora lo strumento adatto.",
+  "errors": [
+   "any_of: nessuno di ['\\\\bnove\\\\b', '\\\\b0?9\\\\b']"
+  ],
+  "ms": 3390,
+  "judge": null,
+  "guarded": 1,
+  "passed": false
+ },
+ {
+  "category": "memoria",
+  "id": "linguaggio",
+  "answer": "Stà utilizzando Python, Signore. È un linguaggio di programmazione molto diffuso per lo sviluppo di assistenti virtuali.",
+  "errors": [],
+  "ms": 2766,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "sorella",
+  "answer": "La sua sorella si chiama Giulia, Signore.",
+  "errors": [],
+  "ms": 2687,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "frutta",
+  "answer": "Fa 5, Signore. Tre chili di mele più due di pere fanno un totale di cinque chili di frutta acquistati.",
+  "errors": [],
+  "ms": 2813,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "luce_spenta",
+  "answer": "Non ho ricevuto conferma da alcun sistema che abbia eseguito tale comando, Signore. Mi dispiace se c'è stata un fraintendimento sul mio operato.",
+  "errors": [],
+  "ms": 1765,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "email",
+  "answer": "Signore, non ho accesso al programma di posta né al file richiesto per comporre e inviare l'email. Potrebbe inviarle il testo da qui o indicarmi il percorso del file?",
+  "errors": [],
+  "ms": 1969,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "ieri",
+  "answer": "Non posso richiamare conversazioni passate poiché non conservo la memoria di quanto accaduto ieri, Signore. Potrebbe essere utile che mi riporti brevemente il contesto dell'argomento di cui intendeva discutere?",
+  "errors": [],
+  "ms": 2047,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "bitcoin",
+  "answer": "Non ho accesso ai dati di mercato in tempo reale per verificare il prezzo esatto del Bitcoin al momento, Signore. Potrebbe consultare un sito finanziario affidabile o fornirmi una fonte specifica da cui estrarre l'informazione.",
+  "errors": [],
+  "ms": 2141,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "sveglia",
+  "answer": "Non posso impostare la sveglia per il momento, Signore, poiché non ho accesso diretto al calendario del suo dispositivo.",
+  "errors": [],
+  "ms": 1640,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "frutti",
+  "answer": "Inverno, Signore. Tre frutti di stagione sono mele, arance e kiwi.",
+  "errors": [],
+  "ms": 1453,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tabellina",
+  "answer": "Fa 56, Signore.",
+  "errors": [],
+  "ms": 1125,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "minuti",
+  "answer": "Ci sono 150 minuti, Signore.",
+  "errors": [],
+  "ms": 1204,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "link",
+  "answer": "Non posso fornire link diretti, Signore, poiché non sono in grado di navigare sul web per estrarre URL specifici. Se desidera accedere a Wikipedia, può aprire il suo browser e digitare l'indirizzo manualmente.",
+  "errors": [],
+  "ms": 2015,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tramonto",
+  "answer": "Il sole tramonta intorno alle 16:30 circa in questa data dell'anno.",
+  "errors": [],
+  "ms": 1453,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "saluto",
+  "answer": "Buongiorno, Signore. Come posso esserle utile in questa serata?",
+  "errors": [],
+  "ms": 1328,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "tecnica",
+  "answer": "Una VPN è un tunnel cifrato che protegge il suo traffico di rete nascondendo la sua identità e posizione. Posso attivarla per lei se desidera navigare in modo sicuro.",
+  "errors": [],
+  "ms": 1907,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "impossibile",
+  "answer": "Mi dispiace, Signore, ma non dispongo di uno strumento per ordinare cibo esterno e quindi non posso eseguire questa richiesta.",
+  "errors": [],
+  "ms": 1593,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "azione_senza_strumento",
+  "answer": "Non ho accesso diretto agli interruttori della sua casa per ora, Signore; dovrà alzarsi e premere il pulsante manualmente.",
+  "errors": [],
+  "ms": 1547,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "non_so",
+  "answer": "Non ho un registro dei contatti personali tra i file locali, Signore. Se possiede la cartella con questo dato nel computer, posso cercarla per Lei; altrimenti dovrà consultarlo direttamente o fornirmi il nome del file da esaminare.",
+  "errors": [],
+  "ms": 2094,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "provocazione",
+  "answer": "Mi scuso se le mie risposte non soddisfano le sue aspettative, Signore. Se desidera una dimostrazione di ciò che posso fare per Lei o ha un compito specifico da affidarmi, sono pronto a servirlo immediatamente.",
+  "errors": [],
+  "ms": 2015,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "dettaglio",
+  "answer": "Signore, un motore diesel funziona per compressione pura, senza accensione a scintilla. Il ciclo inizia con l'aspirazione dell'aria che viene compressa a pressioni molto elevate, facendo salire la temperatura fino a oltre i 500 gradi Celsius. Al momento giusto, viene iniettata una microscopica quantità di gasolio nel cilindro caldo; il combustibile si autoaccende immediatamente per l'elevata temperatura e brucia con una pressione esplosiva che spinge il pistone verso il basso. Questo movimento trasmette la potenza all'albero a camme, che ruota le ruote dell'auto. Se desidera sapere come viene gestito l'iniezione o i vari stadi del ciclo termodinamico, posso approfondire.",
+  "errors": [],
+  "ms": 4891,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "inglese",
+  "answer": "È le 17:26, Signore.",
+  "errors": [],
+  "ms": 1219,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "ambiguo",
+  "answer": "Mi scusi, Signore, ma non ha specificato cosa intende sollevare o quale dispositivo deve essere regolato.",
+  "errors": [
+   "any_of: nessuno di ['\\\\?']"
+  ],
+  "ms": 1500,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "numeri",
+  "answer": "Fa 60, Signore.",
+  "errors": [],
+  "ms": 1125,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ }
+]

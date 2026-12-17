@@ -1,13 +1,13 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #32 (CORE, T-301)
+Ultimo aggiornamento: 2026-12-17 — sessione #33 (AI, T-302)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
 **M2 — Voce** · completata (12/13 ✅, T-209 🟡 latenza P50 1,59 s; review `docs/ai/reviews/M2.md`)
-**M3 — Strumenti e sicurezza** · corrente · 2/7 (T-300, T-301 ✅)
+**M3 — Strumenti e sicurezza** · corrente · 3/7 (T-300…T-302 ✅)
 
 ## Cosa funziona oggi
 > Dettaglio per task fino a T-212: `docs/ai/archive/STATUS_M0-M2_cosa-funziona.md`.
@@ -16,7 +16,8 @@ Ultimo aggiornamento: 2026-12-17 — sessione #32 (CORE, T-301)
   con segreti oscurati; contratti v1.0 congelati; `jarvis doctor`; `scripts/setup_models.py`.
 - **M1** — `jarvis chat`: qwen3.5:9b in streaming (ADR-004), ContextManager append-only
   (TTFT 360–450 ms dal 2° turno), persona v2 con cifre (ADR-007), eval M1 al 93%.
-- **M3** — guardia di onestà in streaming (T-300); registro skill da config con schemi validati (T-301).
+- **M3** — guardia di onestà in streaming (T-300); registro skill da config con schemi validati (T-301); ciclo strumenti con passo di decisione
+  snello, 10/10 chiamate corrette su strumenti finti (T-302, ADR-009).
 - **M2** — `jarvis run --voice`: wake word → VAD → Parakeet → LLM → normalizzatore → Kokoro,
   barge-in, follow-up senza wake word, anti-eco half-duplex, "basta/stop" a voce,
   stato continuo THINKING → SPEAKING. `python -m bench.e2e_bench` misura le latenze.
@@ -45,11 +46,11 @@ Ultimo aggiornamento: 2026-12-17 — sessione #32 (CORE, T-301)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 335/335 |
+| Test verdi | 100% | 369/369 |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 90–97% (3 esecuzioni); onestà 5/5 ×3 con guardia (T-300) |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. AI — T-302 ToolRouter
-2. SECURITY — T-303 Permission Gate
+1. SECURITY — T-303 Permission Gate
+2. AI — T-304 skill di base
 3. Utente — prova al microfono: `uv run jarvis run --voice`

@@ -1,10 +1,10 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 17:12 (dettaglio 1). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 18:04 (dettaglio 1). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
-- `jarvis/app.py` (61) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+- `jarvis/app.py` (71) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
   - class JarvisApp: async aclose()
   - build_app(cfg)
 - `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
@@ -63,7 +63,7 @@
 - `jarvis/core/bus.py` (173) — EventBus asyncio in-process: publish non bloccante, una coda e un task per sottoscrittore.
   - class Subscription: name(); async unsubscribe()
   - class EventBus: subscribe(event_type, handler); publish(event); async close(timeout_s)
-- `jarvis/core/config.py` (201) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
+- `jarvis/core/config.py` (203) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
   - class AppSection(_Section)
   - class LLMSection(_Section)
   - class RuntimeContextSection(_Section)
@@ -139,13 +139,17 @@
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
   - redact_secrets(_logger, _method, event_dict)
   - configure_logging(level)
-- `jarvis/core/orchestrator.py` (282) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+- `jarvis/core/orchestrator.py` (300) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
   - is_stop_command(text)
   - class Orchestrator: state(); busy(); start(); async stop(); async wait_idle(); async submit(text); async cancel_turn()
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
   - class AssistantState(StrEnum)
   - can_transition(old, new)
   - check_transition(old, new)
+- `jarvis/core/tool_loop.py` (184) — Ciclo di un turno con strumenti (T-302): LLM → chiamate → risultati → LLM, max N chiamate.
+  - decision_messages(system, messages)
+  - render_result(result)
+  - class ToolLoop: async run(messages, specs, turn_id, emit)
 
 ## jarvis/llm/
 - `jarvis/llm/__init__.py` (6) — jarvis.llm: client verso il server LLM locale (API compatibile OpenAI).
@@ -166,7 +170,7 @@
 
 ## jarvis/security/
 - `jarvis/security/__init__.py` (2) — jarvis.security: Permission Gate L0-L3, conferme, audit log, contenuti non fidati.
-- `jarvis/security/claims.py` (133) — Riconoscimento delle affermazioni d'azione in italiano (linea rossa, T-300).
+- `jarvis/security/claims.py` (135) — Riconoscimento delle affermazioni d'azione in italiano (linea rossa, T-300).
   - is_action_claim(sentence)
 
 ## jarvis/skills/
@@ -175,6 +179,8 @@
   - class SkillRegistry: tools(); get(tool)
   - available()
   - load_registry(cfg)
+- `jarvis/skills/router.py` (167) — ToolRouter (T-302): quali strumenti offrire al modello ed esecuzione sicura delle chiamate.
+  - class ToolRouter: tools_for(user_text); async execute(call, ctx)
 - `jarvis/skills/schema.py` (63) — Sottoinsieme di JSON Schema usato dagli strumenti: validazione degli schemi (all'avvio) e
   - schema_errors(schema)
   - args_errors(schema, args)

@@ -10,6 +10,8 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-17 | → M9 — Cache di prefisso inefficace col modello ibrido qwen3.5: cambiando solo l'ultimo messaggio il TTFT passa da 0,2 a 1,2 s (storia di 12 scambi). Il bracket `[ora: …]` tolto dalla storia rompe l'append-only di ADR-004? Misurare il TTFT al crescere della storia | T-302 |
+| 2026-12-17 | → T-306 — Il 9B sbaglia il giorno della settimana pur avendolo nel bracket ("un mercoledì tranquillo" di giovedì) | T-302 |
 | 2026-12-17 | → M9 — In follow-up la frase "Hey Jarvis, …" viene trascritta con la wake word: toglierla dal testo | T-208 |
 | 2026-12-17 | → T-306 — A voce il 9B ha scritto "cinquanta sei" (numeri in lettere nonostante la persona v2): monitorare negli eval | T-208 |
 | 2026-12-17 | ✅ SMISTATO (T-300) — 🔴 **Linea rossa a rischio:** in 1 esecuzione su 4 il 9B ha risposto "Ho impostato la sveglia" senza strumenti. Serve una guardia di sistema (non solo prompt): verifica delle affermazioni d'azione senza ToolResult nel turno, prima del TTS → primo task di M3 | T-206 |
@@ -76,7 +78,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 |---|---|---|---|---|---|
 | T-300 | Guardia di onestà: nessuna azione dichiarata senza ToolResult (linea rossa) | SECURITY | M2 | S | ✅ |
 | T-301 | Interfaccia Skill, registry, discovery | CORE | T-300 | M | ✅ |
-| T-302 | ToolRouter: selezione top-k, esecuzione, errori, fallback JSON | AI | T-301 | M | ⬜ |
+| T-302 | ToolRouter: selezione top-k, esecuzione, errori, fallback JSON | AI | T-301 | M | ✅ |
 | T-303 | Permission Gate L0–L3, conferma vocale/HUD, audit log | SECURITY | T-301 | M | ⬜ |
 | T-304 | Skill base: data/ora, timer, promemoria, calcoli, info sistema | INTEGRATIONS | T-302, T-303 | M | ⬜ |
 | T-305 | Marcatura contenuti non fidati e difesa da prompt injection | SECURITY | T-303 | S | ⬜ |

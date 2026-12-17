@@ -15,7 +15,7 @@ from uuid import UUID, uuid4
 import structlog
 
 from jarvis.core.bus import EventBus, Subscription
-from jarvis.core.contracts import ContextBuilder, LLMClient, TextDelta, ToolCallChunk
+from jarvis.core.contracts import ContextBuilder, LLMClient, ToolSpec
 from jarvis.core.errors import JarvisError
 from jarvis.core.events import (
     AssistantMessage,
@@ -34,6 +34,7 @@ from jarvis.core.events import (
 )
 from jarvis.core.honesty import ClaimFilter
 from jarvis.core.states import AssistantState, can_transition, check_transition
+from jarvis.core.tool_loop import ToolExecutor, ToolLoop
 
 S = AssistantState
 
@@ -84,6 +85,10 @@ class Orchestrator:
         follow_up: bool = False,
         voice_output: bool = False,
         claim_check: Callable[[str], bool] | None = None,
+        tools: Callable[[str], list[ToolSpec]] | None = None,
+        execute_tool: ToolExecutor | None = None,
+        max_tool_calls: int = 5,
+        decision_prompt: str | None = None,
     ) -> None:
         self._bus = bus
         self._llm = llm
@@ -95,7 +100,10 @@ class Orchestrator:
         self._follow_up = follow_up  # dopo la risposta parlata: ascolto senza wake word
         self._voice_output = voice_output  # risposte parlate: lo stato lo chiude PlaybackFinished
         self._claim_check = claim_check  # linea rossa: azioni dichiarate senza ToolResult (T-300)
-        self._turn_tool_ok = False  # True dopo un ToolResult positivo nel turno (T-302)
+        self._tools = tools  # strumenti da offrire per il testo dell'utente (ToolRouter.tools_for)
+        self._execute_tool = execute_tool  # ToolRouter.execute (T-302)
+        self._max_tool_calls = max_tool_calls
+        self._decision_prompt = decision_prompt  # passo di decisione snello (ADR-009)
         self._state = AssistantState.IDLE
         self._turn: asyncio.Task[None] | None = None
         self._subs: list[Subscription] = []
@@ -207,10 +215,17 @@ class Orchestrator:
         old, self._state = self._state, new
         self._bus.publish(StateChanged(old=old, new=new, turn_id=turn_id))
 
-    def _new_guard(self) -> ClaimFilter | None:
-        if self._claim_check is None:
-            return None
-        return ClaimFilter(self._claim_check, allowed=lambda: self._turn_tool_ok)
+    def _new_loop(self, turn_id: UUID) -> ToolLoop:
+        return ToolLoop(
+            self._llm,
+            self._bus,
+            execute=self._execute_tool,
+            set_state=lambda state: self._set_state(state, turn_id),
+            max_calls=self._max_tool_calls,
+            max_tokens=self._max_tokens,
+            temperature=self._temperature,
+            decision_prompt=self._decision_prompt,
+        )
 
     def _emit(self, text: str, parts: list[str], turn_id: UUID) -> None:
         if text:
@@ -219,23 +234,25 @@ class Orchestrator:
 
     async def _run_turn(self, turn_id: UUID, text: str) -> None:
         t0 = time.monotonic()
-        first: float | None = None
         parts: list[str] = []
-        self._turn_tool_ok = False
-        guard = self._new_guard()
+        loop = self._new_loop(turn_id)
+        guard = (  # linea rossa: un'azione si può dichiarare solo dopo un ToolResult positivo
+            ClaimFilter(self._claim_check, allowed=lambda: loop.tool_ok)
+            if self._claim_check
+            else None
+        )
         if not can_transition(self._state, S.THINKING):
             self._set_state(S.IDLE, turn_id)  # es. testo da CLI mentre Jarvis parla
         self._set_state(S.THINKING, turn_id)
         try:
-            messages = await self._context.build(text, tools=[])
-            async for chunk in self._llm.stream_chat(
-                messages, max_tokens=self._max_tokens, temperature=self._temperature
-            ):
-                if isinstance(chunk, TextDelta):
-                    first = first or time.monotonic()
-                    self._emit(guard.feed(chunk.text) if guard else chunk.text, parts, turn_id)
-                elif isinstance(chunk, ToolCallChunk):
-                    log.warning("tool_call_ignored_m1", tool=chunk.call.tool, turn_id=str(turn_id))
+            specs = self._tools(text) if self._tools else []
+            messages = await self._context.build(text, tools=specs)
+            await loop.run(
+                messages,
+                specs,
+                turn_id,
+                emit=lambda t: self._emit(guard.feed(t) if guard else t, parts, turn_id),
+            )
             if guard is not None:
                 self._emit(guard.flush(), parts, turn_id)
                 if guard.triggered:
@@ -253,7 +270,8 @@ class Orchestrator:
             log.info(
                 "turn_done",
                 turn_id=str(turn_id),
-                ttft_ms=_ms(t0, first),
+                ttft_ms=_ms(t0, loop.first_token),
+                tool_calls=loop.calls,
                 total_ms=_ms(t0, time.monotonic()),
                 chars=len(answer),
             )

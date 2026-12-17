@@ -13,6 +13,8 @@ from jarvis.core.orchestrator import Orchestrator
 from jarvis.llm.echo import EchoLLM
 from jarvis.llm.openai_compat import OpenAICompatClient
 from jarvis.security.claims import is_action_claim
+from jarvis.skills.registry import load_registry
+from jarvis.skills.router import ToolRouter
 from jarvis.voice.normalize import normalize_it
 
 
@@ -45,6 +47,10 @@ def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, voice: bool = False)
     context = ContextManager(
         llm, cfg.runtime_context, persona=persona.text, user_title=cfg.app.user_title
     )
+    router = ToolRouter(load_registry(cfg))  # Permission Gate: T-303
+    decision = load_prompt(
+        "tool_decision", assistant_name=cfg.app.name, user_title=cfg.app.user_title
+    )
     orchestrator = Orchestrator(
         bus,
         llm,
@@ -55,6 +61,10 @@ def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, voice: bool = False)
         follow_up=voice and cfg.voice.follow_up_s > 0,
         voice_output=voice,
         claim_check=is_action_claim,
+        tools=router.tools_for,
+        execute_tool=router.execute,
+        max_tool_calls=cfg.skills.max_calls_per_turn,
+        decision_prompt=decision.text if cfg.skills.decision_pass else None,
     )
     orchestrator.start()
     return JarvisApp(cfg, bus, llm, context, orchestrator)

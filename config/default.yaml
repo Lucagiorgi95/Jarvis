@@ -64,6 +64,8 @@ security:
 
 skills:
   enabled: []                  # es. [clock, calc, timer]: moduli in jarvis/skills/builtin
+  max_calls_per_turn: 5        # catene multi-step (FR-TOOL-006)
+  decision_pass: true          # ADR-009: passo snello che decide le chiamate agli strumenti
 
 api:
   host: 127.0.0.1              # solo locale

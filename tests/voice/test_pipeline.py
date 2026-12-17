@@ -1,0 +1,183 @@
+"""Pipeline vocale end-to-end con motori finti: wake → STT → LLM → TTS, barge-in (T-207a)."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import AsyncIterator
+from dataclasses import dataclass, field
+
+import pytest
+
+pytest.importorskip("numpy")
+
+from jarvis.core.bus import EventBus
+from jarvis.core.contracts import FRAME_SAMPLES, AudioClip, AudioFrame, Transcript
+from jarvis.core.events import Event, SpeechEnded, StateChanged
+from jarvis.core.orchestrator import Orchestrator
+from jarvis.core.states import AssistantState as S
+from jarvis.voice.normalize import normalize_it
+from jarvis.voice.pipeline import VoicePipeline
+from jarvis.voice.stt import SttWorker
+from jarvis.voice.tts import SpeechWorker
+from jarvis.voice.vad import Endpointer
+from jarvis.voice.wake import WakeLoop
+from tests.fakes import FakeContextBuilder, FakeLLM
+
+
+def frame(kind: str, i: int) -> AudioFrame:
+    """'W' = wake word, 'S' = parlato, '.' = silenzio (i finti leggono il primo byte)."""
+    return AudioFrame(pcm=kind.encode() * (FRAME_SAMPLES * 2), ts=i * 0.08)
+
+
+class MarkerWake:
+    def score(self, f: AudioFrame) -> float:
+        return 0.9 if f.pcm[:1] == b"W" else 0.0
+
+    def reset(self) -> None: ...
+
+
+class MarkerVAD:
+    def speech_prob(self, f: AudioFrame) -> float:
+        return 0.9 if f.pcm[:1] == b"S" else 0.0
+
+    def reset(self) -> None: ...
+
+
+class FakeSTT:
+    async def transcribe(
+        self, clip: AudioClip, *, language: str = "it", hint: str | None = None
+    ) -> Transcript:
+        return Transcript(text="che ore sono")
+
+
+class FakeTTS:
+    async def synthesize(self, text: str, *, voice: str) -> AsyncIterator[AudioClip]:
+        yield AudioClip(pcm=text.encode())
+
+
+@dataclass
+class Sink:
+    """Riproduzione finta: `hold=True` la tiene "in corso" finché qualcuno chiama stop()."""
+
+    hold: bool = False
+    played: list[str] = field(default_factory=list)
+    stops: int = 0
+    _done: asyncio.Event = field(default_factory=asyncio.Event)
+
+    def play(self, clip: AudioClip) -> None:
+        self.played.append(clip.pcm.decode())
+        if not self.hold:
+            self._done.set()
+
+    def stop(self) -> None:
+        self.stops += 1
+        self._done.set()
+
+    async def wait_done(self) -> None:
+        await self._done.wait()
+
+
+async def build(sink: Sink, *, follow_up_s: float = 0.0) -> tuple[EventBus, VoicePipeline, list]:
+    bus = EventBus()
+    seen: list[Event] = []
+
+    async def record(ev: Event) -> None:
+        seen.append(ev)
+
+    bus.subscribe("*", record)
+    orch = Orchestrator(
+        bus,
+        FakeLLM(["Sono le 16:30."]),
+        FakeContextBuilder(),
+        speech_text=normalize_it,
+        follow_up=follow_up_s > 0,
+    )
+    orch.start()
+    SttWorker(FakeSTT(), bus).start()
+    SpeechWorker(FakeTTS(), sink, bus, voice="v", normalize=normalize_it).start()
+    pipeline = VoicePipeline(
+        bus,
+        _never(),
+        WakeLoop(MarkerWake(), bus),
+        Endpointer(MarkerVAD(), bus, no_speech_timeout_s=1.0),
+        follow_up_s=follow_up_s,
+        deaf_s=0.0,
+        clock=lambda: 0.0,
+    )
+    pipeline.start()  # iscrizioni al bus; la sorgente finta non produce frame
+    return bus, pipeline, seen
+
+
+async def _never() -> AsyncIterator[AudioFrame]:
+    await asyncio.Event().wait()
+    yield frame(".", 0)  # pragma: no cover
+
+
+async def feed(pipeline: VoicePipeline, script: str, start: int = 0) -> int:
+    for i, kind in enumerate(script, start):
+        await pipeline.process(frame(kind, i))
+    await asyncio.sleep(0.1)
+    return start + len(script)
+
+
+def states(seen: list[Event]) -> list[tuple[S, S]]:
+    return [(e.old, e.new) for e in seen if isinstance(e, StateChanged)]
+
+
+async def test_wake_question_answer_back_to_idle() -> None:
+    sink = Sink()
+    bus, pipeline, seen = await build(sink)
+    await feed(pipeline, ".W" + "S" * 6 + "." * 10)
+    chain = states(seen)
+    assert chain[:3] == [
+        (S.IDLE, S.LISTENING),
+        (S.LISTENING, S.TRANSCRIBING),
+        (S.TRANSCRIBING, S.THINKING),
+    ]
+    assert chain[-1][1] is S.IDLE
+    assert (S.THINKING, S.SPEAKING) in chain or (S.IDLE, S.SPEAKING) in chain
+    assert sink.played == ["Sono le sedici e trenta."]  # normalizzato prima del TTS
+    await pipeline.stop()
+    await bus.close()
+
+
+async def test_barge_in_stops_audio_and_listens() -> None:
+    sink = Sink(hold=True)  # la risposta resta "in riproduzione"
+    bus, pipeline, seen = await build(sink)
+    i = await feed(pipeline, ".W" + "S" * 6 + "." * 10)
+    assert states(seen)[-1][1] is S.SPEAKING
+    await feed(pipeline, "." * 25 + "W", i)  # "Hey Jarvis" sopra la risposta (dopo il cooldown)
+    assert sink.stops == 1
+    assert states(seen)[-1] == (S.IDLE, S.LISTENING)
+    await pipeline.stop()
+    await bus.close()
+
+
+async def test_no_echo_transcribed_while_speaking() -> None:
+    sink = Sink(hold=True)
+    bus, pipeline, seen = await build(sink)
+    i = await feed(pipeline, ".W" + "S" * 6 + "." * 10)
+    await feed(pipeline, "S" * 20 + "." * 10, i)  # la voce di Jarvis rientra nel microfono
+    assert len([e for e in seen if isinstance(e, SpeechEnded)]) == 1
+    await pipeline.stop()
+    await bus.close()
+
+
+async def test_wake_without_speech_times_out_to_idle() -> None:
+    bus, pipeline, seen = await build(Sink())
+    await feed(pipeline, ".W" + "." * 15)
+    assert states(seen) == [(S.IDLE, S.LISTENING), (S.LISTENING, S.IDLE)]
+    await pipeline.stop()
+    await bus.close()
+
+
+async def test_follow_up_accepts_question_without_wake_word() -> None:
+    sink = Sink()
+    bus, pipeline, seen = await build(sink, follow_up_s=2.0)
+    i = await feed(pipeline, ".W" + "S" * 6 + "." * 10)
+    assert states(seen)[-1][1] is S.FOLLOW_UP
+    await feed(pipeline, "S" * 6 + "." * 10, i)  # seconda domanda senza "Hey Jarvis"
+    assert len([e for e in seen if isinstance(e, SpeechEnded)]) == 2
+    assert (S.FOLLOW_UP, S.LISTENING) in states(seen)
+    await pipeline.stop()
+    await bus.close()

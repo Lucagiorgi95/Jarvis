@@ -96,6 +96,7 @@ class Endpointer:
         self._silence_frames = max(1, silence_ms // FRAME_MS)
         self._max_frames = int(max_utterance_s * 1000 // FRAME_MS)
         self._timeout_frames = int(no_speech_timeout_s * 1000 // FRAME_MS)
+        self._default_timeout_frames = self._timeout_frames
         self._start_frames = start_frames
         self._tail_frames = max(1, tail_ms // FRAME_MS)
         self._lead: deque[AudioFrame] = deque(maxlen=lead_frames)
@@ -104,8 +105,15 @@ class Endpointer:
         self._waited = self._run = self._silence = 0
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="vad")
 
-    def arm(self, preroll: list[AudioFrame] | None = None) -> None:
-        """Inizia ad ascoltare; `preroll` = frame già arrivati dopo la wake word."""
+    def arm(
+        self, preroll: list[AudioFrame] | None = None, *, timeout_s: float | None = None
+    ) -> None:
+        """Inizia ad ascoltare; `preroll` = frame già arrivati; `timeout_s` sostituisce il
+        timeout senza parlato (es. finestra di follow-up più corta)."""
+        if timeout_s is not None:
+            self._timeout_frames = int(timeout_s * 1000 // FRAME_MS)
+        else:
+            self._timeout_frames = self._default_timeout_frames
         self._vad.reset()
         self._lead.clear()
         self._lead.extend(preroll or [])

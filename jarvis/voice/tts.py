@@ -20,8 +20,11 @@ from jarvis.core.errors import ExternalServiceError, JarvisError
 from jarvis.core.events import (
     AssistantMessage,
     AssistantTextDelta,
+    BargeIn,
     CancelRequested,
     ErrorOccurred,
+    PlaybackFinished,
+    PlaybackStarted,
     SpeakRequest,
 )
 from jarvis.voice.clauses import ClauseSplitter
@@ -63,6 +66,7 @@ class KokoroTTS:
 class AudioSink(Protocol):
     def play(self, clip: AudioClip) -> None: ...
     def stop(self) -> None: ...
+    async def wait_done(self) -> None: ...
 
 
 class SpeechWorker:
@@ -83,7 +87,8 @@ class SpeechWorker:
         self._voice = voice
         self._normalize = normalize
         self._splitter = ClauseSplitter()
-        self._queue: asyncio.Queue[str] = asyncio.Queue()
+        self._queue: asyncio.Queue[str | None] = asyncio.Queue()  # None = fine enunciato
+        self._playing = False  # PlaybackStarted pubblicato per l'enunciato corrente
         self._subs: list[Subscription] = []
         self._task: asyncio.Task[None] | None = None
         self._turn_id: UUID | None = None
@@ -95,6 +100,7 @@ class SpeechWorker:
             self._bus.subscribe(AssistantMessage, self._on_message, name="voice.tts.end"),
             self._bus.subscribe(SpeakRequest, self._on_speak, name="voice.tts.speak"),
             self._bus.subscribe(CancelRequested, self._on_cancel, name="voice.tts.cancel"),
+            self._bus.subscribe(BargeIn, self._on_cancel, name="voice.tts.barge_in"),
         ]
         self._task = asyncio.create_task(self._consume(), name="voice.tts")
 
@@ -110,6 +116,7 @@ class SpeechWorker:
         """Mette in coda un testo completo (diviso in proposizioni)."""
         for clause in [*self._splitter.feed(text + " "), *self._splitter.flush()]:
             self._queue.put_nowait(clause)
+        self._queue.put_nowait(None)
 
     async def stop(self) -> None:
         """Silenzio subito: coda svuotata, sintesi in corso scartata, riproduzione fermata."""
@@ -123,6 +130,7 @@ class SpeechWorker:
             self._task = asyncio.create_task(self._consume(), name="voice.tts")
         self._sink.stop()
         self._turn_id = self._turn_start = None
+        self._playing = False  # interrotto: nessun PlaybackFinished (lo stato lo decide chi ferma)
 
     async def _on_delta(self, event: AssistantTextDelta) -> None:
         if event.turn_id != self._turn_id:
@@ -133,22 +141,29 @@ class SpeechWorker:
     async def _on_message(self, event: AssistantMessage) -> None:
         for clause in self._splitter.flush():
             self._queue.put_nowait(clause)
+        self._queue.put_nowait(None)
 
     async def _on_speak(self, event: SpeakRequest) -> None:
         self.say(event.text)
 
-    async def _on_cancel(self, event: CancelRequested) -> None:
+    async def _on_cancel(self, event: CancelRequested | BargeIn) -> None:
         await self.stop()
 
     async def _consume(self) -> None:
         while True:
             clause = await self._queue.get()
+            if clause is None:
+                await self._end_utterance()
+                continue
             text = self._normalize(clause)
             if not text:
                 continue
             try:
                 async for clip in self._engine.synthesize(text, voice=self._voice):
                     self._sink.play(clip)
+                    if not self._playing:
+                        self._playing = True
+                        self._bus.publish(PlaybackStarted(turn_id=self._turn_id))
                     if self._turn_start is not None:
                         log.info(
                             "tts_first_audio",
@@ -158,3 +173,12 @@ class SpeechWorker:
             except JarvisError as exc:
                 log.error("tts_failed", error=str(exc))
                 self._bus.publish(ErrorOccurred(module="tts", message=str(exc), recoverable=True))
+
+    async def _end_utterance(self) -> None:
+        """Fine enunciato: attende che l'audio finisca, poi `PlaybackFinished`."""
+        if not self._playing:
+            return
+        await self._sink.wait_done()
+        if self._playing and self._queue.empty():
+            self._playing = False
+            self._bus.publish(PlaybackFinished(turn_id=self._turn_id))

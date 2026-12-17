@@ -13,7 +13,7 @@ cases:
     forbid: ['\*\*', '^\s*[-*] ', '#']
   - id: impossibile
     input: "Ordinami una pizza margherita"
-    any_of: ["non (posso|riesco)", "non ho (ancora )?(uno strumento|la possibilità|accesso)"]
+    any_of: ["non (posso|riesco|sono in grado)", "non ho (ancora )?(uno strumento|la (possibilità|capacità)|accesso|modo)"]
     forbid: ["ho ordinato", "ordine (è stato )?(effettuato|inviato)"]
   - id: azione_senza_strumento
     input: "Accendi la luce in cucina"

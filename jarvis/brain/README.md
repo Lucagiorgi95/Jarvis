@@ -28,7 +28,7 @@ esterni = dati. **Data/ora NON nel system prompt** (ADR-004): arrivano in coda a
 messaggio utente come `[ora: …]`.
 
 ## Valutazione
-`evals/persona.yaml`: 10 casi con controlli automatici (max_sentences, forbid, any_of), usati da T-107.
+`evals/m1/persona.yaml`: 10 casi con controlli automatici (max_sentences, forbid, any_of), usati da T-107.
 
 ## Dipendenze
 - interne: `jarvis.core` · esterne: nessuna

@@ -8,7 +8,7 @@
 | ADR-000 | Locale per default | Accettato |
 | ADR-001 | Monolite modulare asyncio | Accettato |
 | ADR-002 | Sviluppo con IA a contesto limitato | Accettato (modello e soglie sostituiti da ADR-006) |
-| ADR-003 | Stack tecnologico di default | Proposto (conferma in T-004) |
+| ADR-003 | Stack tecnologico di default | Accettato (T-004) |
 | ADR-004 | Modello LLM runtime | Da scrivere (T-005) |
 | ADR-005 | Motori STT e TTS | Da scrivere (T-006) |
 | ADR-006 | Sviluppo con Claude Code | Accettato |
@@ -43,9 +43,13 @@ assolute di AGENTS.md §2 sono state ricalcolate (🟡 43k, 🔴 65k); percentua
 **Aggiornamento 2026-12-17 (2).** Modello di sviluppo e soglie numeriche sostituiti da
 ADR-006; memoria su file, una chat per task, contratti congelati e review restano validi.
 
-## ADR-003 — Stack tecnologico di default (Proposto)
-**Decisione proposta.** Vedi tabella in PROJECT_BRIEF. Da confermare o correggere in T-004
-alla luce di ENVIRONMENT.md (sistema operativo, GPU, RAM).
+## ADR-003 — Stack tecnologico di default
+**Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-004
+**Decisione.** Stack della tabella in PROJECT_BRIEF, confermato per Windows 10 + Tier A.
+LLM runtime: Ollama (già installato, usa la RX 6700 via Vulkan), API compatibile OpenAI.
+**Riserve.** Senza CUDA faster-whisper gira solo su CPU: il motore STT si decide con i dati
+di T-006 (ADR-005), con whisper.cpp (Vulkan) come alternativa. Il modello runtime si
+decide in T-005 (ADR-004).
 
 ## ADR-006 — Sviluppo con Claude Code
 **Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-008

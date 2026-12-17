@@ -13,7 +13,7 @@ format:
 
 type:
 	uv run mypy
-	uv run mypy --strict jarvis/core jarvis/brain jarvis/security
+	uv run mypy --strict jarvis/core jarvis/brain jarvis/security tests/fakes
 
 imports:
 	uv run lint-imports

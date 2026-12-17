@@ -1,10 +1,10 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #5 (CORE, T-003)
+Ultimo aggiornamento: 2026-12-17 — sessione #6 (ARCHITECT, T-004)
 
 ## Milestone corrente
-**M0 — Fondamenta** · task completati 4/8 (T-001, T-002, T-003, T-008 ✅)
+**M0 — Fondamenta** · task completati 5/8 (T-001…T-004, T-008 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -15,6 +15,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #5 (CORE, T-003)
   import-linter con 3 contratti, pytest, ctx_budget), CLI `jarvis version`, REPO_MAP generata.
 - Config tipizzata (`config/default.yaml` → local → .env → env) con `ConfigError` sul percorso;
   log structlog console + JSONL con rotazione e oscuramento dei segreti.
+- Contratti v1.0 congelati: eventi, stati, Protocol, errori; fake per ogni Protocol. ADR-003 accettato.
 
 ## In lavorazione
 - —
@@ -36,9 +37,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #5 (CORE, T-003)
 | Fine parlato → primo audio (P50) | ≤ 1,5 s | n/d |
 | TTFT LLM, contesto 8k | ≤ 600 ms | n/d |
 | Selezione corretta degli strumenti | ≥ 95% | n/d |
-| Test verdi | 100% | 22/22 |
+| Test verdi | 100% | 88/88 |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. ARCHITECT — T-004 contratti v1
-2. AI — T-005 spike LLM · VOICE — T-006 spike voce
+1. AI — T-005 spike LLM · VOICE — T-006 spike voce
+2. CORE — T-101/T-102 (M1) in parallelo agli spike

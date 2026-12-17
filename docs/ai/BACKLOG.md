@@ -10,14 +10,14 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
-| 2026-12-17 | **Decisione per T-108:** numeri a parole scritti dall'LLM = errori sistematici ("cinquisei", "Sessant'è", "diciassettemaggio"). Proposta: persona v2 con cifre, verbalizzazione deterministica nel normalizzatore TTS (M2, riusa `bench/audio_utils.number_to_words`) | T-107 |
-| 2026-12-17 | Qualità qwen3.5:9b: data a parole col mese sbagliato ("diciassettemaggio"), orario detto 2 turni prima dimenticato. Misurare in T-107; provare sampling non-thinking (temp 0.7, top_p 0.8) | T-105 |
+| 2026-12-17 | ✅ SMISTATO (ADR-007 → T-206) — numeri a parole scritti dall'LLM = errori sistematici ("cinquisei", "Sessant'è", "diciassettemaggio"). Proposta: persona v2 con cifre, verbalizzazione deterministica nel normalizzatore TTS (M2, riusa `bench/audio_utils.number_to_words`) | T-107 |
+| 2026-12-17 | ✅ SMISTATO (ADR-007; eval in ogni task AI) — qualità qwen3.5:9b: data a parole col mese sbagliato ("diciassettemaggio"), orario detto 2 turni prima dimenticato. Misurare in T-107; provare sampling non-thinking (temp 0.7, top_p 0.8) | T-105 |
 | 2026-12-17 | ✅ FATTO — Finestra reale del modello dev = 131k: soglie riallineate in AGENTS.md, BRIEF, ADR-002 | T-001 |
 | 2026-12-17 | ✅ FATTO — `make` installato (GNU Make 4.4.1 via winget): T-002 può usare il Makefile | T-001 |
 | 2026-12-17 | Ex modelli dev `qwen4:35b` (~86 GB su C:) non più usati: l'utente decide se rimuoverli | T-008 |
-| 2026-12-17 | T-005 con 1 solo modello (unico che entra in VRAM): rieseguire `bench/` con un secondo candidato quando scaricato | T-005 |
-| 2026-12-17 | ADR-004: data/ora e ricordi in coda al messaggio utente, mai nel system prompt (cache KV) → T-104/T-105 | T-005 |
-| 2026-12-17 | ADR-004: top-k strumenti per turno rompe la cache KV → insieme stabile per sessione in M3 | T-005 |
+| 2026-12-17 | → M9 — T-005 con 1 solo modello (unico che entra in VRAM): rieseguire `bench/` con un secondo candidato quando scaricato | T-005 |
+| 2026-12-17 | ✅ FATTO (T-105) — ADR-004: data/ora e ricordi in coda al messaggio utente, mai nel system prompt (cache KV) → T-104/T-105 | T-005 |
+| 2026-12-17 | → M3 — ADR-004: top-k strumenti per turno rompe la cache KV → insieme stabile per sessione in M3 | T-005 |
 | 2026-12-17 | ✅ SUPERATO — STT: scelto Parakeet su CPU (ADR-005), whisper.cpp Vulkan non necessario | T-006 |
 | 2026-12-17 | T-006: l'utente registra 10 frasi e 10 "Hey Jarvis" (`uv run python -m bench.record [--wake]`), vota 1–5 i campioni in `bench/out/tts/`; poi rieseguire `bench.stt_bench`/`bench.wake_bench` | T-006 |
 | 2026-12-17 | ✅ FATTO — `tools/ctx_budget.py` crash cp1252 su Windows: stdout forzato a UTF-8 | T-002 |
@@ -47,18 +47,18 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-105 | ContextManager runtime: budget, finestra mobile, riassunto | AI | T-101, T-104 | M | ✅ |
 | T-106 | CLI `jarvis chat` con streaming | CORE | T-103, T-105 | S | ✅ |
 | T-107 | Harness di valutazione v0 + 30 dialoghi golden | QA | T-106 | M | ✅ |
-| T-108 | Chiusura M1 (review, debito tecnico) e pianificazione M2 | ARCHITECT | T-101…T-107 | S | ⬜ |
+| T-108 | Chiusura M1 (review, debito tecnico) e pianificazione M2 | ARCHITECT | T-101…T-107 | S | ✅ |
 **Uscita M1:** chat CLI fluida · 200 turni simulati senza superare il budget · eval persona ≥ 90%.
 
 ## M2 — Voce (walking skeleton vocale)
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |
 |---|---|---|---|---|---|
-| T-201 | Audio I/O: cattura, riproduzione, ring buffer, scelta dispositivi | VOICE | M1 | M | ⬜ |
+| T-201 | Audio I/O: microfono, altoparlante, pre-roll | VOICE | M1 | M | ⬜ |
 | T-202 | Wake word (openWakeWord) con soglia e cooldown | VOICE | T-201 | S | ⬜ |
 | T-203 | VAD Silero ed endpointing | VOICE | T-201 | S | ⬜ |
-| T-204 | Adapter STT faster-whisper + vocabolario personale | VOICE | T-203 | M | ⬜ |
-| T-205 | Adapter TTS con streaming per frase | VOICE | T-201 | M | ⬜ |
-| T-206 | Normalizzazione testo per TTS (numeri, date, unità, sigle) | AI | T-205 | S | ⬜ |
+| T-204 | Adapter STT Parakeet (ADR-005) + vocabolario personale | VOICE | T-203 | M | ⬜ |
+| T-205 | Adapter TTS Kokoro con streaming per proposizione | VOICE | T-201 | M | ⬜ |
+| T-206 | Normalizzazione testo per TTS + persona v2 con cifre (ADR-007) | AI | T-205 | S | ⬜ |
 | T-207 | Pipeline vocale nell'Orchestrator + barge-in + anti-eco | VOICE | T-202…T-206 | M | ⬜ |
 | T-208 | Benchmark latenza end-to-end e report | QA | T-207 | S | ⬜ |
 **Uscita M2:** "Hey Jarvis, che ore sono?" funziona a voce · P50 ≤ 1,5 s · barge-in ≤ 200 ms.

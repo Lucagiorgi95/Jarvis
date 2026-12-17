@@ -45,7 +45,10 @@ voice:
   stt:
     engine: parakeet           # ADR-005: Parakeet TDT v3 via onnx-asr (CPU, ~0,3 s/frase)
     model: nemo-parakeet-tdt-0.6b-v3
+    repo_id: istupakov/parakeet-tdt-0.6b-v3-onnx
     device: cpu
+    vocabulary: []             # es. [Giulia Bianchi, soggiorno]: corregge parole simili
+    vocabulary_threshold: 0.85
   tts:
     engine: kokoro
     voice: im_nicola           # Kokoro, voce italiana maschile (ADR-005)

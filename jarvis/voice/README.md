@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-203
+**Stato.** in sviluppo — ultimo task: T-204
 
 ## API pubblica
 ```python
@@ -26,16 +26,24 @@ class Endpointer(vad, bus, *, threshold=0.5, silence_ms=700, max_utterance_s=15,
                  no_speech_timeout_s=5, start_frames=2, lead_frames=4, tail_ms=240)
     def arm(preroll=None); def disarm(); async def feed(frame) -> EndpointState; close()
 # EndpointState: idle · waiting · speech · ended (SpeechEnded) · timeout
+# stt.py — Parakeet TDT 0.6B v3 (onnx-asr, CPU), solo file locali: WER 3,7%, 0,27 s/frase
+class ParakeetSTT(model, snapshot, *, vocabulary=None, vocabulary_threshold=0.85)  # STTEngine
+    def warm_up(); async def transcribe(clip, *, language="it", hint=None); close()
+class SttWorker(engine, bus).start()/stop()   # SpeechEnded → TranscriptReady (anche vuoto)
+def local_snapshot(cache_dir, repo_id) -> Path  # ConfigError se manca: scripts/setup_models.py
+def apply_vocabulary(text, vocabulary, threshold=0.85) -> str   # vocabulary.py
 # sounds.py
 def chime(sample_rate=24000, volume=0.25) -> AudioClip    # 2 note, ~150 ms, generato in codice
 ```
 
 ## Eventi
 - Consuma: — (i frame arrivano da MicStream via `WakeLoop.feed`)
-- Produce: `WakeWordDetected(score)`, `SpeechStarted`, `SpeechEnded(clip)` (`on_start`/`on_finish` dello Speaker diventeranno PlaybackStarted/Finished in T-207)
+- Consuma: `SpeechEnded` (SttWorker)
+- Produce: `WakeWordDetected(score)`, `SpeechStarted`, `SpeechEnded(clip)`, `TranscriptReady` (`on_start`/`on_finish` dello Speaker diventeranno PlaybackStarted/Finished in T-207)
 
 ## Dipendenze
-- interne: `jarvis.core` · esterne: sounddevice (MIT), numpy (BSD) — extra `voice`
+- interne: `jarvis.core` · esterne (extra `voice`): sounddevice, numpy, onnxruntime, openwakeword, onnx-asr
+- Modelli: Parakeet TDT v3 © NVIDIA, CC BY 4.0 · hey_jarvis CC BY-NC-SA 4.0 (uso personale)
 
 ## Misure (RØDE NT-USB Mini, MME, 2026-12-17)
 - Microfono aperto: CPU ~0% di un core, 0 frame persi in 1 s. MME accetta 16 kHz in ingresso

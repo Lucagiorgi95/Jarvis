@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 14:30 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 14:32 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -30,12 +30,18 @@
 ## jarvis/brain/
 - `jarvis/brain/__init__.py` (2) — jarvis.brain: Persona, prompt versionati e ContextManager.
 
+## jarvis/brain/prompts/  ❌ manca README.md (scheda modulo)
+- `jarvis/brain/prompts/__init__.py` (6) — Prompt versionati di Jarvis (persona, riassunto…).
+- `jarvis/brain/prompts/loader.py` (48) — Prompt versionati: file Markdown con intestazione `version`, variabili `$nome`.
+  - class Prompt
+  - load_prompt(name: str, directory: Path=PROMPTS_DIR, **variables: object) -> Prompt
+
 ## jarvis/core/
 - `jarvis/core/__init__.py` (2) — jarvis.core: Contratti, eventi, errori, config, logging, EventBus e Orchestrator.
 - `jarvis/core/bus.py` (173) — EventBus asyncio in-process: publish non bloccante, una coda e un task per sottoscrittore.
   - class Subscription: name() -> str; async unsubscribe() -> None
   - class EventBus: subscribe(event_type: type[E] | Literal['*'], handler: Callable[[E], Awaitable[None]], *, name: s...) -> Subscription; publish(event: Event) -> None; async close(timeout_s: float=2.0) -> None
-- `jarvis/core/config.py` (184) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
+- `jarvis/core/config.py` (185) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
   - class AppSection(_Section)
   - class LLMSection(_Section)
   - class RuntimeContextSection(_Section)

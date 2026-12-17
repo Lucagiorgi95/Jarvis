@@ -1,11 +1,11 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-17 — sessione #11 (CORE, T-102)
+Ultimo aggiornamento: 2026-12-17 — sessione #12 (AI, T-104)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
-**M1 — Cervello testuale** · task completati 2/8 (T-101, T-102 ✅)
+**M1 — Cervello testuale** · task completati 3/8 (T-101, T-102, T-104 ✅)
 
 ## Cosa funziona oggi
 - Memoria di progetto e profilo utente (appellativo "Signore", integrazioni opt-in, TTS maschile).
@@ -25,6 +25,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #11 (CORE, T-102)
 - LLMClient OpenAI-compatibile: streaming, tool call, timeout, retry, cancellazione
   (`python -m jarvis.llm.smoke` reale: TTFT 546 ms).
 - EventBus asyncio: ordine per sottoscrittore, isolamento errori, 10.000 eventi < 1 s.
+- Persona originale v1 (~560 token) + loader di prompt versionati; 10 casi in `evals/persona.yaml`.
 
 ## In lavorazione
 - —
@@ -49,9 +50,9 @@ Ultimo aggiornamento: 2026-12-17 — sessione #11 (CORE, T-102)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 95% (bench, 20 richieste) |
-| Test verdi | 100% | 109/109 |
+| Test verdi | 100% | 115/115 |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. AI — T-104 persona · CORE — T-103 Orchestrator
+1. CORE — T-103 Orchestrator
 2. AI — T-105 ContextManager

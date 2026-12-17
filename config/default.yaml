@@ -6,6 +6,7 @@ app:
   name: Jarvis
   language: it
   user_title: Signore          # appellativo usato dalla persona
+  humor_level: 1               # ironia della persona, 0–3
   data_dir: data               # dati dell'utente: mai nel repository
   models_dir: models           # modelli voce (scripts/setup_models.py)
   log_level: INFO

@@ -23,7 +23,7 @@ Ultimo aggiornamento: 2026-12-17 — sessione #2 (DEVOPS, T-001)
 | GPU AMD senza CUDA: faster-whisper solo su CPU | nuovo | T-006: confronto con whisper.cpp Vulkan |
 | Modello dev 36 GB > VRAM+RAM (26 GB): lento, in swap | nuovo | l'utente valuta un modello da 25 GB o più piccolo |
 | Contesto Ollama non impostato, KEEP_ALIVE=-1 | nuovo | impostare le variabili (ENVIRONMENT §Problemi) |
-| Finestra dev reale 131k, non 300k | nuovo | ARCHITECT: allineare AGENTS.md (Inbox) |
+| Finestra dev reale 131k, non 300k | ✅ risolto | soglie riallineate in AGENTS.md §2 |
 | ripgrep e make mancanti | nuovo | `winget install` prima di T-002 |
 
 ## Metriche chiave (ultima misura)

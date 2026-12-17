@@ -37,6 +37,8 @@ contesto (🟡 33%, 🔴 50%), schede README per modulo, mappa del repository ge
 contratti congelati, review in sessione separata.
 **Conseguenze.** Più documentazione da mantenere: la si tiene breve e la si verifica con
 `tools/ctx_budget.py`.
+**Aggiornamento 2026-12-17.** La finestra misurata in T-001 è di 131k token: le soglie
+assolute di AGENTS.md §2 sono state ricalcolate (🟡 43k, 🔴 65k); percentuali invariate.
 
 ## ADR-003 — Stack tecnologico di default (Proposto)
 **Decisione proposta.** Vedi tabella in PROJECT_BRIEF. Da confermare o correggere in T-004

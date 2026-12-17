@@ -14,19 +14,21 @@ personale vocale in italiano ispirato a quello dei film, ma **100% locale**.
   moduli, decisioni scritte, nessun eroismo, nessuna riscrittura "da capo".
 
 ## 2. Vincolo n.1 — il contesto è la risorsa più scarsa
-La finestra fisica è ≤ 300k token, ma ogni sessione si chiude molto prima.
+La finestra reale del modello di sviluppo è **131k token** (`qwen4:35b-uncensored-128k`,
+vedi `docs/ai/ENVIRONMENT.md`), ma ogni sessione si chiude molto prima.
 **La memoria del progetto vive nei file, non nella chat.** Una chat = una sessione = un task.
 
-| Livello | Token usati (finestra 300k) | Senza contatore | Cosa fai |
+| Livello | Token usati (finestra 131k) | Senza contatore (file oltre il bootstrap) | Cosa fai |
 |---|---|---|---|
-| 🟢 | < 100k (33%) | < 30 tool call e < 12 file letti | lavori normalmente |
-| 🟡 | 100k – 150k | 30–45 tool call o 12–20 file letti | niente nuove esplorazioni; finisci il passo in corso; checkpoint |
-| 🔴 | > 150k (50%) | > 45 tool call o > 20 file letti | STOP → protocollo di chiusura (§6), subito |
+| 🟢 | < 43k (33%) | < 15 tool call e < 6 file letti | lavori normalmente |
+| 🟡 | 43k – 65k | 15–22 tool call o 6–9 file letti | niente nuove esplorazioni; finisci il passo in corso; checkpoint |
+| 🔴 | > 65k (50%) | > 22 tool call o > 9 file letti | STOP → protocollo di chiusura (§6), subito |
 
-Se la finestra configurata è diversa, usa le percentuali (🟡 33%, 🔴 50%). Oltre metà
+Se cambia il modello di sviluppo, ricalcola dalle percentuali (🟡 33%, 🔴 50%) e aggiorna
+questa tabella ed ENVIRONMENT.md. Oltre metà
 finestra i modelli locali perdono precisione e il riepilogo finale rischia di essere
 troncato: il 50% residuo è margine di sicurezza, non spazio di lavoro.
-Ogni ~10 tool call annota nel ragionamento: `[CTX ~Nk | tool N | file N | livello]`.
+Ogni ~5 tool call annota nel ragionamento: `[CTX ~Nk | tool N | file N | livello]`.
 
 ### Regole di lettura
 1. Orientati con `docs/ai/REPO_MAP.md` (generata da `python tools/repo_map.py`), poi

@@ -16,7 +16,7 @@ discrezione. Tutto gira in locale; la rete si usa solo per integrazioni abilitat
 
 ## Vincoli
 - Funzioni core 100% offline. Ogni chiamata di rete è opt-in e dichiarata in config.
-- Sviluppo eseguito da un'IA locale con finestra ≤ 300k token: task piccoli, memoria su file.
+- Sviluppo eseguito da un'IA locale (finestra reale 131k token, max 300k): task piccoli, memoria su file.
 - Latenza: fine del parlato → primo audio ≤ 1,5 s (P50) su hardware di riferimento.
 - Licenze: dipendenze e modelli con licenza compatibile con l'uso previsto.
 

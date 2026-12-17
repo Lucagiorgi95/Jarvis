@@ -47,7 +47,7 @@ def test_missing_header_and_file(tmp_path: Path) -> None:
 
 
 def test_persona_eval_cases_are_well_formed() -> None:
-    data = yaml.safe_load(Path("evals/persona.yaml").read_text(encoding="utf-8"))
+    data = yaml.safe_load(Path("evals/m1/persona.yaml").read_text(encoding="utf-8"))
     cases = data["cases"]
     assert len(cases) == 10
     assert len({c["id"] for c in cases}) == 10

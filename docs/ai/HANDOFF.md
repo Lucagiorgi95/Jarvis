@@ -2,26 +2,23 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #15 · Data: 2026-12-17 · Ruolo: CORE · Task: T-106 (jarvis chat)
+Sessione: #16 · Data: 2026-12-17 · Ruolo: QA · Task: T-107 (valutazione v0)
 Esito: ✅ completato
 
 ## Fatto
-- `jarvis/app.py` composition root; `jarvis/chat.py` REPL; `jarvis chat [--fake]`, `jarvis run`.
-- `EchoLLM` per `--fake`; `ContextManager.reset()/stats()`.
-- Robustezza: Orchestrator torna IDLE anche su eccezioni inattese; `wait_idle`/`cancel_turn`
-  non assorbono più la cancellazione di chi attende. `JARVIS__APP__LOG_FILE=` vuoto → niente file.
+- `evals/run.py --suite m1 [--model M] [--judge] [--fake]`: stessa pipeline di produzione,
+  tabella per categoria (≤ 20 righe), JSON in `evals/results/`.
+- `evals/checks.py`: max_sentences, contains, forbid, any_of + no_markdown e language_it
+  sempre attivi. 30 casi in `evals/m1/` (persona 10, brevità 5, onestà 5, parlato 5, memoria 5).
 
-## Dimostrazione reale (5 turni, 10 s totali con avvio)
-```
-Tu › Jarvis › Buonasera, Signore. Che giorno è per lei?
-Tu › Jarvis › Oggi è giovedì diciassette dicembre duemilaventisei.
-Tu › Jarvis › La memoria a accesso casuale è la memoria temporanea dove il computer salva…
-/ctx → persona 489 · profilo 0 · riassunto 0 · strumenti 0 · storia 310 · turni 5 · totale 803 · budget 15360
-```
-Nota qualità: piccoli errori grammaticali ("A suo disposizione") → T-107.
+## Baseline (qwen3.5:9b, temp 0.6, 2 esecuzioni)
+- 26/30 → 27/30 (variazione ±1 tra esecuzioni). Giudice LLM medio ~3.9/5 (indicatore debole).
+- Errore sistematico: numeri a parole ("cinquisei", "Sessant'è"). Decisione in Inbox per T-108.
+- Altri errori osservati: stato inventato ("le luci sono ancora accese"), un caso di memoria
+  multi-turno, saluto prolisso.
 
 ## Stato dei test
-- `make check` verde: 139 passati.
+- `make check` verde: 151 passati.
 
 ## Prossimo passo esatto
-RUOLO=QA · TASK=T-107 · primo passo: leggere `docs/ai/tasks/T-107.md`.
+RUOLO=ARCHITECT · TASK=T-108 · primo passo: leggere `docs/ai/tasks/T-108.md`, review di M1.

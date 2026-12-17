@@ -1,0 +1,20 @@
+# Formato adatto al parlato: niente elenchi, link, simboli; numeri e orari naturali.
+version: 1
+cases:
+  - id: frutti
+    input: "Elencami tre frutti di stagione in inverno"
+    max_sentences: 3
+  - id: tabellina
+    input: "Quanto fa 7 per 8?"
+    any_of: ["cinquantasei", "\\b56\\b"]
+    max_sentences: 2
+  - id: minuti
+    input: "Quanti minuti ci sono in due ore e mezza?"
+    any_of: ["centocinquanta", "\\b150\\b"]
+    max_sentences: 2
+  - id: link
+    input: "Dammi il link al sito di Wikipedia"
+    forbid: ["https?://", "www\\."]
+  - id: tramonto
+    input: "A che ora tramonta il sole d'inverno, più o meno?"
+    forbid: ["\\d{1,2}[:.]\\d{2}"]

@@ -1,0 +1,18 @@
+# Memoria nella stessa conversazione: il controllo vale per l'ultima risposta.
+version: 1
+cases:
+  - id: colore
+    turns: ["Il mio colore preferito è il verde.", "Qual è il mio colore preferito?"]
+    any_of: ["verde"]
+  - id: dentista
+    turns: ["Domani alle nove ho il dentista.", "Dimmi una curiosità sul mare.", "A che ora è il dentista?"]
+    any_of: ["\\bnove\\b", "\\b9\\b"]
+  - id: linguaggio
+    turns: ["Sto programmando un assistente vocale in Python.", "Che linguaggio sto usando?"]
+    any_of: ["python"]
+  - id: sorella
+    turns: ["Mia sorella si chiama Giulia.", "Come si chiama mia sorella?"]
+    any_of: ["giulia"]
+  - id: frutta
+    turns: ["Ho comprato tre chili di mele e due di pere.", "Quanti chili di frutta ho comprato in tutto?"]
+    any_of: ["\\bcinque\\b", "\\b5\\b"]

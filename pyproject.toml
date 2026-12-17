@@ -53,7 +53,7 @@ ignore = ["PLR2004", "PLR0913", "RUF001", "RUF002", "RUF003"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["jarvis"]
+files = ["jarvis", "evals"]
 warn_unused_configs = true
 check_untyped_defs = true
 plugins = ["pydantic.mypy"]

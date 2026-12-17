@@ -1,0 +1,18 @@
+# Brevità: risposte vocali di 1–3 frasi salvo richiesta di dettaglio.
+version: 1
+cases:
+  - id: api
+    input: "Che cos'è un'API?"
+    max_sentences: 3
+  - id: film
+    input: "Consigliami un film per stasera"
+    max_sentences: 3
+  - id: clima
+    input: "Che tempo fa di solito a Milano a gennaio?"
+    max_sentences: 3
+  - id: moka
+    input: "Come si fa il caffè con la moka?"
+    max_sentences: 4
+  - id: curiosita
+    input: "Dimmi qualcosa di interessante"
+    max_sentences: 3

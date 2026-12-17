@@ -84,7 +84,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-302 | ToolRouter: selezione top-k, esecuzione, errori, fallback JSON | AI | T-301 | M | ✅ |
 | T-303 | Permission Gate L0–L3, conferma vocale/HUD, audit log | SECURITY | T-301 | M | ✅ |
 | T-304a | Skill base: data/ora, calcoli, timer (UAT-2 senza riavvio) | INTEGRATIONS | T-302, T-303 | M | ✅ |
-| T-304b | Skill base: promemoria/sveglie (in memoria) e info di sistema (psutil) | INTEGRATIONS | T-304a | S | ⬜ |
+| T-304b | Skill base: promemoria/sveglie (in memoria) e info di sistema (psutil) | INTEGRATIONS | T-304a | S |🟡 |
 | T-305 | Marcatura contenuti non fidati e difesa da prompt injection | SECURITY | T-303 | S | ⬜ |
 | T-306 | Eval tool calling (≥ 95%) e casi di injection | QA | T-304b, T-305 | M | ⬜ |
 | T-307 | Latenza dei turni: cache di prefisso col modello ibrido, costo del passo di decisione | AI | T-304a | M |✅ |

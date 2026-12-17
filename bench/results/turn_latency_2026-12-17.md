@@ -42,8 +42,10 @@ TTFT turni senza strumenti: mediana 758 ms, ultimo 828 ms, massimo 5796 ms.
 TTFT turni senza strumenti: mediana 602 ms, ultimo 1047 ms, massimo 1485 ms.
 
 ### Ripetizione solo conversazione
-La prima esecuzione "Solo conversazione" qui sopra ha picchi di 3,9–5,8 s ai turni 6–9 dovuti a
-carico esterno sulla macchina (altri processi); ripetuta subito dopo: TTFT mediana 453 ms,
+La prima esecuzione "Solo conversazione" qui sopra ha picchi di 3,9–5,8 s ai turni 6–9: quasi
+certamente un altro modello Ollama (7,1 GB, non di Jarvis) caricato sulla stessa GPU da 10 GB,
+che costringe a scambiare i modelli. Misure valide solo con il modello di Jarvis da solo in
+VRAM (`ollama ps`). Ripetuta subito dopo: TTFT mediana 453 ms,
 ultimo (10°) 485 ms, massimo 608 ms.
 
 ### Scomposizione di un turno con strumento (dopo)

@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 18:34 (dettaglio 0). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 18:39 (dettaglio 0). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -65,6 +65,8 @@
 - `jarvis/skills/builtin/calc.py` (116) — Skill `calc` (L0): aritmetica sicura con l'AST, mai `eval` (FR-TOOL-005).
 - `jarvis/skills/builtin/clock.py` (47) — Skill `clock` (L0): data, ora e giorno della settimana (FR-TOOL-005).
 - `jarvis/skills/builtin/ping.py` (34) — Skill d'esempio (L0): verifica che il percorso degli strumenti funzioni. Non attiva.
+- `jarvis/skills/builtin/reminder.py` (166) — Skill `reminder` (L1): promemoria e sveglie a un orario o tra N minuti; avviso a voce.
+- `jarvis/skills/builtin/system_info.py` (76) — Skill `system_info` (L0): CPU, memoria, disco e batteria del computer (psutil, BSD-3).
 - `jarvis/skills/builtin/timer.py` (163) — Skill `timer` (L1): avvia, elenca e annulla timer; alla scadenza avvisa a voce (UAT-2).
 
 ## jarvis/voice/

@@ -1,10 +1,10 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 16:10 (dettaglio 1). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 16:36 (dettaglio 1). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
-- `jarvis/app.py` (58) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+- `jarvis/app.py` (59) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
   - class JarvisApp: async aclose()
   - build_app(cfg)
 - `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
@@ -136,7 +136,7 @@
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
   - redact_secrets(_logger, _method, event_dict)
   - configure_logging(level)
-- `jarvis/core/orchestrator.py` (226) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+- `jarvis/core/orchestrator.py` (230) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
   - class Orchestrator: state(); busy(); start(); async stop(); async wait_idle(); async submit(text); async cancel_turn()
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
   - class AssistantState(StrEnum)
@@ -173,7 +173,7 @@
   - class PreRoll: push(frame); snapshot(); clear()
   - class MicStream: async start(); async stop(); async read()
   - class Speaker: playing(); async start(); async aclose(); play(clip); stop(); async wait_done()
-- `jarvis/voice/clauses.py` (42) — Taglio in proposizioni del testo in streaming: il TTS parte alla prima proposizione.
+- `jarvis/voice/clauses.py` (75) — Taglio in proposizioni del testo in streaming: il TTS parte alla prima proposizione.
   - class ClauseSplitter: feed(delta); flush(); reset()
 - `jarvis/voice/normalize.py` (183) — Normalizzazione del testo per il TTS (FR-VOC-008, ADR-007).
   - normalize_it(text)
@@ -193,7 +193,7 @@
   - local_snapshot(cache_dir, repo_id)
   - class ParakeetSTT: warm_up(); async transcribe(clip); close()
   - class SttWorker: start(); async stop()
-- `jarvis/voice/tts.py` (190) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
+- `jarvis/voice/tts.py` (193) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
   - class KokoroTTS: warm_up(voice); async synthesize(text); close()
   - class AudioSink(Protocol): play(clip); stop(); async wait_done()
   - class SpeechWorker: start(); async aclose(); say(text); async stop()

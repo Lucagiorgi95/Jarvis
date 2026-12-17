@@ -46,14 +46,30 @@ def test_decimal_point_does_not_cut() -> None:
     assert split_stream("Costa 3.5 euro al chilo.") == ["Costa 3.5 euro al chilo."]
 
 
+def test_first_clause_cuts_at_first_comma_only() -> None:
+    """Il primo pezzo è corto (latenza); dopo si torna a frasi intere."""
+    assert split_stream("Sono le 15:37, Signore. Domani piove, quindi prenda l'ombrello.") == [
+        "Sono le 15:37,",
+        "Signore.",
+        "Domani piove, quindi prenda l'ombrello.",
+    ]
+
+
+def test_first_clause_rule_restarts_after_flush() -> None:
+    splitter = ClauseSplitter()
+    assert splitter.feed("Certo, Signore, subito. ") == ["Certo, Signore, subito."]  # < 3 parole
+    splitter.flush()
+    assert splitter.feed("Le luci del soggiorno, invece, ") == ["Le luci del soggiorno,"]
+
+
 def test_long_clause_cuts_at_comma() -> None:
-    text = (
-        "La memoria flash conserva i dati anche senza alimentazione elettrica e per questo, "
-        "a differenza della RAM, resta piena."
+    text = (  # "Certo." è il primo pezzo: la frase lunga segue le regole normali
+        "Certo. La memoria flash conserva i dati anche senza alimentazione elettrica e per "
+        "questo, a differenza della RAM, resta piena."
     )
     parts = split_stream(text)
-    assert len(parts) == 2
-    assert parts[0].endswith(",")
+    assert len(parts) == 3
+    assert parts[1].endswith("per questo,")
 
 
 class FakeTTS:
@@ -176,3 +192,11 @@ async def test_unexpected_engine_error_does_not_kill_worker() -> None:
     assert len(sink.played) == 1  # la seconda è stata detta: il worker è vivo
     assert len(errors) == 1
     await finish(bus, worker)
+
+
+def test_first_clause_breaks_before_preposition_without_comma() -> None:
+    assert split_stream("La Divina Commedia è stata scritta da Dante Alighieri, Signore.") == [
+        "La Divina Commedia è stata scritta",
+        "da Dante Alighieri, Signore.",
+    ]
+    assert split_stream("Fa 56, Signore.") == ["Fa 56, Signore."]  # breve: un pezzo solo

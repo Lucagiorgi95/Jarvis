@@ -31,7 +31,7 @@ class JarvisApp:
             await self.llm.aclose()
 
 
-def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, follow_up: bool = False) -> JarvisApp:
+def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, voice: bool = False) -> JarvisApp:
     """Crea bus, LLM, ContextManager e Orchestrator (da chiamare dentro l'event loop)."""
     bus = EventBus(log_events=False)
     llm: LLMClient = EchoLLM() if fake_llm else OpenAICompatClient(cfg.llm)
@@ -51,7 +51,8 @@ def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, follow_up: bool = Fa
         max_tokens=cfg.llm.max_tokens,
         temperature=cfg.llm.temperature,
         speech_text=normalize_it,
-        follow_up=follow_up,
+        follow_up=voice and cfg.voice.follow_up_s > 0,
+        voice_output=voice,
     )
     orchestrator.start()
     return JarvisApp(cfg, bus, llm, context, orchestrator)

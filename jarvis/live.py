@@ -63,7 +63,7 @@ async def start_voice(
 ) -> tuple[JarvisApp, VoiceRuntime]:
     """Costruisce app + voce; i modelli si caricano in un thread (l'event loop resta libero)."""
     out = write or _stdout
-    app = build_app(cfg, fake_llm=fake_llm, follow_up=cfg.voice.follow_up_s > 0)
+    app = build_app(cfg, fake_llm=fake_llm, voice=True)
     view = LiveView(out, cfg.app.name)
     for etype in (StateChanged, TranscriptReady, AssistantMessage, ErrorOccurred):
         app.bus.subscribe(etype, view.on_event, name="live.view")

@@ -50,6 +50,14 @@ QUESTIONS = [
     "Quanti minuti ci sono in tre ore?",
     "Dammi un consiglio per dormire meglio.",
     "Chi ha scritto la Divina Commedia?",
+    "Quanto dista la Luna dalla Terra?",
+    "Che tempo fa di solito a Milano in inverno?",
+    "Mi suggerisci un nome per un gatto?",
+    "Quanti giorni ha febbraio quest'anno?",
+    "Come si prepara un caffè con la moka?",
+    "Qual è il fiume più lungo d'Italia?",
+    "Quanto fa il venti per cento di centocinquanta?",
+    "Mi ricordi perché il cielo è blu?",
 ]
 LONG_QUESTION = "Mi racconti in dieci frasi la storia dell'Impero romano?"
 
@@ -195,10 +203,13 @@ def trim_silence(pcm: np.ndarray, level: int = 500) -> np.ndarray:
 
 
 def pct(values: list[float], q: float) -> float:
+    """Percentile con interpolazione lineare (P50 = mediana vera)."""
     ok = sorted(v for v in values if not math.isnan(v))
     if not ok:
         return float("nan")
-    return ok[min(len(ok) - 1, round(q * (len(ok) - 1)))]
+    pos = q * (len(ok) - 1)
+    lo, hi = math.floor(pos), math.ceil(pos)
+    return ok[lo] + (ok[hi] - ok[lo]) * (pos - lo)
 
 
 def report(turns: list[dict[str, float]], barges: list[dict[str, float]]) -> str:

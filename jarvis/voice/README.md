@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-207b
+**Stato.** in sviluppo — ultimo task: T-208
 
 ## API pubblica
 ```python
@@ -45,5 +45,5 @@ load_engines(cfg) -> VoiceEngines (bloccante, ~9 s con warm-up) · VoiceRuntime(
 ## Limiti noti / TODO
 - Ryzen 5 3600: mic CPU ~0%; STT WER 3,7% sintetico, 0,27 s/frase, carico 7 s.
 - Wake word sintetica 7/8 a 0,4: soglia da tarare sulla voce dell'utente (T-006).
-- Prova reale (wav sintetici): fine parlato → primo audio 3,1 s; Kokoro 1,6 s nel processo vs
-  0,9 s isolato → da ottimizzare in T-208.
+- e2e (`bench.e2e_bench`): primo audio P50 1,64 s > 1,5 → T-209. La wake word riceve tutti
+  i frame anche da inattiva (openWakeWord non svuota le feature con reset).

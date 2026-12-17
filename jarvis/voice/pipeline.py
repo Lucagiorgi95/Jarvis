@@ -76,6 +76,7 @@ class VoicePipeline:
             return
         if self._endpointer.state in (EndpointState.WAITING, EndpointState.SPEECH):
             state = await self._endpointer.feed(frame)
+            await self._wake.feed(frame)  # inattivo: solo per tenere fresche le sue feature
             if state in (EndpointState.ENDED, EndpointState.TIMEOUT):
                 self._endpointer.disarm()
                 self._wake.active = True

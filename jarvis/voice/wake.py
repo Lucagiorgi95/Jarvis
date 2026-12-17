@@ -47,7 +47,11 @@ class OpenWakeWordDetector:
 
 class WakeLoop:
     """Valuta ogni frame in un thread dedicato (ordine garantito); oltre soglia pubblica
-    `WakeWordDetected`, poi ignora i frame per `cooldown_s` e azzera il detector."""
+    `WakeWordDetected`, poi ignora i punteggi per `cooldown_s` e azzera il detector.
+
+    Il detector riceve TUTTI i frame, anche da inattivo: openWakeWord tiene ~1,3 s di
+    feature che `reset()` non svuota; senza frame nuovi, alla riattivazione rivedrebbe la
+    vecchia "Hey Jarvis" e scatterebbe di nuovo (falso barge-in misurato in T-208)."""
 
     def __init__(
         self,
@@ -71,19 +75,17 @@ class WakeLoop:
 
     async def feed(self, frame: AudioFrame) -> bool:
         """True se il frame ha attivato la wake word."""
-        if not self.active or frame.ts < self._quiet_until:
-            return False
         loop = asyncio.get_running_loop()
         score = await loop.run_in_executor(self._executor, self._detector.score, frame)
-        if score < self._threshold:
+        if not self.active or frame.ts < self._quiet_until or score < self._threshold:
             return False
         self._quiet_until = frame.ts + self._cooldown_s
-        await loop.run_in_executor(self._executor, self._detector.reset)
         latency_ms = round((self._clock() - frame.ts) * 1000)
         log.info("wake_word_detected", score=round(score, 3), latency_ms=latency_ms)
         self._bus.publish(WakeWordDetected(score=score))
         if self._on_detect is not None:
             self._on_detect(score)
+        self._executor.submit(self._detector.reset)  # dopo il segnale: non ne ritarda l'uscita
         return True
 
     def close(self) -> None:

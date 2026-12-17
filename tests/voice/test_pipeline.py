@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 
 import pytest
@@ -19,7 +19,7 @@ from jarvis.voice.normalize import normalize_it
 from jarvis.voice.pipeline import VoicePipeline
 from jarvis.voice.stt import SttWorker
 from jarvis.voice.tts import SpeechWorker
-from jarvis.voice.vad import Endpointer
+from jarvis.voice.vad import Endpointer, EndpointState
 from jarvis.voice.wake import WakeLoop
 from tests.fakes import FakeContextBuilder, FakeLLM
 
@@ -120,6 +120,15 @@ async def feed(pipeline: VoicePipeline, script: str, start: int = 0) -> int:
     return start + len(script)
 
 
+async def until(cond: Callable[[], bool], limit_s: float = 3.0) -> None:
+    """Attende una condizione (i passaggi sul bus sono asincroni: niente sleep fissi)."""
+    for _ in range(int(limit_s / 0.01)):
+        if cond():
+            return
+        await asyncio.sleep(0.01)
+    raise AssertionError("condizione non raggiunta")
+
+
 def states(seen: list[Event]) -> list[tuple[S, S]]:
     return [(e.old, e.new) for e in seen if isinstance(e, StateChanged)]
 
@@ -175,9 +184,34 @@ async def test_follow_up_accepts_question_without_wake_word() -> None:
     sink = Sink()
     bus, pipeline, seen = await build(sink, follow_up_s=2.0)
     i = await feed(pipeline, ".W" + "S" * 6 + "." * 10)
+    await until(lambda: pipeline._endpointer.state is EndpointState.WAITING)  # follow-up armato
     assert states(seen)[-1][1] is S.FOLLOW_UP
     await feed(pipeline, "S" * 6 + "." * 10, i)  # seconda domanda senza "Hey Jarvis"
-    assert len([e for e in seen if isinstance(e, SpeechEnded)]) == 2
+    await until(lambda: len([e for e in seen if isinstance(e, SpeechEnded)]) == 2)
     assert (S.FOLLOW_UP, S.LISTENING) in states(seen)
+    await pipeline.stop()
+    await bus.close()
+
+
+async def test_wake_detector_sees_frames_during_capture() -> None:
+    """Regressione T-208: senza questi frame openWakeWord riscattava su feature vecchie."""
+    seen: list[bytes] = []
+
+    class CountingWake(MarkerWake):
+        def score(self, f: AudioFrame) -> float:
+            seen.append(f.pcm[:1])
+            return super().score(f)
+
+    bus = EventBus()
+    pipeline = VoicePipeline(
+        bus,
+        _never(),
+        WakeLoop(CountingWake(), bus),
+        Endpointer(MarkerVAD(), bus, no_speech_timeout_s=1.0),
+        deaf_s=0.0,
+        clock=lambda: 0.0,
+    )
+    await feed(pipeline, ".W" + "S" * 6 + "." * 10)
+    assert seen.count(b"S") == 6  # la frase arriva anche al detector (che la ignora)
     await pipeline.stop()
     await bus.close()

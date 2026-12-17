@@ -174,9 +174,10 @@ class SpeechWorker:
                             ms=round((time.monotonic() - self._turn_start) * 1000),
                         )
                         self._turn_start = None
-            except JarvisError as exc:
-                log.error("tts_failed", error=str(exc))
-                self._bus.publish(ErrorOccurred(module="tts", message=str(exc), recoverable=True))
+            except Exception as exc:  # il worker vive quanto l'app: un errore non lo spegne
+                log.error("tts_failed", error=repr(exc))
+                message = str(exc) if isinstance(exc, JarvisError) else "errore interno del TTS"
+                self._bus.publish(ErrorOccurred(module="tts", message=message, recoverable=True))
 
     async def _end_utterance(self) -> None:
         """Fine enunciato: attende che l'audio finisca, poi `PlaybackFinished`."""

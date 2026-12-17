@@ -18,6 +18,8 @@ from jarvis.core.events import (  # noqa: E402
     AssistantMessage,
     AssistantTextDelta,
     CancelRequested,
+    ErrorOccurred,
+    Event,
     SpeakRequest,
 )
 from jarvis.voice.clauses import ClauseSplitter  # noqa: E402
@@ -113,15 +115,18 @@ async def test_speak_request_is_spoken() -> None:
 
 
 async def test_cancel_drops_queue_and_stops_sink() -> None:
-    bus, worker, tts, sink = await make(delay=0.05)
+    bus, worker, tts, sink = await make(delay=0.2)  # sintesi lenta: lo stop cade nella prima
     worker.say("Uno. Due. Tre. Quattro. Cinque.")
-    await asyncio.sleep(0.07)
+    for _ in range(400):  # attende l'inizio della prima sintesi, senza sleep a tempo
+        if tts.texts:
+            break
+        await asyncio.sleep(0.005)
     bus.publish(CancelRequested(reason="stop"))
-    await asyncio.sleep(0.2)
+    await asyncio.sleep(0.3)
     assert len(tts.texts) <= 2
     assert sink.stops == 1
     worker.say("Dopo.")  # il worker resta utilizzabile
-    await asyncio.sleep(0.1)
+    await asyncio.sleep(0.3)
     assert tts.texts[-1] == "DOPO."
     await finish(bus, worker)
 
@@ -143,3 +148,31 @@ async def test_real_kokoro_first_clause_latency() -> None:
     assert clips[0].sample_rate == 24_000
     assert 0.5 < clips[0].duration_s < 3
     assert elapsed <= 0.8
+
+
+async def test_unexpected_engine_error_does_not_kill_worker() -> None:
+    bus, worker, tts, sink = await make()
+    errors: list[Event] = []
+
+    async def record(ev: Event) -> None:
+        errors.append(ev)
+
+    bus.subscribe(ErrorOccurred, record)
+    calls = 0
+    original = tts.synthesize
+
+    async def flaky(text: str, *, voice: str) -> AsyncIterator[AudioClip]:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError("onnx esploso")
+        async for clip in original(text, voice=voice):
+            yield clip
+
+    tts.synthesize = flaky  # type: ignore[method-assign]
+    worker.say("Prima frase.")
+    worker.say("Seconda frase.")
+    await asyncio.sleep(0.1)
+    assert len(sink.played) == 1  # la seconda è stata detta: il worker è vivo
+    assert len(errors) == 1
+    await finish(bus, worker)

@@ -12,6 +12,8 @@
 | ADR-004 | Modello LLM runtime | Accettato (T-005) |
 | ADR-005 | Motori STT, TTS e wake word | Accettato (provvisorio: dati sintetici) |
 | ADR-006 | Sviluppo con Claude Code | Accettato |
+| ADR-007 | Numeri: cifre dall'LLM, parole dal normalizzatore TTS | Accettato (T-108) |
+| ADR-008 | Kokoro resta su CPU (DirectML respinto) | Accettato (T-210) |
 
 ---
 ## ADR-000 — Locale per default
@@ -122,4 +124,19 @@ normalizzatore TTS (T-206, FR-VOC-008). La chat testuale mostra le cifre;
 parole, non nella casualità); modello più grande (non entra in 10 GB di VRAM, ADR-004).
 **Conseguenze.** T-206 include persona v2 e l'aggiornamento dei casi `evals/m1/parlato.yaml`
 che vietano le cifre (`tramonto`); l'eval M1 va rieseguita dopo il cambio.
+
+## ADR-008 — Kokoro resta su CPU (DirectML respinto)
+**Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-210 · Dati: `bench/results/kokoro_dml_2026-12-17.md`
+**Contesto.** Il primo audio è a P50 1,59 s (budget 1,5, NFR-PERF-001); il costo principale è
+Kokoro su CPU (~1 s per 10 parole). La GPU AMD non ha CUDA/ROCm su Windows; l'unica via
+ONNX è `onnxruntime-directml` (MIT), che sostituirebbe il pacchetto `onnxruntime`.
+**Decisione.** Kokoro resta su CPU. DirectML fallisce sul nodo ConvTranspose del decoder F0
+anche senza ottimizzazioni del grafo. La latenza si recupera altrove: primo pezzo corto
+(T-209), endpointing adattivo (M9, il silenzio di fine turno pesa 0,7 s), eventuale motore
+TTS alternativo da rivalutare in M9.
+**Alternative scartate.** Modificare il grafo ONNX per forzare il nodo su CPU (fragile, da
+rifare a ogni modello); cambiare TTS ora (Kokoro è stato scelto per qualità, ADR-005);
+`onnxruntime-directml` per i soli Parakeet/wake (guadagno trascurabile: 0,2 s e 2 ms).
+**Conseguenze.** Nessuna nuova dipendenza. NFR-PERF-001 resta a rischio (−90 ms al budget):
+rischio in STATUS, rimisurato a ogni milestone con `python -m bench.e2e_bench`.
 

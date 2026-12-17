@@ -12,6 +12,7 @@ from jarvis.core.contracts import LLMClient
 from jarvis.core.orchestrator import Orchestrator
 from jarvis.llm.echo import EchoLLM
 from jarvis.llm.openai_compat import OpenAICompatClient
+from jarvis.voice.normalize import normalize_it
 
 
 @dataclass
@@ -44,7 +45,12 @@ def build_app(cfg: JarvisConfig, *, fake_llm: bool = False) -> JarvisApp:
         llm, cfg.runtime_context, persona=persona.text, user_title=cfg.app.user_title
     )
     orchestrator = Orchestrator(
-        bus, llm, context, max_tokens=cfg.llm.max_tokens, temperature=cfg.llm.temperature
+        bus,
+        llm,
+        context,
+        max_tokens=cfg.llm.max_tokens,
+        temperature=cfg.llm.temperature,
+        speech_text=normalize_it,
     )
     orchestrator.start()
     return JarvisApp(cfg, bus, llm, context, orchestrator)

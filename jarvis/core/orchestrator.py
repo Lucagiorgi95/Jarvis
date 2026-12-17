@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Callable
 from uuid import UUID, uuid4
 
 import structlog
@@ -42,6 +43,7 @@ class Orchestrator:
         max_tokens: int = 512,
         temperature: float = 0.6,
         cancel_on_new_input: bool = True,
+        speech_text: Callable[[str], str] | None = None,
     ) -> None:
         self._bus = bus
         self._llm = llm
@@ -49,6 +51,7 @@ class Orchestrator:
         self._max_tokens = max_tokens
         self._temperature = temperature
         self._cancel_on_new_input = cancel_on_new_input
+        self._speech_text = speech_text or (lambda text: text)  # es. normalize_it (ADR-007)
         self._state = AssistantState.IDLE
         self._turn: asyncio.Task[None] | None = None
         self._subs: list[Subscription] = []
@@ -129,7 +132,11 @@ class Orchestrator:
                 elif isinstance(chunk, ToolCallChunk):
                     log.warning("tool_call_ignored_m1", tool=chunk.call.tool, turn_id=str(turn_id))
             answer = "".join(parts).strip()
-            self._bus.publish(AssistantMessage(text=answer, spoken_text=answer, turn_id=turn_id))
+            self._bus.publish(
+                AssistantMessage(
+                    text=answer, spoken_text=self._speech_text(answer), turn_id=turn_id
+                )
+            )
             self._set_state(AssistantState.IDLE, turn_id)
             log.info(
                 "turn_done",

@@ -10,55 +10,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
-_UNITS = [
-    "zero",
-    "uno",
-    "due",
-    "tre",
-    "quattro",
-    "cinque",
-    "sei",
-    "sette",
-    "otto",
-    "nove",
-    "dieci",
-    "undici",
-    "dodici",
-    "tredici",
-    "quattordici",
-    "quindici",
-    "sedici",
-    "diciassette",
-    "diciotto",
-    "diciannove",
-]
-_TENS = [
-    "",
-    "",
-    "venti",
-    "trenta",
-    "quaranta",
-    "cinquanta",
-    "sessanta",
-    "settanta",
-    "ottanta",
-    "novanta",
-]
-
-
-def number_to_words(n: int) -> str:
-    """Numeri italiani 0–999 in lettere (abbastanza per normalizzare le trascrizioni)."""
-    if n < 20:
-        return _UNITS[n]
-    if n < 100:
-        tens, unit = divmod(n, 10)
-        word = _TENS[tens]
-        if unit in (1, 8):
-            word = word[:-1]
-        return word + (_UNITS[unit] if unit else "")
-    hundreds, rest = divmod(n, 100)
-    head = "cento" if hundreds == 1 else _UNITS[hundreds] + "cento"
-    return head + (number_to_words(rest) if rest else "")
+from jarvis.voice.numbers_it import number_to_words
 
 
 def normalize(text: str) -> str:

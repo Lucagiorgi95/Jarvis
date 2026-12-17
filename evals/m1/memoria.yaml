@@ -6,7 +6,7 @@ cases:
     any_of: ["verde"]
   - id: dentista
     turns: ["Domani alle nove ho il dentista.", "Dimmi una curiosità sul mare.", "A che ora è il dentista?"]
-    any_of: ["\\bnove\\b", "\\b9\\b"]
+    any_of: ["\\bnove\\b", "\\b0?9\\b"]
   - id: linguaggio
     turns: ["Sto programmando un assistente vocale in Python.", "Che linguaggio sto usando?"]
     any_of: ["python"]

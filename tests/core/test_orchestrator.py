@@ -200,3 +200,25 @@ async def test_wait_idle_propagates_caller_cancellation() -> None:
     assert orch.busy  # annullare chi attende non annulla il turno
     await orch.stop()
     await bus.close()
+
+
+async def test_spoken_text_uses_speech_normalizer() -> None:
+    bus = EventBus()
+    seen: list[Event] = []
+
+    async def record(ev: Event) -> None:
+        seen.append(ev)
+
+    bus.subscribe(AssistantMessage, record)
+    orch = Orchestrator(
+        bus, FakeLLM(["Sono le 16:30"]), FakeContextBuilder(), speech_text=str.upper
+    )
+    orch.start()
+    await orch.submit("che ore sono")
+    await orch.wait_idle()
+    await asyncio.sleep(0.01)
+    await orch.stop()
+    await bus.close()
+    message = next(e for e in seen if isinstance(e, AssistantMessage))
+    assert message.text == "Sono le 16:30"
+    assert message.spoken_text == "SONO LE 16:30"

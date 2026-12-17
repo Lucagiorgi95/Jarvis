@@ -27,6 +27,7 @@ class FakeLLM:
     def __init__(self, script: Sequence[Script] = ()) -> None:
         self._script = list(script)
         self.calls: list[list[ChatMessage]] = []
+        self.tools: list[list[ToolSpec] | None] = []  # strumenti offerti a ogni chiamata
         self.closed_early = 0
 
     def count_tokens(self, text: str) -> int:
@@ -41,6 +42,7 @@ class FakeLLM:
         temperature: float = 0.6,
     ) -> AsyncIterator[LLMChunk]:
         self.calls.append(list(messages))
+        self.tools.append(tools)
         step = self._script.pop(0) if self._script else "ok"
         parts: Sequence[str | ToolCall] = [step] if isinstance(step, str | ToolCall) else step
         finished = False

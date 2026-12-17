@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Strumenti di Jarvis (skill interne e client MCP) esposti al modello come ToolSpec.
-**Stato.** in sviluppo — ultimo task: T-304a
+**Stato.** in sviluppo — ultimo task: T-307
 
 ## API pubblica
 ```python
@@ -24,8 +24,8 @@ args_errors(schema, args) -> list[str]     # prima di eseguire; messaggi leggibi
 `create(cfg, deps) -> Skill` (deps: bus per SpeakRequest, orologio iniettabile); poi `skills.enabled: [<nome>]`. Nomi degli strumenti unici, livello
 L0–L3 e `timeout_s` nel ToolSpec; la descrizione contiene le parole d'uso ("timer",
 "avviso"…): il router sceglie per pertinenza lessicale (ADR-009). Test con fake dei servizi esterni (FR-TOOL-008).
-Attive di default: `clock` (L0 get_datetime), `calc` (L0 calculate: AST, mai eval), `timer`
-(L1 start/cancel, L0 list; scadenza → SpeakRequest). `ping`: solo prova.
+Attive di default: `calc` (L0 calculate: AST, mai eval), `timer` (L1 start/cancel, L0 list;
+scadenza → SpeakRequest). Opzionali: `clock` (data/ora: già nel bracket), `ping` (prova).
 
 ## Eventi
 - Consuma: —

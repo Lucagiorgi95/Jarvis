@@ -138,12 +138,27 @@ async def test_text_before_and_after_tool_is_separated() -> None:
 
 
 async def test_decision_pass_calls_tool_with_lean_prompt() -> None:
-    llm, skill, seen = await run([call(), "Ripetuto: ciao."], decision_prompt="DECIDI")
+    llm, skill, seen = await run([call(), "NO", "Ripetuto: ciao."], decision_prompt="DECIDI")
     assert skill.executed == [("echo", {"text": "ciao"})]
-    decision, final = llm.calls
-    assert decision[0].content == "DECIDI" and final[0].content != "DECIDI"
-    assert final[-1].role == "tool"  # la persona completa vede il risultato
+    first, again, final = llm.calls  # decisione → strumento → decisione ("NO") → risposta
+    assert first[0].content == again[0].content == "DECIDI" and final[0].content != "DECIDI"
+    assert again[-1].role == "tool" and final[-1].role == "tool"  # entrambi vedono il risultato
+    assert llm.tools[0] and llm.tools[2] is None  # la risposta parlata non riceve strumenti
     assert answer(seen) == "Ripetuto: ciao."
+
+
+async def test_decision_loop_chains_two_calls() -> None:
+    script = [call(n=1), call(n=2, text="due"), "NO", "Fatto, in due passi."]
+    _, skill, seen = await run(script, decision_prompt="DECIDI")
+    assert [a["text"] for _, a in skill.executed] == ["ciao", "due"]
+    assert answer(seen) == "Fatto, in due passi."
+
+
+async def test_decision_loop_stops_at_call_limit() -> None:
+    script = [call(n=1), call(n=2), "Mi fermo."]
+    llm, skill, seen = await run(script, decision_prompt="DECIDI", max_tool_calls=2)
+    assert len(skill.executed) == 2 and len(llm.calls) == 3
+    assert answer(seen) == "Mi fermo."
 
 
 async def test_decision_pass_text_is_cut_and_persona_answers() -> None:

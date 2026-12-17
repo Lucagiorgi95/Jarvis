@@ -126,7 +126,9 @@ async def test_timer_rejects_bad_durations(args: dict[str, Any]) -> None:
     ],
 )
 def test_router_picks_base_skills(text: str, expected: set[str]) -> None:
-    router = ToolRouter(load_registry(load()))
+    cfg = load()
+    skills = cfg.skills.model_copy(update={"enabled": ["clock", "calc", "timer"]})
+    router = ToolRouter(load_registry(cfg.model_copy(update={"skills": skills})))
     chosen = {t.name for t in router.tools_for(text)}
     assert expected <= chosen and (expected or not chosen)
 
@@ -144,7 +146,7 @@ async def test_uat2_timer_by_request_then_alert() -> None:
     call = ToolCall(call_id="c1", tool="start_timer", args={"seconds": 1, "label": "pasta"})
     orch = Orchestrator(
         bus,
-        FakeLLM([call, "Timer per la pasta avviato, Signore."]),
+        FakeLLM([call, "NO", "Timer per la pasta avviato, Signore."]),
         FakeContextBuilder(),
         tools=router.tools_for,
         execute_tool=router.execute,
@@ -163,3 +165,17 @@ async def test_uat2_timer_by_request_then_alert() -> None:
     assert [e.text for e in seen if isinstance(e, SpeakRequest)] == [
         "Signore, il timer pasta di 1 secondo è scaduto."
     ]
+
+
+def test_decision_window_is_anchored_to_turn_start() -> None:
+    from jarvis.core.contracts import ChatMessage as M  # noqa: PLC0415
+    from jarvis.core.tool_loop import decision_messages  # noqa: PLC0415
+
+    history = [M(role="system", content="persona")] + [
+        M(role="user" if i % 2 == 0 else "assistant", content=str(i)) for i in range(7)
+    ]
+    first = decision_messages("DECIDI", history, anchor=len(history))
+    turn = [*history, M(role="assistant", content="", tool_calls=()), M(role="tool", content="x")]
+    second = decision_messages("DECIDI", turn, anchor=len(history))
+    assert second[: len(first)] == first  # estensione: la cache del passo precedente vale
+    assert [m.content for m in first] == ["DECIDI", "4", "5", "6"]

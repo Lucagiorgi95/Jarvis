@@ -30,14 +30,18 @@ log = structlog.get_logger(__name__)
 ToolExecutor = Callable[[ToolCall, ToolContext], Awaitable[ToolResult]]
 LIMIT_REACHED = "limite di chiamate a strumenti per questo turno raggiunto: rispondi ora"
 DECISION_TEMPERATURE = 0.2  # decisioni stabili
-DECISION_KEEP = 4  # messaggi recenti (oltre al system) visti dal passo di decisione
+DECISION_KEEP = 3  # messaggi prima del turno (utente compreso) visti dal passo di decisione
 
 
-def decision_messages(system: str, messages: list[ChatMessage]) -> list[ChatMessage]:
+def decision_messages(system: str, messages: list[ChatMessage], anchor: int) -> list[ChatMessage]:
     """Contesto del passo di decisione (ADR-009): prompt snello + ultimi messaggi, senza le
-    regole di stile della persona, che col 9B sopprimono le chiamate agli strumenti."""
-    recent = [m for m in messages if m.role != "system"][-DECISION_KEEP:]
-    return [ChatMessage(role="system", content=system), *recent]
+    regole di stile della persona, che col 9B sopprimono le chiamate agli strumenti.
+
+    La finestra è ancorata all'inizio del turno (`anchor`): i passi successivi dello stesso
+    turno estendono il prompt precedente invece di farlo scorrere, e la cache resta valida.
+    """
+    before = [m for m in messages[:anchor] if m.role != "system"][-DECISION_KEEP:]
+    return [ChatMessage(role="system", content=system), *before, *messages[anchor:]]
 
 
 def render_result(result: ToolResult) -> str:
@@ -86,9 +90,16 @@ class ToolLoop:
         """Esegue il turno; il testo per l'utente esce da `emit`, man mano che arriva."""
         offered = specs if self._execute is not None else []
         if offered and self._decision_prompt is not None:
-            calls = await self._decide(messages, offered)
-            if calls:
+            # ADR-009/T-307: le chiamate le decide solo il passo snello (anche in catena); la
+            # risposta parlata non riceve mai strumenti, così il suo prompt resta identico tra
+            # i turni e la cache di prefisso del modello ibrido non si perde.
+            anchor = len(messages)
+            while self.calls < self._max_calls:
+                calls = await self._decide(messages, offered, anchor)
+                if not calls:
+                    break
                 await self._act(messages, "", calls, turn_id)
+            offered = []
         while True:
             text, calls = await self._stream(messages, offered, emit)
             if not calls:
@@ -101,13 +112,15 @@ class ToolLoop:
                     update={"content": f"{last.content} ({LIMIT_REACHED})"}
                 )
 
-    async def _decide(self, messages: list[ChatMessage], specs: list[ToolSpec]) -> list[ToolCall]:
+    async def _decide(
+        self, messages: list[ChatMessage], specs: list[ToolSpec], anchor: int
+    ) -> list[ToolCall]:
         """Passo di decisione: solo chiamate a strumenti; al primo testo si chiude lo stream."""
         assert self._decision_prompt is not None
         t0 = time.monotonic()
         calls: list[ToolCall] = []
         stream = self._llm.stream_chat(
-            decision_messages(self._decision_prompt, messages),
+            decision_messages(self._decision_prompt, messages, anchor),
             tools=specs,
             max_tokens=self._max_tokens,
             temperature=DECISION_TEMPERATURE,

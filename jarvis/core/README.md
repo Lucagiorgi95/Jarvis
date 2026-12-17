@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Contratti, eventi, errori, config, logging, EventBus e Orchestrator: il nucleo da cui dipendono tutti gli altri moduli.
-**Stato.** in sviluppo — ultimo task: T-303
+**Stato.** in sviluppo — ultimo task: T-307
 
 ## API pubblica (contratti: `docs/ai/CONTRACTS.md` = contracts/events/states.py)
 ```python
@@ -21,7 +21,7 @@ class Orchestrator(bus, llm, context, *, max_tokens=512, temperature=0.6,
 is_stop_command(text) -> bool   # "basta", "stop"… a voce → CancelRequested, nessun turno LLM
 # honesty.py — ClaimFilter(is_claim, *, allowed, hold_words=3).feed(delta)/flush() -> testo
 #   trattiene solo la coda a rischio ("ho …", "è …"); affermazione senza ToolResult → frase onesta
-# tool_loop.py — ToolLoop: [decisione snella, ADR-009] → LLM → chiamate → risultati → LLM;
+# tool_loop.py — ToolLoop: decisione snella in ciclo (ADR-009) → chiamate → risposta senza tools;
 #   THINKING↔ACTING, ToolCallRequested/Completed, max N chiamate, errori come testo al modello
 # confirm.py — ConfirmationDesk (orchestrator.confirmations): request(call, spec, decision) ->
 #   bool; Required+SpeakRequest → AWAITING_CONFIRMATION; submit("sì"/"no") risponde; timeout = no

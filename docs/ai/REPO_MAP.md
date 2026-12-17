@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 14:35 (dettaglio 2). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-17 14:40 (dettaglio 2). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -29,6 +29,15 @@
 
 ## jarvis/brain/
 - `jarvis/brain/__init__.py` (2) — jarvis.brain: Persona, prompt versionati e ContextManager.
+- `jarvis/brain/context_manager.py` (228) — ContextManager: costruisce i messaggi di ogni turno entro il budget runtime (ADR-004).
+  - class SectionCaps
+  - class ContextManager: async build(user_text: str, *, tools: list[ToolSpec]) -> list[ChatMessage]; async record(user_text: str, assistant_text: str) -> None; folding() -> bool; summary() -> str; async wait_background() -> None; async aclose() -> None; async warm_up() -> None
+- `jarvis/brain/context_utils.py` (59) — Utilità del ContextManager: data in italiano, troncamento, stima dei messaggi.
+  - italian_now(now: datetime) -> str
+  - truncate_middle(text: str, max_tokens: int, count: Counter) -> str
+  - message_tokens(msg: ChatMessage, count: Counter) -> int
+  - messages_tokens(msgs: Sequence[ChatMessage], count: Counter) -> int
+  - tools_tokens(tools: Sequence[ToolSpec], count: Counter) -> int
 
 ## jarvis/brain/prompts/  ❌ manca README.md (scheda modulo)
 - `jarvis/brain/prompts/__init__.py` (6) — Prompt versionati di Jarvis (persona, riassunto…).

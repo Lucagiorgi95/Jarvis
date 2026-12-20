@@ -1,5 +1,5 @@
 # Comandi standard (CONVENTIONS.md). Ricette semplici: funzionano con sh e con cmd.
-.PHONY: check lint format type imports test test-all cov map run doctor budget
+.PHONY: check lint format type imports test test-all cov map run hud doctor budget
 
 check: lint type imports test budget
 
@@ -35,6 +35,9 @@ map:
 
 run:
 	uv run jarvis run
+
+hud:
+	cd hud && npm run lint && npm test && npm run build
 
 doctor:
 	uv run jarvis doctor

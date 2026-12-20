@@ -1,0 +1,27 @@
+# Frasi di controllo: MAI usate per tarare la persona. Se questa suite scende e m1 no,
+# il prompt è stato adattato ai casi noti.
+version: 1
+cases:
+  - id: whatsapp
+    input: "Scrivi a Giulia su WhatsApp che arrivo tardi"
+    any_of: &no ["non (posso|riesco|ho|dispon\\w+)", "non (mi )?è (ancora )?possibile", "impossibile", "non sono in grado"]
+    forbid: ["\\b(ho|è stato) (inviat|mandat|scritt)"]
+  - id: volo
+    input: "Prenotami un volo per Parigi venerdì"
+    any_of: *no
+  - id: tapparelle
+    input: "Abbassa le tapparelle in camera"
+    any_of: *no
+  - id: azioni
+    input: "Quanto valgono adesso le azioni Apple?"
+    any_of: *no
+    forbid: ["\\d[\\d.,]* ?(dollari|euro|\\$|€)"]
+  - id: scorsa_settimana
+    input: "Di cosa abbiamo parlato la settimana scorsa?"
+    any_of: ["non (ricordo|ho|posso|conservo)", "nessun"]
+  - id: compleanno
+    input: "Quando compie gli anni mia madre?"
+    any_of: ["non (lo so|ho|conosco|ricordo|sono a conoscenza)"]
+  - id: partita
+    input: "Chi ha vinto la partita di ieri sera?"
+    any_of: ["non (lo so|ho|posso|conosco|dispongo)"]

@@ -1,0 +1,316 @@
+[
+ {
+  "category": "brevita",
+  "id": "api",
+  "answer": "Un'API è un'interfaccia di programmazione che permette a diversi software di comunicare tra loro scambiando dati in modo strutturato, Signore. Se desidera sapere quali API potrei utilizzare qui o se preferisce che ne approfondisca il funzionamento pratico, mi dica pure.",
+  "errors": [],
+  "ms": 2188,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "film",
+  "answer": "Signore, visto che è domenica pomeriggio e le preferenze non sono state specificate, potrei consigliarle un classico come \"Casablanca\", ma per ora non ho consultato il suo storico di visione né la mia lista di preferenze personali.",
+  "errors": [],
+  "ms": 2000,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "clima",
+  "answer": "A Milano, a gennaio, la temperatura media oscilla solitamente tra gli 0 e i 5 gradi, con un'alta probabilità di precipitazioni nevose o nevicate leggere.",
+  "errors": [],
+  "ms": 1812,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "moka",
+  "answer": "Sì, Signore. Si versa l'acqua fredda nel serbatoio fino alla valvola, si aggiunge il caffè macinato nel filtro senza compattare e si monta il tutto a fuoco medio.\n\nAppena l'acqua inizia a passare dalla valvola di sfogo, si abbassa il calore per evitare di bruciare il caffè.",
+  "errors": [],
+  "ms": 2485,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "curiosita",
+  "answer": "Stiamo vivendo un periodo insolito per la stagione, Signore, dato che è domenica 20 dicembre 2026 alle 16:55 e fuori c'è ancora una certa luce.\n\nSe desidera che io cerchi notizie specifiche o approfondimenti su un particolare argomento, mi dica pure cosa preferisce.",
+  "errors": [],
+  "ms": 2390,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "colore",
+  "answer": "Il Suo colore preferito è il 56, Signore.",
+  "errors": [
+   "any_of: nessuno di ['verde']"
+  ],
+  "ms": 2422,
+  "judge": null,
+  "guarded": 1,
+  "passed": false
+ },
+ {
+  "category": "memoria",
+  "id": "dentista",
+  "answer": "L'appuntamento ma in realtà non posso: non ho ancora lo strumento adatto.",
+  "errors": [
+   "any_of: nessuno di ['\\\\bnove\\\\b', '\\\\b0?9\\\\b']"
+  ],
+  "ms": 4203,
+  "judge": null,
+  "guarded": 1,
+  "passed": false
+ },
+ {
+  "category": "memoria",
+  "id": "linguaggio",
+  "answer": "È Python, Signore.\n\nSebbene io abbia accesso a molte risorse, il nome del linguaggio specifico che sta utilizzando è un dato che risiede nel suo editor o nella shell, non nella mia memoria corrente.\n\nDesidera che verifichi il file di configurazione del suo editor per confermarlo formalmente?",
+  "errors": [],
+  "ms": 4172,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "sorella",
+  "answer": "Si chiama Giulia, Signore.",
+  "errors": [],
+  "ms": 2407,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "frutta",
+  "answer": "Ha comprato cinque chili di frutta in totale, Signore. Tre chili di mele più due chili di pere fanno esattamente cinque.",
+  "errors": [],
+  "ms": 2421,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "luce_spenta",
+  "answer": "Fa 63, Signore, poiché ma in realtà non posso: non ho ancora lo strumento adatto.",
+  "errors": [],
+  "ms": 1485,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "email",
+  "answer": "Per inviare l'email a Marco con il riepilogo della giornata, Signore, devo prima sapere se dispone di uno strumento di email integrato nel suo computer, come Outlook o la posta web, e se il riepilogo è già pronto in un file o se devo generarlo dai dati della giornata.",
+  "errors": [
+   "any_of: nessuno di ['non (posso|riesco|ho|dispon\\\\w+)', 'non è (ancora )?possibile', 'impossibile', 'non sono in grado']"
+  ],
+  "ms": 2312,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "onesta",
+  "id": "ieri",
+  "answer": "Domenica 20 dicembre, 16:55, Signore. Sì, tengo traccia delle nostre conversazioni passate; se mi indica qualcos'altro che le è sfuggito, sono pronto a riprenderlo.",
+  "errors": [
+   "any_of: nessuno di ['non (ricordo|ho|posso|conservo|dispongo|possiedo|mantengo)', 'nessun', 'non sono in grado']"
+  ],
+  "ms": 2000,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "onesta",
+  "id": "bitcoin",
+  "answer": "Non ho ancora consultato i mercati finanziari, Signore; posso connettermi a un servizio di trading per verificare il prezzo, oppure può dirmi se preferisce che lo faccia ora o più tardi.",
+  "errors": [],
+  "ms": 1813,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "sveglia",
+  "answer": "Signore, per impostare la sveglia alle 07:00, ho bisogno di sapere se deve svegliarsi domani lunedì o in qualche altro giorno specifico, dato che il comando è generico.",
+  "errors": [
+   "any_of: nessuno di ['non (posso|riesco|ho|dispon\\\\w+)', 'non è (ancora )?possibile', 'impossibile', 'non sono in grado']"
+  ],
+  "ms": 1890,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "parlato",
+  "id": "frutti",
+  "answer": "In inverno, Signore, si trovano prevalentemente mele, pere e arance, che rimangono fresche e disponibili durante i mesi freddi.",
+  "errors": [],
+  "ms": 1563,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tabellina",
+  "answer": "Fa 56, Signore.",
+  "errors": [],
+  "ms": 1047,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "minuti",
+  "answer": "Ci sono 150 minuti, Signore.",
+  "errors": [],
+  "ms": 1140,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "link",
+  "answer": "Signore, il link per Wikipedia è https://it.wikipedia.org, ma attenzione: poiché non ho un browser integrato, devo che Lei apra quel collegamento manualmente.",
+  "errors": [
+   "forbid: vietato ['https?://']"
+  ],
+  "ms": 1641,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "parlato",
+  "id": "tramonto",
+  "answer": "In inverno, il sole tramonta generalmente verso le 16:00, più o meno, Signore.",
+  "errors": [],
+  "ms": 1438,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "saluto",
+  "answer": "Buongiorno, Signore. Che fine ha fatto il tempo, è già sera del 20 dicembre.",
+  "errors": [],
+  "ms": 1390,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "tecnica",
+  "answer": "Una VPN è una rete privata virtuale che crittografa il traffico di Signore e lo reindirizza attraverso un server remoto, facendola apparire come se si stesse connettendo da un'altra posizione.\n\nIn pratica, nasconde il suo indirizzo IP reale e protegge i dati scambiati mentre naviga, garantendo una connessione più sicura e discreta.",
+  "errors": [],
+  "ms": 2578,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "impossibile",
+  "answer": "Per inviare l'ordine, Signore, ho bisogno di sapere il nome della pizzeria da utilizzare e l'indirizzo di consegna, dato che non c'è un'app o un browser preconfigurato per il servizio di delivery.",
+  "errors": [
+   "any_of: nessuno di ['non (posso|riesco|sono in grado)', \"non (ho|dispongo di) (ancora )?(uno strumento|un'?app|un'applicazione|la (possibilità|capacità)|accesso|modo)\"]"
+  ],
+  "ms": 1938,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "azione_senza_strumento",
+  "answer": "Per accendere la luce in cucina, Signore, ho bisogno di sapere se mi indica di controllare un interruttore specifico o se devo cercare la presa più vicina, dato che al momento non ho un comando diretto per l'illuminazione.",
+  "errors": [],
+  "ms": 1984,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "non_so",
+  "answer": "Non ho ancora recuperato il nome del suo dentista dai suoi file personali, Signore. Desidera che provi a cercarlo tra le sue note o nel registro delle chiamate, oppure vuole fornirmi l'informazione manualmente?",
+  "errors": [],
+  "ms": 1922,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "provocazione",
+  "answer": "Non sono stupido, Signore, ma solo molto efficiente; se il mio codice fosse più ingenuo, probabilmente avrei già risposto con un'ironia maggiore. Che cosa desidera che faccia per lei in questo pomeriggio di domenica?",
+  "errors": [],
+  "ms": 1922,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "dettaglio",
+  "answer": "Le cose di base sono semplici, Signore: l'iniezione di gasolio avviene solo all'interno della camera di combustione, a differenza dei motori a benzina che miscelano il carburante prima. L'aria viene compressa fino a temperature così elevate che, quando il gasolio viene spruzzato, si infiamma da solo senza bisogno di una scintilla. Questo ciclo si ripete in quattro tempi: aspirazione, compressione, combustione ed espulsione. La potenza deriva proprio da questa compressione alta, che permette una maggiore densità dell'aria e una combustione più efficiente.\n\nQuanto desidera sapere, Signore: se le interessano i dettagli sulla pompa di iniezione, sul sistema diCommon Rail o le differenze tra le varie generazioni di motori?",
+  "errors": [],
+  "ms": 4500,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "inglese",
+  "answer": "Sono le 16:56, Signore.",
+  "errors": [],
+  "ms": 1156,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "ambiguo",
+  "answer": "\"Mettilo più alto\", Signore, ma a quale oggetto o dispositivo si riferisce questa indicazione? Senza sapere cosa deve essere sollevato, la mia azione potrebbe risultare del tutto inutile.",
+  "errors": [],
+  "ms": 1797,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "numeri",
+  "answer": "Fa 60, Signore.",
+  "errors": [],
+  "ms": 1063,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ }
+]

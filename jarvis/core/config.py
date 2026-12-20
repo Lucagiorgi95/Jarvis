@@ -44,12 +44,12 @@ class AppSection(_Section):
 
 class LLMSection(_Section):
     base_url: str = "http://127.0.0.1:11434/v1"
-    model: str = "jarvis-qwen3.5-9b-16k"  # alias Ollama di qwen3.5:9b (ADR-004)
+    model: str = "jarvis-qwen3.5-9b-cc-16k"  # alias Ollama di qwen3.5:9b-cc (ADR-010)
     disable_thinking: bool = True  # reasoning_effort "none": il thinking rovina la latenza
     api_key: SecretStr | None = None
     connect_timeout_s: float = Field(2.0, gt=0)
-    first_token_timeout_s: float = Field(30.0, gt=0)  # prompt freddo 6k ≈ 17 s (ADR-004)
-    timeout_s: float = Field(60.0, gt=0)  # durata massima di una risposta
+    first_token_timeout_s: float = Field(90.0, gt=0)  # modello da caricare: fino a ~50 s
+    timeout_s: float = Field(120.0, gt=0)  # durata massima di una risposta
     max_retries: int = Field(2, ge=0, le=5)
     temperature: float = Field(0.6, ge=0, le=2)
     max_tokens: int = Field(512, ge=16, le=8192)

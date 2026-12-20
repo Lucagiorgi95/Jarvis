@@ -1,0 +1,4 @@
+# Modello runtime di Jarvis (ADR-010): qwen3.5:9b-cc (scelta dell'utente) con contesto 16k fisso.
+# Creazione: ollama create jarvis-qwen3.5-9b-cc-16k -f config/ollama/jarvis-qwen3.5-9b-cc-16k.Modelfile
+FROM qwen3.5:9b-cc
+PARAMETER num_ctx 16384

@@ -7,18 +7,34 @@ from pathlib import Path
 import pytest
 import yaml
 
-from jarvis.brain.prompts import load_prompt
+from jarvis.brain.prompts import describe_capabilities, load_prompt
+from jarvis.core.contracts import PermissionLevel, ToolSpec
 from jarvis.core.errors import ConfigError
 
-VARS = {"assistant_name": "Jarvis", "user_title": "Signore", "humor_level": 1}
+VARS = {
+    "assistant_name": "Jarvis",
+    "user_title": "Signore",
+    "humor_level": 1,
+    "capabilities": "nessuna",
+}
 
 
 def test_persona_renders_with_version_and_hash() -> None:
     p = load_prompt("persona", **VARS)
-    assert p.version == 3  # v2 ADR-007 cifre, v3 T-302 usare gli strumenti
+    assert p.version == 4  # v2 cifre (ADR-007), v3 strumenti, v4 capacità dichiarate (ADR-010)
     assert len(p.template_sha) == 12
     assert "Signore" in p.text
     assert "$" not in p.text
+
+
+def _spec(description: str) -> ToolSpec:
+    return ToolSpec(name="tool", description=description, parameters={}, level=PermissionLevel.L0)
+
+
+def test_capabilities_come_from_the_enabled_tools() -> None:
+    tools = [_spec("Elenca i timer attivi."), _spec("Promemoria o sveglia: ricordami (HH:MM).")]
+    assert describe_capabilities(tools) == "elenca i timer attivi; promemoria o sveglia"
+    assert "conversare" in describe_capabilities([])
 
 
 def test_persona_within_800_tokens() -> None:

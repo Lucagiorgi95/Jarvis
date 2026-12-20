@@ -65,7 +65,8 @@ def configure_logging(
     for handler in list(root.handlers):
         root.removeHandler(handler)
         handler.close()
-    root.setLevel(logging.DEBUG)
+    # Librerie solo da WARNING: a DEBUG scrivono nel file il testo delle conversazioni.
+    root.setLevel(logging.WARNING)
 
     if console:
         out = logging.StreamHandler()

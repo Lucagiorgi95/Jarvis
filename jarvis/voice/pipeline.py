@@ -21,10 +21,13 @@ from jarvis.core.events import (
     AudioLevel,
     BargeIn,
     CancelRequested,
+    ConfirmationResolved,
+    Event,
     ListenRequested,
     PlaybackFinished,
     PrivacyChanged,
     StateChanged,
+    UserTextInput,
     WakeWordDetected,
 )
 from jarvis.core.states import AssistantState
@@ -69,6 +72,10 @@ class VoicePipeline:
             self._bus.subscribe(PlaybackFinished, self._on_playback_done, name="voice.pipeline"),
             self._bus.subscribe(PrivacyChanged, self._on_privacy, name="voice.pipeline.privacy"),
             self._bus.subscribe(ListenRequested, self._on_listen, name="voice.pipeline.ptt"),
+            *(
+                self._bus.subscribe(kind, self._on_moved_on, name="voice.pipeline.end")
+                for kind in (CancelRequested, UserTextInput, ConfirmationResolved)
+            ),
         ]
         self._task = asyncio.create_task(self._run(), name="voice.pipeline")
 
@@ -134,6 +141,12 @@ class VoicePipeline:
             self._listen(timeout_s=self._follow_up_s)  # risposta breve senza wake word
         else:
             self._deaf_until = self._clock() + self._deaf_s
+
+    async def _on_moved_on(self, event: Event) -> None:
+        """Annullato, scritto o confermato col pulsante: si smette di ascoltare. Altrimenti il
+        "nessun parlato" in arrivo annullerebbe il turno successivo."""
+        self._endpointer.disarm()
+        self._wake.active = True
 
     async def _on_privacy(self, event: PrivacyChanged) -> None:
         self.private = event.on

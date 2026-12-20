@@ -15,6 +15,7 @@ from jarvis.core.contracts import FRAME_SAMPLES, AudioClip, AudioFrame, Transcri
 from jarvis.core.events import (
     AudioLevel,
     CancelRequested,
+    ConfirmationResolved,
     Event,
     ListenRequested,
     PlaybackFinished,
@@ -269,5 +270,29 @@ async def test_private_mode_ignores_everything_until_reactivated() -> None:
     await until(lambda: not pipeline.private)
     await feed(pipeline, "." * 25 + "W", i)
     assert [e for e in seen if isinstance(e, WakeWordDetected)]
+    await pipeline.stop()
+    await bus.close()
+
+
+@pytest.mark.parametrize(
+    "event",
+    [
+        CancelRequested(reason="pulsante HUD"),
+        UserTextInput(text="che ore sono", source="hud"),
+        ConfirmationResolved(call_id="c", approved=True, via="hud"),
+    ],
+)
+async def test_listening_ends_when_the_user_moves_on(event: Event) -> None:
+    """Esc, testo scritto o pulsante: il microfono smette di ascoltare e il silenzio che segue
+    non annulla il turno successivo."""
+    bus, pipeline, seen = await build(Sink())
+    bus.publish(ListenRequested())
+    await asyncio.sleep(0.05)
+    bus.publish(event)
+    await asyncio.sleep(0.05)
+    before = len([e for e in seen if isinstance(e, CancelRequested)])
+    await feed(pipeline, "S" * 6 + "." * 40)
+    assert len([e for e in seen if isinstance(e, CancelRequested)]) == before
+    assert not [e for e in seen if isinstance(e, SpeechEnded)]
     await pipeline.stop()
     await bus.close()

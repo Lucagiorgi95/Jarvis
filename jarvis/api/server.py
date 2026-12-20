@@ -94,7 +94,7 @@ def create_api(
         await conn.accept()
         with contextlib.suppress(WebSocketDisconnect):
             await hub.serve(conn.send_json, conn.receive_json)
-        with contextlib.suppress(RuntimeError):  # già chiuso dal browser
+        with contextlib.suppress(RuntimeError, WebSocketDisconnect):  # già chiuso dal browser
             await conn.close()
 
     if (static_dir / "index.html").is_file():

@@ -2,14 +2,14 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-209
+**Stato.** in sviluppo — ultimo task: T-605
 
 ## API pubblica
 ```python
 # audio_io.py — sounddevice, backend iniettabile (stream_factory) per i test
 MicStream(*, device=None, queue_size=64, stream_factory=None)  # 16 kHz int16, frame 80 ms
     start(); stop(); read() -> AudioFrame; async for; dropped; overflows
-Speaker(*, device=None, sample_rate=24000, block_ms=20, on_start=None, on_finish=None)
+Speaker(*, device=None, sample_rate=24000, block_ms=20, on_start=None, on_finish=None, on_level=None)
     start(); aclose(); play(clip); stop(); wait_done(); playing · PreRoll, resample, chime
 # wake.py — openWakeWord 0.4 hey_jarvis, ~2,2 ms/frame; OpenWakeWordDetector(wake_word)
 WakeLoop(detector, bus, *, threshold=0.4, cooldown_s=2.0).feed(frame) -> bool; active
@@ -27,7 +27,7 @@ ClauseSplitter().feed/flush/reset   # . ! ? … ; :, virgola > 12 parole; 1° pe
 # normalize.py / numbers_it.py — testo per il TTS (ADR-007), funzioni pure
 normalize_it(text) -> str   # numeri, orari, date, €, %, unità, ordinali, sigle; via markdown/URL/emoji
 number_to_words(n) -> str   # 0 – 999 miliardi: "ventitré", "centotto", "duemilaventisei"
-# pipeline.py — frame → wake word o cattura; barge-in; anti-eco half-duplex
+# pipeline.py — frame → wake word, pulsante o cattura; barge-in; anti-eco; modalità privata
 VoicePipeline(bus, frames, wake, endpointer, *, chime=None, follow_up_s=0, deaf_s=0.3).process(f)
 # runtime.py — composizione; sources.py: frames_from_pcm(pcm, realtime=True) per test/benchmark
 load_engines(cfg) -> VoiceEngines (bloccante, ~9 s con warm-up) · VoiceRuntime(cfg, bus, engines,
@@ -35,8 +35,9 @@ load_engines(cfg) -> VoiceEngines (bloccante, ~9 s con warm-up) · VoiceRuntime(
 ```
 
 ## Eventi
-- Consuma: `SpeechEnded`; delta/messaggi, `SpeakRequest`, `CancelRequested`, `BargeIn`, `StateChanged`.
-- Produce: `WakeWordDetected`, `Speech*`, `TranscriptReady`, `BargeIn`, `Playback*`.
+- Consuma: `SpeechEnded`, delta/messaggi, `SpeakRequest`, `CancelRequested`, `BargeIn`, `StateChanged`,
+  `ListenRequested`, `PrivacyChanged` (chiude davvero il microfono), `UserTextInput`, `ConfirmationResolved`.
+- Produce: `WakeWordDetected`, `Speech*`, `TranscriptReady`, `BargeIn`, `Playback*`, `AudioLevel`.
 
 ## Dipendenze
 - `jarvis.core`; extra `voice` (sounddevice, onnxruntime, openwakeword, onnx-asr, kokoro-onnx).

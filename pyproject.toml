@@ -5,6 +5,7 @@ description = "J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100%
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.3",
     "httpx>=0.29.0",
     "psutil>=7.2.2",
     "pydantic>=2.14.4",
@@ -12,6 +13,8 @@ dependencies = [
     "pyyaml>=6.0.5",
     "structlog>=26.1.0",
     "typer>=0.29.4",
+    "uvicorn>=0.58.0",
+    "websockets>=17.4",
 ]
 
 [project.scripts]
@@ -102,7 +105,7 @@ type = "forbidden"
 source_modules = ["jarvis.core"]
 forbidden_modules = [
     "jarvis.llm", "jarvis.brain", "jarvis.voice", "jarvis.memory", "jarvis.skills",
-    "jarvis.security", "jarvis.api", "jarvis.scheduler", "jarvis.app", "jarvis.cli",
+    "jarvis.security", "jarvis.api", "jarvis.scheduler", "jarvis.app", "jarvis.cli", "jarvis.hud_app",
 ]
 
 [[tool.importlinter.contracts]]
@@ -112,7 +115,7 @@ source_modules = [
     "jarvis.llm", "jarvis.brain", "jarvis.voice", "jarvis.memory",
     "jarvis.skills", "jarvis.security", "jarvis.api", "jarvis.scheduler",
 ]
-forbidden_modules = ["jarvis.app", "jarvis.cli"]
+forbidden_modules = ["jarvis.app", "jarvis.cli", "jarvis.hud_app"]
 
 [dependency-groups]
 dev = [

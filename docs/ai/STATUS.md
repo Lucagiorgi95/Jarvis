@@ -1,14 +1,14 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-20 — sessione #38 (T-308, T-305, T-306, chiusura M3)
+Ultimo aggiornamento: 2026-12-20 — sessione #39 (T-601, T-602, T-603, T-605)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
 **M2 — Voce** · completata (12/13 ✅, T-209 🟡 latenza P50 1,59 s; review `docs/ai/reviews/M2.md`)
 **M3 — Strumenti e sicurezza** · completata (review `docs/ai/reviews/M3.md`)
-**M6 — HUD** · corrente, anticipata rispetto a M4–M5 (deciso dall'utente)
+**M6 — HUD** · corrente, anticipata rispetto a M4–M5 (4/5 ✅; resta T-604, impostazioni)
 
 ## Cosa funziona oggi
 > Dettaglio per task fino a T-212: `docs/ai/archive/STATUS_M0-M2_cosa-funziona.md`.
@@ -24,6 +24,9 @@ Ultimo aggiornamento: 2026-12-20 — sessione #38 (T-308, T-305, T-306, chiusura
   strumenti 2,3–3,4 s (T-307); promemoria/sveglie e info di sistema (T-304b);
   modello `qwen3.5:9b-cc` con persona v5 (T-308, ADR-010); contenuti esterni delimitati e 20 casi di
   injection (T-305); dati mancanti chiesti, mai inventati (T-306, ADR-011).
+- **M6** — `jarvis hud`: pagina locale con nucleo animato reattivo alla voce, conversazione in
+  streaming, attività degli strumenti, conferme L2/L3 col pulsante, stato del PC, push-to-talk,
+  modalità privata che rilascia il microfono (verificato nel registro di Windows).
 - **M2** — `jarvis run --voice`: wake word → VAD → Parakeet → LLM → normalizzatore → Kokoro,
   barge-in, follow-up senza wake word, anti-eco half-duplex, "basta/stop" a voce,
   stato continuo THINKING → SPEAKING. `python -m bench.e2e_bench` misura le latenze.
@@ -36,7 +39,7 @@ Ultimo aggiornamento: 2026-12-20 — sessione #38 (T-308, T-305, T-306, chiusura
 |---|---|---|
 | Latenza vocale su questo hardware | P50 1,31–1,69 s (budget 1,5); con strumenti 2,5–4,5 s | T-310, T-311 (ROADMAP) |
 | Dati voce solo sintetici | aperto | l'utente registra frasi e wake word (Inbox) |
-| Altri modelli Ollama in VRAM insieme a Jarvis | aperto | pannello sistema dell'HUD li segnala |
+| Altri modelli Ollama in VRAM insieme a Jarvis | ✅ segnalato | avviso nel pannello Sistema dell'HUD |
 | GPU AMD senza CUDA: faster-whisper solo su CPU | nuovo | T-006: confronto con whisper.cpp Vulkan |
 | Modello dev 36 GB > VRAM+RAM (26 GB): lento, in swap | ✅ superato | ADR-006: sviluppo con Claude Code |
 | Prompt freddo lento (6k token = 17 s) | nuovo | riscaldamento all'avvio e dopo ogni riassunto (T-105) |
@@ -52,10 +55,12 @@ Ultimo aggiornamento: 2026-12-20 — sessione #38 (T-308, T-305, T-306, chiusura
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 100% (`evals.run_tools`, 80 turni) |
-| Test verdi | 100% | 507/507 |
+| Test verdi | 100% | 537/537 + 6 HUD |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 97%, onestà 5/5; frasi di controllo 100% (T-306) |
+| Evento → HUD (P50 / P95) | ≤ 100 ms | 2 / 13 ms (73 eventi) |
+| `jarvis hud` con voce: avvio → pronto | — | 49 s; pagina visibile dopo 3 s |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. CORE/FRONTEND — M6: T-601, T-602, T-603, T-605
-2. Utente — prova al microfono: `uv run jarvis run --voice`
+1. AI — T-310 latenza con strumenti · FRONTEND — T-604 impostazioni
+2. Utente — prova al microfono: `uv run jarvis hud --voice`

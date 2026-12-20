@@ -158,6 +158,20 @@ caricamento da disco arriva a ~50 s.
 restare sul modello precedente (la scelta è dell'utente; resta disponibile via `llm.model`).
 **Conseguenze.** Per la visione (T-801) serve un modello con proiettore: il precedente lo ha.
 
+## ADR-012 — API locale e contratti v1.1 per l'HUD
+**Stato.** Accettato · **Data.** 2026-12-20 · **Task.** T-601
+**Contesto.** L'HUD deve mostrare lo stato in tempo reale e comandare Jarvis. I contratti v1.0 non hanno
+eventi per livello audio, modalità privata e push-to-talk.
+**Decisione.** Tre eventi nuovi, solo aggiunte: `AudioLevel` (0–1, mai audio), `PrivacyChanged`,
+`ListenRequested`. FastAPI (MIT) + uvicorn (BSD) + websockets (BSD) nello stesso processo ed event
+loop. Un solo WebSocket `/ws`: snapshot, poi eventi da un elenco esplicito (`PUBLIC_EVENTS`).
+Le conferme dal pulsante valgono solo per il `call_id` mostrato. Accesso locale senza token ma con
+controllo di `Origin` e `Host`: senza, ogni sito aperto nel browser potrebbe comandare Jarvis.
+**Alternative scartate.** Server-Sent Events + POST (due canali e CSRF da gestire); token anche in
+locale (da copiare a ogni avvio, senza vantaggi contro le pagine web); app Electron/Tauri
+(centinaia di MB o un toolchain Rust per una pagina locale).
+**Conseguenze.** Un evento nuovo non arriva al browser finché non è in `PUBLIC_EVENTS`.
+
 ## ADR-011 — Dati mancanti: si chiede, non si inventa
 **Stato.** Accettato · **Data.** 2026-12-20 · **Task.** T-306
 **Contesto.** Sulle richieste incomplete ("metti un timer") il 9B chiama lo strumento con valori

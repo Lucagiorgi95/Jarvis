@@ -10,6 +10,7 @@ from jarvis.brain.prompts import describe_capabilities, load_prompt
 from jarvis.core.bus import EventBus
 from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import LLMClient, Skill
+from jarvis.core.events import AudioLevel
 from jarvis.core.orchestrator import Orchestrator
 from jarvis.llm.echo import EchoLLM
 from jarvis.llm.openai_compat import OpenAICompatClient
@@ -48,7 +49,7 @@ def build_app(
     extra_skills: Sequence[Skill] = (),
 ) -> JarvisApp:
     """Crea bus, LLM, ContextManager e Orchestrator (da chiamare dentro l'event loop)."""
-    bus = EventBus(log_events=False)
+    bus = EventBus(log_events=False, droppable=(AudioLevel,))
     llm: LLMClient = EchoLLM() if fake_llm else OpenAICompatClient(cfg.llm)
     registry = load_registry(cfg, SkillDeps(bus=bus), extra_skills)
     persona = load_prompt(

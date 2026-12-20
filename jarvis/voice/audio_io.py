@@ -23,6 +23,7 @@ from jarvis.core.contracts import FRAME_SAMPLES, SAMPLE_RATE, AudioClip, AudioFr
 log = structlog.get_logger(__name__)
 StreamFactory = Callable[..., Any]  # firma compatibile con sd.InputStream / sd.OutputStream
 Device = int | str | None
+LEVEL_BLOCKS = 4  # un livello ogni 4 blocchi da 20 ms
 
 
 def _sounddevice() -> Any:
@@ -39,6 +40,15 @@ def resample(pcm: bytes, src_rate: int, dst_rate: int) -> np.ndarray:
     n_out = round(data.size * dst_rate / src_rate)
     x_new = np.linspace(0, data.size - 1, n_out)
     return np.interp(x_new, np.arange(data.size), data).astype(np.int16)
+
+
+def pcm_level(data: np.ndarray) -> float:
+    """Intensità percepita 0–1 di campioni int16 (−55 dB → 0, −10 dB → 1), per l'HUD."""
+    if data.size == 0:
+        return 0.0
+    rms = float(np.sqrt(np.mean(np.square(data.astype(np.float32)))))
+    db = 20 * math.log10(max(rms, 1.0) / 32768)
+    return min(1.0, max(0.0, (db + 55) / 45))
 
 
 class PreRoll:
@@ -136,6 +146,7 @@ class Speaker:
         stream_factory: StreamFactory | None = None,
         on_start: Callable[[], None] | None = None,
         on_finish: Callable[[], None] | None = None,
+        on_level: Callable[[float], None] | None = None,
     ) -> None:
         self._device = device
         self.sample_rate = sample_rate
@@ -143,6 +154,8 @@ class Speaker:
         self._factory = stream_factory
         self._on_start = on_start
         self._on_finish = on_finish
+        self._on_level = on_level
+        self._blocks = 0
         self._lock = threading.Lock()
         self._pending: deque[np.ndarray] = deque()
         self._playing = False
@@ -212,6 +225,12 @@ class Speaker:
             finished = self._playing and not self._pending and filled < frames
             self._playing = (self._playing or started) and not finished
         outdata[:, 0] = out
+        self._blocks += 1
+        if self._on_level is not None and (
+            finished or (filled and self._blocks % LEVEL_BLOCKS == 0)
+        ):
+            report, level = self._on_level, 0.0 if finished else pcm_level(out)
+            self._notify(lambda: report(level))
         if started:
             self._notify(self._started)
         if finished:

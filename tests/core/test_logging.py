@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 import structlog
@@ -53,3 +54,14 @@ def test_module_level_filters_debug(tmp_path: Path) -> None:
     text = log_file.read_text(encoding="utf-8")
     assert "visible_event" in text
     assert "hidden_event" not in text
+
+
+def test_library_debug_logs_never_reach_the_file(tmp_path: Path) -> None:
+    """uvicorn, httpx e openai a DEBUG scrivono il testo delle conversazioni."""
+    log_file = tmp_path / "j.jsonl"
+    configure_logging("DEBUG", log_file=log_file, console=False)
+    logging.getLogger("uvicorn.error").debug('> TEXT \'{"text": "segreto"}\'')
+    logging.getLogger("openai._base_client").info("segreto")
+    logging.getLogger("uvicorn.error").warning("porta lenta")
+    written = log_file.read_text(encoding="utf-8")
+    assert "segreto" not in written and "porta lenta" in written

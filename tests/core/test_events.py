@@ -31,12 +31,20 @@ SAMPLES: dict[str, dict[str, Any]] = {
     "SpeakRequest": {"text": "Promemoria", "priority": "warn"},
     "CancelRequested": {"reason": "stop"},
     "ProactiveNotice": {"title": "Meteo", "body": "Piove alle 18"},
+    "AudioLevel": {"source": "mic", "level": 0.4},
+    "PrivacyChanged": {"on": True},
     "ErrorOccurred": {"module": "voice", "message": "mic assente", "recoverable": False},
 }
 
 
 def test_all_events_have_a_sample() -> None:
-    no_fields = {"SpeechStarted", "PlaybackStarted", "PlaybackFinished", "BargeIn"}
+    no_fields = {
+        "SpeechStarted",
+        "PlaybackStarted",
+        "PlaybackFinished",
+        "BargeIn",
+        "ListenRequested",
+    }
     assert set(EVENT_TYPES) == set(SAMPLES) | no_fields
 
 

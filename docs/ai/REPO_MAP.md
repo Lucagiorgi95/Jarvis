@@ -1,22 +1,23 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-20 18:15 (dettaglio 0). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-20 18:36 (dettaglio 0). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
-- `jarvis/app.py` (90) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+- `jarvis/app.py` (91) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
 - `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
 - `jarvis/chat.py` (140) — `jarvis chat`: chat da terminale con streaming.
-- `jarvis/cli.py` (85) — Riga di comando `jarvis`.
-- `jarvis/live.py` (115) — Sessione vocale (`jarvis run --voice`): microfono → Jarvis → altoparlante, finché Ctrl+C.
+- `jarvis/cli.py` (109) — Riga di comando `jarvis`.
+- `jarvis/hud_app.py` (138) — `jarvis hud`: assistente + API + interfaccia nel browser, in un solo processo.
+- `jarvis/live.py` (120) — Sessione vocale (`jarvis run --voice`): microfono → Jarvis → altoparlante, finché Ctrl+C.
 
 ## jarvis/api/
 - `jarvis/api/__init__.py` (2) — jarvis.api: API locale FastAPI + WebSocket per l'HUD.
 - `jarvis/api/access.py` (60) — Chi può parlare con l'API (FR-HUD-008, NFR-SEC-001).
-- `jarvis/api/hub.py` (172) — Collegamenti WebSocket: eventi → browser, comandi del browser → bus.
-- `jarvis/api/server.py` (139) — Applicazione FastAPI dell'HUD e server uvicorn nello stesso event loop di Jarvis.
+- `jarvis/api/hub.py` (179) — Collegamenti WebSocket: eventi → browser, comandi del browser → bus.
+- `jarvis/api/server.py` (174) — Applicazione FastAPI dell'HUD e server uvicorn nello stesso event loop di Jarvis.
 - `jarvis/api/stats.py` (65) — Pannello sistema (FR-HUD-004): CPU, RAM, disco e modello caricato, letti ogni 2 s.
-- `jarvis/api/view.py` (166) — Vista dell'assistente per l'HUD: riduce gli eventi del bus a uno stato serializzabile.
+- `jarvis/api/view.py` (171) — Vista dell'assistente per l'HUD: riduce gli eventi del bus a uno stato serializzabile.
 
 ## jarvis/brain/
 - `jarvis/brain/__init__.py` (2) — jarvis.brain: Persona, prompt versionati e ContextManager.
@@ -31,15 +32,16 @@
 ## jarvis/core/
 - `jarvis/core/__init__.py` (2) — jarvis.core: Contratti, eventi, errori, config, logging, EventBus e Orchestrator.
 - `jarvis/core/bus.py` (173) — EventBus asyncio in-process: publish non bloccante, una coda e un task per sottoscrittore.
-- `jarvis/core/config.py` (203) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
-- `jarvis/core/confirm.py` (123) — Conferme delle azioni L2/L3 (FR-SEC-002, T-303).
+- `jarvis/core/commands.py` (45) — Frasi che agiscono subito, senza passare dall'LLM: stop (FR-BRN-005) e privacy (FR-SEC-008).
+- `jarvis/core/config.py` (204) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
+- `jarvis/core/confirm.py` (140) — Conferme delle azioni L2/L3 (FR-SEC-002, T-303).
 - `jarvis/core/contracts.py` (232) — Contratti v1.0 tra i moduli: tipi di dati immutabili e Protocol (CONTRACTS.md §2, §5, §6).
 - `jarvis/core/errors.py` (40) — Gerarchia degli errori di Jarvis (CONTRACTS.md §7).
-- `jarvis/core/events.py` (149) — Eventi dell'EventBus (CONTRACTS.md §3). Immutabili, serializzabili in JSON.
+- `jarvis/core/events.py` (166) — Eventi dell'EventBus (CONTRACTS.md §3). Immutabili, serializzabili in JSON.
 - `jarvis/core/grounding.py` (92) — Dati inventati (FR-BRN-007, T-306): un argomento indispensabile deve venire dall'utente.
 - `jarvis/core/honesty.py` (99) — Filtro in streaming per la linea rossa "mai dichiarare un'azione senza ToolResult" (T-300).
-- `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
-- `jarvis/core/orchestrator.py` (321) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+- `jarvis/core/logging.py` (106) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
+- `jarvis/core/orchestrator.py` (329) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
 - `jarvis/core/tool_loop.py` (224) — Ciclo di un turno con strumenti (T-302): LLM → chiamate → risultati → LLM, max N chiamate.
 - `jarvis/core/untrusted.py` (34) — Contenuti non fidati (FR-SEC-004, T-305): web, email, file, MCP arrivano al modello come dati.
@@ -79,12 +81,12 @@
 
 ## jarvis/voice/
 - `jarvis/voice/__init__.py` (2) — jarvis.voice: Pipeline vocale.
-- `jarvis/voice/audio_io.py` (233) — I/O audio: microfono → `AudioFrame`, `AudioClip` → altoparlante, pre-roll.
+- `jarvis/voice/audio_io.py` (252) — I/O audio: microfono → `AudioFrame`, `AudioClip` → altoparlante, pre-roll.
 - `jarvis/voice/clauses.py` (75) — Taglio in proposizioni del testo in streaming: il TTS parte alla prima proposizione.
 - `jarvis/voice/normalize.py` (183) — Normalizzazione del testo per il TTS (FR-VOC-008, ADR-007).
 - `jarvis/voice/numbers_it.py` (79) — Numeri interi in lettere, in italiano (0 – 999.999.999.999).
-- `jarvis/voice/pipeline.py` (107) — Pipeline vocale: microfono → wake word / cattura della frase; barge-in e anti-eco.
-- `jarvis/voice/runtime.py` (123) — Composizione della voce: motori reali (o finti) + microfono, altoparlante e worker.
+- `jarvis/voice/pipeline.py` (163) — Pipeline vocale: microfono → wake word / cattura della frase; barge-in e anti-eco.
+- `jarvis/voice/runtime.py` (143) — Composizione della voce: motori reali (o finti) + microfono, altoparlante e worker.
 - `jarvis/voice/sounds.py` (27) — Suoni di sistema generati in codice (nessun asset esterno né protetto da copyright).
 - `jarvis/voice/sources.py` (32) — Sorgenti di frame alternative al microfono (file, test, benchmark).
 - `jarvis/voice/stt.py` (129) — STT: Parakeet TDT 0.6B v3 via onnx-asr su CPU (ADR-005), solo file locali.
@@ -94,8 +96,21 @@
 - `jarvis/voice/wake.py` (93) — Wake word: openWakeWord (modelli ONNX inclusi nel pacchetto) + loop con soglia e cooldown.
 
 ## hud/src/ (file non Python)
+- `hud/src/App.tsx` (125)
+- `hud/src/components/Activity.tsx` (41)
+- `hud/src/components/Composer.tsx` (79)
+- `hud/src/components/Confirm.tsx` (70)
+- `hud/src/components/Conversation.tsx` (95)
+- `hud/src/components/Core.tsx` (105)
+- `hud/src/components/icons.tsx` (38)
+- `hud/src/components/System.tsx` (77)
 - `hud/src/core/connection.ts` (59)
-- `hud/src/core/protocol.ts` (117)
-- `hud/src/core/store.ts` (113)
+- `hud/src/core/field.ts` (57)
+- `hud/src/core/labels.ts` (46)
+- `hud/src/core/protocol.ts` (118)
+- `hud/src/core/store.test.ts` (78)
+- `hud/src/core/store.ts` (115)
 - `hud/src/core/useJarvis.ts` (47)
+- `hud/src/main.tsx` (14)
+- `hud/src/style.css` (136)
 

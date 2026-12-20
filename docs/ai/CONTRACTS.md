@@ -1,5 +1,5 @@
 # CONTRACTS — interfacce tra moduli
-> Versione: **v1.0 (congelata, T-004, 2026-12-17)**. Ogni modifica richiede un ADR.
+> Versione: **v1.1 (congelata; v1.0 T-004, v1.1 ADR-012, 2026-12-20)**. Ogni modifica richiede un ADR.
 > Codice di riferimento: `jarvis/core/contracts.py`, `events.py`, `states.py`, `errors.py`.
 > Questo file ne è il riassunto leggibile (max 3k token).
 
@@ -38,6 +38,9 @@ Base: `Event(id: UUID, ts: datetime UTC, turn_id: UUID | None)`. Registro: `EVEN
 | `BargeIn` | — | voice | core |
 | `CancelRequested` | reason | voice, api | core |
 | `ProactiveNotice` | title, body, priority | scheduler | core |
+| `AudioLevel` | source: mic/speaker, level 0–1 | voice | hud |
+| `PrivacyChanged` | on | core, api | voice, core, hud |
+| `ListenRequested` | — (push-to-talk) | api | voice |
 | `ErrorOccurred` | module, message, recoverable | tutti | core, hud |
 
 ## 4. Stati dell'assistente (`states.py`)

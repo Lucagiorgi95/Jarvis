@@ -115,7 +115,8 @@ class SkillsSection(_Section):
 class ApiSection(_Section):
     host: str = "127.0.0.1"
     port: int = Field(8765, ge=1024, le=65535)
-    token: SecretStr | None = None
+    token: SecretStr | None = None  # obbligatorio se `host` non è locale (FR-HUD-008)
+    dev_origins: list[str] = Field(default_factory=list)  # es. http://localhost:5173 (Vite)
 
 
 class IntegrationToggle(_Section):

@@ -68,10 +68,11 @@ async def start_voice(
     frames: AsyncIterator[AudioFrame] | None = None,
     sink: AudioSink | None = None,
     write: Writer | None = None,
+    app: JarvisApp | None = None,
 ) -> tuple[JarvisApp, VoiceRuntime]:
     """Costruisce app + voce; i modelli si caricano in un thread (l'event loop resta libero)."""
     out = write or _stdout
-    app = build_app(cfg, fake_llm=fake_llm, voice=True)
+    app = app or build_app(cfg, fake_llm=fake_llm, voice=True)
     view = LiveView(out, cfg.app.name)
     for etype in (StateChanged, TranscriptReady, AssistantMessage, ErrorOccurred):
         app.bus.subscribe(etype, view.on_event, name="live.view")
@@ -81,7 +82,11 @@ async def start_voice(
             asyncio.to_thread(load_engines, cfg), app.context.warm_up()
         )
     voice = VoiceRuntime(cfg, app.bus, engines, frames=frames, sink=sink)
-    await voice.start()
+    try:
+        await voice.start()
+    except BaseException:  # es. nessun microfono: niente pezzi lasciati accesi
+        await voice.aclose()
+        raise
     return app, voice
 
 

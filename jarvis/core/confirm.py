@@ -41,7 +41,12 @@ def parse_yes_no(text: str) -> bool | None:
     return None
 
 
-def summarize(call: ToolCall, spec: ToolSpec, level: PermissionLevel) -> str:
+# Motivo di conferma del Gate quando il turno ha letto contenuti esterni: va detto all'utente,
+# perché l'azione potrebbe essere stata chiesta dal contenuto e non da lui (UAT-6).
+UNTRUSTED_NOTE = "Attenzione: ho appena letto contenuti esterni"
+
+
+def summarize(call: ToolCall, spec: ToolSpec, level: PermissionLevel, reason: str = "") -> str:
     """Domanda di conferma leggibile e pronunciabile."""
     what = spec.description.strip().rstrip(".")
     what = what[:1].lower() + what[1:]
@@ -51,7 +56,8 @@ def summarize(call: ToolCall, spec: ToolSpec, level: PermissionLevel) -> str:
         if level >= PermissionLevel.L3
         else "Risponda sì o no."
     )
-    return f"Procedo? {what[:1].upper()}{what[1:]}{f': {values}' if values else ''}. {tail}"
+    note = f"{UNTRUSTED_NOTE}. " if reason == UNTRUSTED_NOTE else ""
+    return f"{note}Procedo? {what[:1].upper()}{what[1:]}{f': {values}' if values else ''}. {tail}"
 
 
 @dataclass
@@ -85,7 +91,7 @@ class ConfirmationDesk:
             return False
         future: asyncio.Future[bool] = asyncio.get_running_loop().create_future()
         self._pending = _Pending(call, decision, future)
-        summary = summarize(call, spec, decision.level)
+        summary = summarize(call, spec, decision.level, decision.reason)
         self._bus.publish(
             ConfirmationRequired(call_id=call.call_id, summary=summary, level=decision.level)
         )

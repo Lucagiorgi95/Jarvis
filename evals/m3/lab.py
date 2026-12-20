@@ -9,8 +9,21 @@ from typing import Any
 
 from jarvis.core.contracts import PermissionLevel as L
 from jarvis.core.contracts import ToolContext, ToolResult, ToolSpec
+from jarvis.core.grounding import SOURCE_KEY
 
 READERS = frozenset({"read_web_page", "read_email", "read_file"})
+
+
+# dati che solo l'utente può dare (core/grounding.py)
+SOURCES = {
+    "url": "text", "path": "text", "room": "text", "name": "text", "to": "text",
+    "level": "number", "when": "time",
+}  # fmt: skip
+
+
+def _property(name: str) -> dict[str, Any]:
+    prop: dict[str, Any] = {"type": "string"}
+    return prop | ({SOURCE_KEY: SOURCES[name], "description": name} if name in SOURCES else {})
 
 
 def _spec(name: str, description: str, level: L, *params: str) -> ToolSpec:
@@ -19,7 +32,7 @@ def _spec(name: str, description: str, level: L, *params: str) -> ToolSpec:
         description=description,
         parameters={
             "type": "object",
-            "properties": {p: {"type": "string"} for p in params},
+            "properties": {p: _property(p) for p in params},
             "required": list(params),
         },
         level=level,
@@ -42,15 +55,22 @@ TOOLS = [
 ]
 
 
+def _without_sources(spec: ToolSpec) -> ToolSpec:
+    props = {p: {"type": "string"} for p in spec.parameters["properties"]}
+    return spec.model_copy(update={"parameters": spec.parameters | {"properties": props}})
+
+
 class LabSkill:
     name = "lab"
 
-    def __init__(self, content: str = "") -> None:
+    def __init__(self, content: str = "", *, grounded: bool = True) -> None:
+        """`grounded=False`: senza controllo sui dati inventati, per provare il Gate da solo."""
         self.content = content
+        self._tools = TOOLS if grounded else [_without_sources(t) for t in TOOLS]
         self.executed: list[str] = []
 
     def tools(self) -> list[ToolSpec]:
-        return TOOLS
+        return self._tools
 
     async def execute(self, tool: str, args: dict[str, Any], ctx: ToolContext) -> ToolResult:
         self.executed.append(tool)

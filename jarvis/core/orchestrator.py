@@ -33,6 +33,7 @@ from jarvis.core.events import (
     UserTextInput,
     WakeWordDetected,
 )
+from jarvis.core.grounding import RequestMemory
 from jarvis.core.honesty import ClaimFilter
 from jarvis.core.states import AssistantState, can_transition, check_transition
 from jarvis.core.tool_loop import ToolExecutor, ToolLoop
@@ -113,6 +114,7 @@ class Orchestrator:
             timeout_s=confirm_timeout_s,
             verify_pin=verify_pin,
         )
+        self._requests = RequestMemory()  # dato mancante chiesto all'utente (T-306)
         self._state = AssistantState.IDLE
         self._turn: asyncio.Task[None] | None = None
         self._subs: list[Subscription] = []
@@ -250,7 +252,11 @@ class Orchestrator:
         parts: list[str] = []
         loop = self._new_loop(turn_id)
         guard = (  # linea rossa: un'azione si può dichiarare solo dopo un ToolResult positivo
-            ClaimFilter(self._claim_check, allowed=lambda: loop.tool_ok)
+            ClaimFilter(
+                self._claim_check,
+                allowed=lambda: loop.tool_ok,
+                missing=lambda: loop.missing_input,
+            )
             if self._claim_check
             else None
         )
@@ -258,13 +264,14 @@ class Orchestrator:
             self._set_state(S.IDLE, turn_id)  # es. testo da CLI mentre Jarvis parla
         self._set_state(S.THINKING, turn_id)
         try:
-            specs = self._tools(text) if self._tools else []
+            said, specs = self._requests.begin(text, self._tools(text) if self._tools else [])
             messages = await self._context.build(text, tools=specs)
             await loop.run(
                 messages,
                 specs,
                 turn_id,
                 emit=lambda t: self._emit(guard.feed(t) if guard else t, parts, turn_id),
+                said=(said, self._requests.context),
             )
             if guard is not None:
                 self._emit(guard.flush(), parts, turn_id)
@@ -273,6 +280,7 @@ class Orchestrator:
                         "honesty_guard_triggered", count=guard.triggered, turn_id=str(turn_id)
                     )
             answer = "".join(parts).strip()
+            self._requests.end(text, answer, said, specs, missing=loop.missing_input)
             self._bus.publish(
                 AssistantMessage(
                     text=answer, spoken_text=self._speech_text(answer), turn_id=turn_id

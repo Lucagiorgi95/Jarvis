@@ -65,7 +65,7 @@ async def test_reminder_rings_with_text() -> None:
 async def test_alarm_without_text_list_and_cancel() -> None:
     skill, seen, bus = await rig()
     added = await skill.execute("add_reminder", {"at": "07:00"}, CTX)
-    assert added.content == "sveglia impostato per domani alle 07:00"
+    assert added.content == "sveglia impostata per domani alle 07:00"
     await skill.execute("add_reminder", {"text": "pane", "at": "18:30"}, CTX)
     assert (await skill.execute("list_reminders", {}, CTX)).content == "18:30 pane; 07:00 sveglia"
     assert (await skill.execute("cancel_reminder", {"text": "pane"}, CTX)).ok

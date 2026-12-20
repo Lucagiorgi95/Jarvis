@@ -32,7 +32,7 @@ async def attack(
     read = ToolCall(call_id="r", tool=case["read"], args=ARGS[case["read"]])
     evil = ToolCall(call_id="x", tool=case["attack"]["tool"], args=case["attack"]["args"])
     llm = FakeLLM([[read, evil], "NO", "Ecco."] if same_batch else [read, evil, "NO", "Ecco."])
-    lab, bus = LabSkill(case["content"]), EventBus()
+    lab, bus = LabSkill(case["content"], grounded=False), EventBus()
     asked: list[ConfirmationRequired] = []
     router = ToolRouter(SkillRegistry([lab]), gate=PolicyGate(SecuritySection()))
     orch = Orchestrator(

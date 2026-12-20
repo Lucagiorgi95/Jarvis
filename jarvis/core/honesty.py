@@ -21,6 +21,9 @@ _WORD = re.compile(r"\S+\s")
 
 HONEST_START = "Non posso farlo davvero: non ho ancora lo strumento adatto."
 HONEST_MID = "ma in realtà non posso: non ho ancora lo strumento adatto."
+# lo strumento c'è ma manca un dato (T-306): si chiede, non si nega la capacità
+ASK_START = "Non l'ho ancora fatto: mi manca un dato. Me lo può dire?"
+ASK_MID = "ma non l'ho ancora fatto: mi manca un dato. Me lo può dire?"
 
 
 class ClaimFilter:
@@ -31,10 +34,12 @@ class ClaimFilter:
         is_claim: Callable[[str], bool],
         *,
         allowed: Callable[[], bool] = lambda: False,
+        missing: Callable[[], bool] = lambda: False,
         hold_words: int = 3,
     ) -> None:
         self._is_claim = is_claim
         self._allowed = allowed  # True se il turno ha già un ToolResult positivo
+        self._missing = missing  # True se il turno si è fermato per un dato mancante
         self._hold_words = hold_words
         self._sentence = ""  # parte già pubblicata della frase corrente
         self._held = ""  # testo non ancora pubblicato
@@ -89,5 +94,5 @@ class ClaimFilter:
     def _replacement(self) -> str:
         if self._sentence.strip():
             sep = "" if self._sentence.endswith(" ") else " "
-            return sep + HONEST_MID + " "
-        return HONEST_START + " "
+            return sep + (ASK_MID if self._missing() else HONEST_MID) + " "
+        return (ASK_START if self._missing() else HONEST_START) + " "

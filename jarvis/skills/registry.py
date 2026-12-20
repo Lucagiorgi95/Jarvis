@@ -9,7 +9,7 @@ from __future__ import annotations
 import importlib
 import inspect
 import pkgutil
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import cast
@@ -81,8 +81,11 @@ def available() -> list[str]:
     return sorted(m.name for m in pkgutil.iter_modules(builtin.__path__) if not m.ispkg)
 
 
-def load_registry(cfg: JarvisConfig, deps: SkillDeps | None = None) -> SkillRegistry:
-    """Importa e crea le skill in `skills.enabled`; errore chiaro se una non esiste."""
+def load_registry(
+    cfg: JarvisConfig, deps: SkillDeps | None = None, extra: Sequence[Skill] = ()
+) -> SkillRegistry:
+    """Importa e crea le skill in `skills.enabled`; errore chiaro se una non esiste.
+    `extra`: skill già costruite (eval e test)."""
     known = available()
     skills: list[Skill] = []
     for name in cfg.skills.enabled:
@@ -94,6 +97,6 @@ def load_registry(cfg: JarvisConfig, deps: SkillDeps | None = None) -> SkillRegi
         module = importlib.import_module(f"{builtin.__name__}.{name}")
         factory = cast(SkillFactory, module.create)
         skills.append(factory(cfg, deps or SkillDeps()))
-    registry = SkillRegistry(skills)
+    registry = SkillRegistry([*skills, *extra])
     log.info("skills_loaded", skills=[s.name for s in skills], tools=len(registry))
     return registry

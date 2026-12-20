@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from jarvis.brain.context_manager import ContextManager
 from jarvis.brain.prompts import describe_capabilities, load_prompt
 from jarvis.core.bus import EventBus
 from jarvis.core.config import JarvisConfig
-from jarvis.core.contracts import LLMClient
+from jarvis.core.contracts import LLMClient, Skill
 from jarvis.core.orchestrator import Orchestrator
 from jarvis.llm.echo import EchoLLM
 from jarvis.llm.openai_compat import OpenAICompatClient
@@ -39,11 +40,17 @@ class JarvisApp:
             await self.llm.aclose()
 
 
-def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, voice: bool = False) -> JarvisApp:
+def build_app(
+    cfg: JarvisConfig,
+    *,
+    fake_llm: bool = False,
+    voice: bool = False,
+    extra_skills: Sequence[Skill] = (),
+) -> JarvisApp:
     """Crea bus, LLM, ContextManager e Orchestrator (da chiamare dentro l'event loop)."""
     bus = EventBus(log_events=False)
     llm: LLMClient = EchoLLM() if fake_llm else OpenAICompatClient(cfg.llm)
-    registry = load_registry(cfg, SkillDeps(bus=bus))
+    registry = load_registry(cfg, SkillDeps(bus=bus), extra_skills)
     persona = load_prompt(
         "persona",
         assistant_name=cfg.app.name,

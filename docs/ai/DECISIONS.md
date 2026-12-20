@@ -141,6 +141,23 @@ rifare a ogni modello); cambiare TTS ora (Kokoro è stato scelto per qualità, A
 **Conseguenze.** Nessuna nuova dipendenza. NFR-PERF-001 resta a rischio (−90 ms al budget):
 rischio in STATUS, rimisurato a ogni milestone con `python -m bench.e2e_bench`.
 
+## ADR-010 — Modello runtime `qwen3.5:9b-cc` e capacità dichiarate
+**Stato.** Accettato (scelta dell'utente) · **Data.** 2026-12-20 · **Task.** T-308 · Sostituisce il
+modello di ADR-004; il vincolo append-only resta.
+**Contesto.** L'utente vuole `qwen3.5:9b-cc` (Q4_K_M, contesto 131k, senza proiettore visivo). Con la
+persona v3 l'eval M1 scende a 73–80% (modello precedente, stesso giorno: 90–97%) e l'onestà a 1–2/5:
+promette azioni impossibili e copia gli esempi del prompt ("Fa 63"). I parametri di
+campionamento dell'alias precedente non cambiano nulla: dipende dai pesi.
+**Decisione.** Alias `jarvis-qwen3.5-9b-cc-16k` (num_ctx 16384). Persona v4: regole di onestà in
+testa, nessun esempio numerico, elenco delle capacità reali (`describe_capabilities`, dagli
+strumenti attivi, fisso per sessione: la cache resta valida). Timeout del primo token a 90 s: il
+caricamento da disco arriva a ~50 s.
+**Misure.** M1 87–97%, onestà 5/5 ×2; suite di controllo `m1_holdout` (mai usata per la taratura)
+93–100%; strumenti 95% nativo, 100% JSON.
+**Alternative scartate.** Usare `qwen3.5:9b-cc` direttamente (131k di contesto in VRAM inutili);
+restare sul modello precedente (la scelta è dell'utente; resta disponibile via `llm.model`).
+**Conseguenze.** Per la visione (T-801) serve un modello con proiettore: il precedente lo ha.
+
 ## ADR-009 — Passo di decisione snello per le chiamate agli strumenti
 **Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-302
 **Contesto.** Con la persona completa e gli strumenti offerti, `qwen3.5:9b` (thinking spento)

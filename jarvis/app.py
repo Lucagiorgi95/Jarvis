@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from jarvis.brain.context_manager import ContextManager
-from jarvis.brain.prompts import load_prompt
+from jarvis.brain.prompts import describe_capabilities, load_prompt
 from jarvis.core.bus import EventBus
 from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import LLMClient
@@ -43,18 +43,19 @@ def build_app(cfg: JarvisConfig, *, fake_llm: bool = False, voice: bool = False)
     """Crea bus, LLM, ContextManager e Orchestrator (da chiamare dentro l'event loop)."""
     bus = EventBus(log_events=False)
     llm: LLMClient = EchoLLM() if fake_llm else OpenAICompatClient(cfg.llm)
+    registry = load_registry(cfg, SkillDeps(bus=bus))
     persona = load_prompt(
         "persona",
         assistant_name=cfg.app.name,
         user_title=cfg.app.user_title,
         humor_level=cfg.app.humor_level,
+        capabilities=describe_capabilities(registry.tools()),
     )
     context = ContextManager(
         llm, cfg.runtime_context, persona=persona.text, user_title=cfg.app.user_title
     )
     gate = PolicyGate(cfg.security)
     AuditLog(cfg.security.audit_db_path).attach(bus, gate)
-    registry = load_registry(cfg, SkillDeps(bus=bus))
     router = ToolRouter(registry, gate=gate)
     decision = load_prompt(
         "tool_decision", assistant_name=cfg.app.name, user_title=cfg.app.user_title

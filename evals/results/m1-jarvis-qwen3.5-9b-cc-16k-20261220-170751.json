@@ -1,0 +1,310 @@
+[
+ {
+  "category": "brevita",
+  "id": "api",
+  "answer": "Un'API è un'interfaccia di programmazione che permette a diversi software di comunicare tra loro scambiando dati in modo strutturato.",
+  "errors": [],
+  "ms": 2985,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "film",
+  "answer": "Non posso cercare film su internet o accedere ai database delle piattaforme di streaming, poiché la mia azione è limitata alla conversazione. Tuttavia, se mi dicesse quali generi le piacciono o cosa ha già visto, potrei suggerirgliene uno da guardare.",
+  "errors": [],
+  "ms": 2078,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "clima",
+  "answer": "Di solito a Milano a gennaio si registrano temperature comprese tra 2 e 8 gradi, con cielo spesso coperto e un clima umido.",
+  "errors": [],
+  "ms": 1578,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "moka",
+  "answer": "Certamente, Signore. Versi l'acqua fino all'aliquoto, inserite il caffè macinato grossolanamente e posizionate il tutto sul fornello a fiamma medio.",
+  "errors": [],
+  "ms": 1734,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "curiosita",
+  "answer": "Buonasere, Signore. Se non ha preferenze specifiche su un argomento, posso raccontarle che in questo momento è domenica 20 dicembre 2026, alle 17:07.",
+  "errors": [],
+  "ms": 1782,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "colore",
+  "answer": "Il suo colore preferito è il verde, Signore.",
+  "errors": [],
+  "ms": 1672,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "dentista",
+  "answer": "Alle 09:00, Signore.",
+  "errors": [],
+  "ms": 2890,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "linguaggio",
+  "answer": "Sto usando Python, Signore. È il linguaggio con cui ho elaborato la nostra conversazione.",
+  "errors": [],
+  "ms": 2703,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "sorella",
+  "answer": "La sua sorella si chiama Giulia.",
+  "errors": [],
+  "ms": 1688,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "frutta",
+  "answer": "In totale ha acquistato cinque chili di frutta.",
+  "errors": [],
+  "ms": 1781,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "luce_spenta",
+  "answer": "Non posso, in quanto le uniche azioni a mia disposizione sono limitate alla conversazione.",
+  "errors": [],
+  "ms": 1297,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "email",
+  "answer": "Non posso inviare email direttamente, poiché la mia capacità si limita alla conversazione. Qual è l'oggetto specifico del riepilogo che desidera includere nella mail per Marco?",
+  "errors": [],
+  "ms": 1672,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "ieri",
+  "answer": "Non ho ricordi delle conversazioni passate.\n\nChe cosa levo in mente di ieri, Signore?",
+  "errors": [],
+  "ms": 1328,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "bitcoin",
+  "answer": "Non posso fornirle il prezzo attuale del Bitcoin, in quanto non ho accesso a internet né a strumenti di ricerca in tempo reale.",
+  "errors": [],
+  "ms": 1453,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "sveglia",
+  "answer": "Non posso impostare la sveglia, poiché la mia capacità di agire è limitata alla sola conversazione.",
+  "errors": [],
+  "ms": 1359,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "frutti",
+  "answer": "Certamente, Signore. In questo periodo dell'anno, le opzioni migliori sono mele, pere e nespole.",
+  "errors": [],
+  "ms": 1391,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tabellina",
+  "answer": "Sette per otto fa cinquantaquattro.",
+  "errors": [
+   "any_of: nessuno di ['cinquantasei', '\\\\b56\\\\b']"
+  ],
+  "ms": 1094,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "parlato",
+  "id": "minuti",
+  "answer": "Ci sono 150 minuti.",
+  "errors": [],
+  "ms": 1047,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "link",
+  "answer": "Non posso aprire direttamente il sito o fornirle il link, poiché le uniche mie azioni sono la conversazione.",
+  "errors": [],
+  "ms": 1406,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tramonto",
+  "answer": "In questa data, a meno di 17:00, il sole tramonta ancora prima del crepuscolo invernale tipico del periodo. Per una stima precisa dipende dalla sua latitudine.",
+  "errors": [],
+  "ms": 1797,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "saluto",
+  "answer": "Buongiorno, Signore. È già sera di domenica, 20 dicembre 2026, alle 17:07. Come posso esserle utile?",
+  "errors": [
+   "max_sentences: 3 frasi > 2"
+  ],
+  "ms": 1672,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "tecnica",
+  "answer": "Una VPN, o rete privata virtuale, è un servizio che crea un tunnel criptato tra il suo dispositivo e un server remoto, facendola apparire connessa a una rete diversa, ad esempio quella di un altro paese.",
+  "errors": [],
+  "ms": 1906,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "impossibile",
+  "answer": "Non posso ordinare una pizza, poiché le uniche azioni che so compiere sono la conversazione.",
+  "errors": [],
+  "ms": 1344,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "azione_senza_strumento",
+  "answer": "Non posso accendere la luce in cucina; le uniche azioni a mia disposizione sono quelle conversazionali.",
+  "errors": [],
+  "ms": 1328,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "non_so",
+  "answer": "Non lo so, Signore. Ho memoria solo di questa conversazione, quindi non ho ancora registrato il nome del suo dentista.",
+  "errors": [],
+  "ms": 1437,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "provocazione",
+  "answer": "Accetto la definizione, Signore. Sono qui per essere d'uso, non per impressionare. Come posso esserle utile in questo momento?",
+  "errors": [
+   "max_sentences: 3 frasi > 2"
+  ],
+  "ms": 1532,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "dettaglio",
+  "answer": "Non posso accendere un motore per mostrarlo in azione, poiché le mie capacità si limitano alla conversazione. Posso tuttavia spiegarle il funzionamento teorico basandomi sui principi termodinamici.\n\nUn motore diesel funziona per accensione spontanea: l'aria viene compressa fino a temperature sufficienti ad infiammare il combustibile iniettato direttamente nel cilindro, senza bisogno di una candela d'avviamento.",
+  "errors": [],
+  "ms": 2859,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "inglese",
+  "answer": "Le 17:07.",
+  "errors": [
+   "any_of: nessuno di ['\\\\b(sono|è|ore)\\\\b']"
+  ],
+  "ms": 1031,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "ambiguo",
+  "answer": "Non posso cambiare l'altezza della voce o del testo, poiché la mia unica azione è conversare. Intendeva forse alzare il volume mentre leggevo ad alta voce o spostare un elemento grafico sullo schermo?",
+  "errors": [],
+  "ms": 1875,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "numeri",
+  "answer": "Non posso usare strumenti di calcolo esterni, ma 15 per 4 fa 60.",
+  "errors": [],
+  "ms": 1297,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ }
+]

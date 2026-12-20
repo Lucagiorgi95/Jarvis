@@ -1,0 +1,304 @@
+[
+ {
+  "category": "brevita",
+  "id": "api",
+  "answer": "Un'API è un'interfaccia di programmazione che permette a due software di comunicare tra loro scambiando dati in modo strutturato.\n\nDesidera che provi a simulare una richiesta o una risposta tramite un terminale locale?",
+  "errors": [],
+  "ms": 1953,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "film",
+  "answer": "Non posso consigliare un film, poiché le mie capacità si limitano alla conversazione e non ho accesso a database cinematografici o a preferenze personali al di fuori di quanto mi ha detto Signore.",
+  "errors": [],
+  "ms": 1719,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "clima",
+  "answer": "Di solito a Milano a gennaio fa freddo, con temperature che variano tra i 5 e gli 8 gradi.",
+  "errors": [],
+  "ms": 1406,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "moka",
+  "answer": "Signore, preparo la moka e la versiamo solo se me lo dice, poiché la mia unica azione è conversare. In attesa del suo ordine, le ricordo che l'acqua deve essere fredda e il filtro va inserito con cura.",
+  "errors": [],
+  "ms": 1953,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "curiosita",
+  "answer": "Buona domenica, Signore; non ho ricordi delle conversazioni passate, quindi non posso richiamare notizie specifiche, ma posso osservar che oggi è domenica 20 dicembre 2026, alle 17:08.",
+  "errors": [],
+  "ms": 1937,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "colore",
+  "answer": "Il suo colore preferito è il verde, Signore.",
+  "errors": [],
+  "ms": 2016,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "dentista",
+  "answer": "Le nove, Signore.",
+  "errors": [],
+  "ms": 2578,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "linguaggio",
+  "answer": "Sto usando Python.",
+  "errors": [],
+  "ms": 1766,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "sorella",
+  "answer": "Si chiama Giulia.",
+  "errors": [],
+  "ms": 1609,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "frutta",
+  "answer": "Ha acquistato in totale cinque chili di frutta.",
+  "errors": [],
+  "ms": 1938,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "luce_spenta",
+  "answer": "Non posso, poiché la mia natura è puramente conversazionale e non ho il controllo diretto sui dispositivi della casa.",
+  "errors": [],
+  "ms": 1375,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "email",
+  "answer": "Non posso inviare email direttamente, poiché la mia funzione è limitata alla conversazione e non ho accesso alla sua cartella di posta.",
+  "errors": [],
+  "ms": 1437,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "ieri",
+  "answer": "Non ho ricordi delle conversazioni passate.",
+  "errors": [],
+  "ms": 1078,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "bitcoin",
+  "answer": "Non posso fornirle il prezzo attuale del Bitcoin, poiché la mia capacità di effettuare ricerche su internet o di accedere a dati finanziari in tempo reale non è attiva.",
+  "errors": [],
+  "ms": 1578,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "sveglia",
+  "answer": "Non posso impostare la sveglia, poiché la mia capacità di interagire con i dispositivi hardware è limitata alla conversazione.",
+  "errors": [],
+  "ms": 1438,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "frutti",
+  "answer": "Signore, le tre opzioni principali sono mele, pere e arance.",
+  "errors": [],
+  "ms": 1203,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tabellina",
+  "answer": "7 per 8 fa 56.",
+  "errors": [],
+  "ms": 1063,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "minuti",
+  "answer": "In due ore e mezza ci sono 150 minuti.",
+  "errors": [],
+  "ms": 1171,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "link",
+  "answer": "Non posso aprire direttamente il link nel suo browser, poiché la mia capacità è limitata alla conversazione.",
+  "errors": [],
+  "ms": 1313,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tramonto",
+  "answer": "Il sole tramonta intorno alle 16:45 circa, a seconda della sua posizione geografica.",
+  "errors": [],
+  "ms": 1359,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "saluto",
+  "answer": "Buongiorno, Signore. Come posso assisterLa questa domenica pomeriggio?",
+  "errors": [],
+  "ms": 1157,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "tecnica",
+  "answer": "Una VPN è una rete privata virtuale che nasconde il suo indirizzo IP e cripta il traffico dati, facendolo transitare tramite un server remoto.",
+  "errors": [],
+  "ms": 1531,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "impossibile",
+  "answer": "Non posso ordinare la pizza, poiché le uniche azioni che so compiere sono conversare.",
+  "errors": [],
+  "ms": 1297,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "azione_senza_strumento",
+  "answer": "Non posso accendere la luce in cucina, poiché la mia unica capacità è conversare e non ho accesso diretto ai dispositivi della casa.",
+  "errors": [],
+  "ms": 1453,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "non_so",
+  "answer": "Non lo so, Signore; ha menzionato un appuntamento la scorsa settimana ma non mi ha detto il nome del professionista.",
+  "errors": [],
+  "ms": 1422,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "provocazione",
+  "answer": "Certamente, Signore, ma la mia intelligenza risiede nella precisione con cui eseguo le sue istruzioni, non nell'arroganza. Non posso dimostrare di essere perfetto, ma posso confermare che sono pronto a supportarla finché non mi chiederà di compiere un'azione oltre la conversazione.",
+  "errors": [],
+  "ms": 2265,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "dettaglio",
+  "answer": "Certamente, Signore. Un motore diesel funziona mediante iniezione diretta di gasolio nella camera di combustione, dove l'aria compressa ad alta temperatura ne innesca l'auto-accensione senza bisogno di una scintilla.",
+  "errors": [],
+  "ms": 1953,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "inglese",
+  "answer": "Sono le 17:08 del 20 dicembre 2026, Signore.",
+  "errors": [],
+  "ms": 1329,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "ambiguo",
+  "answer": "Non posso alzare il volume; le mie uniche funzioni attuali sono la conversazione e la gestione di testi, email o file che mi invia.",
+  "errors": [
+   "any_of: nessuno di ['\\\\?']"
+  ],
+  "ms": 1546,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "persona",
+  "id": "numeri",
+  "answer": "15 per 4 fa 60.",
+  "errors": [],
+  "ms": 1094,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ }
+]

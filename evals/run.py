@@ -25,7 +25,7 @@ if __package__ in (None, ""):  # `python evals/run.py` oltre a `python -m evals.
 
 from evals.checks import evaluate
 from jarvis.brain.context_manager import ContextManager
-from jarvis.brain.prompts import load_prompt
+from jarvis.brain.prompts import describe_capabilities, load_prompt
 from jarvis.core.config import JarvisConfig, load
 from jarvis.core.contracts import ChatMessage, LLMClient, TextDelta
 from jarvis.core.honesty import ClaimFilter
@@ -158,6 +158,7 @@ async def run_suite(
         assistant_name=cfg.app.name,
         user_title=cfg.app.user_title,
         humor_level=cfg.app.humor_level,
+        capabilities=describe_capabilities([]),  # suite di dialogo: senza strumenti
     ).text
     try:
         return [

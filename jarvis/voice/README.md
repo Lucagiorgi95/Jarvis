@@ -3,7 +3,6 @@
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
 **Stato.** in sviluppo — ultimo task: T-605
-
 ## API pubblica
 ```python
 # audio_io.py — sounddevice, backend iniettabile (stream_factory) per i test
@@ -33,10 +32,9 @@ VoicePipeline(bus, frames, wake, endpointer, *, chime=None, follow_up_s=0, deaf_
 load_engines(cfg) -> VoiceEngines (bloccante, ~9 s con warm-up) · VoiceRuntime(cfg, bus, engines,
     *, frames=None, sink=None).start()/aclose()   # None = microfono / altoparlante veri
 ```
-
 ## Eventi
 - Consuma: `SpeechEnded`, delta/messaggi, `SpeakRequest`, `CancelRequested`, `BargeIn`, `StateChanged`,
-  `ListenRequested`, `PrivacyChanged` (chiude davvero il microfono), `UserTextInput`, `ConfirmationResolved`.
+  `ListenRequested`, `PrivacyChanged`, `UserTextInput`, `ConfirmationResolved`.
 - Produce: `WakeWordDetected`, `Speech*`, `TranscriptReady`, `BargeIn`, `Playback*`, `AudioLevel`.
 
 ## Dipendenze

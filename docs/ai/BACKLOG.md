@@ -13,6 +13,7 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-20 | → T-604 — Uso della GPU in % assente dal pannello Sistema (AMD su Windows): valutare i contatori di prestazioni `GPU Engine` | T-603 |
 | 2026-12-20 | → T-503 — Uno strumento L0 che fa richieste di rete (es. aprire un URL) può portare fuori dati dopo aver letto contenuti ostili: in un turno `untrusted` va trattato almeno come L2 | T-305 |
 | 2026-12-20 | → T-801 — `qwen3.5:9b-cc` non ha il proiettore visivo; `jarvis-qwen3.5-9b-16k` sì | T-308 |
 | 2026-12-20 | → T-312 — `bench.e2e_bench` non riscalda il modello: col modello scarico il primo turno misura il caricamento (~40 s) | T-306 |
@@ -123,11 +124,11 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 ## M6 — HUD
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |
 |---|---|---|---|---|---|
-| T-601 | API FastAPI + stream eventi WebSocket (solo localhost, token per LAN) | CORE | M3 | M | ⬜ |
-| T-602 | HUD: struttura app, indicatore di stato animato originale, trascrizione | FRONTEND | T-601 | M | ⬜ |
-| T-603 | Pannelli: attività strumenti, conferme, sistema | FRONTEND | T-602 | M | ⬜ |
+| T-601 | API FastAPI + stream eventi WebSocket (solo localhost, token per LAN) | CORE | M3 | M | ✅ |
+| T-602 | HUD: struttura app, indicatore di stato animato originale, trascrizione | FRONTEND | T-601 | M | ✅ |
+| T-603 | Pannelli: attività strumenti, conferme, sistema | FRONTEND | T-602 | M | ✅ |
 | T-604 | Impostazioni e gestione memoria da UI | FRONTEND | T-603 | M | ⬜ |
-| T-605 | Chat testuale, push-to-talk, modalità privata | FRONTEND | T-602 | S | ⬜ |
+| T-605 | Chat testuale, push-to-talk, modalità privata | FRONTEND | T-602 | S | ✅ |
 
 ## M7 — Proattività
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |

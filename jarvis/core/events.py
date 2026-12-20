@@ -129,6 +129,23 @@ class CancelRequested(Event):
     reason: str = ""
 
 
+class AudioLevel(Event):
+    """Intensità dell'audio per l'HUD (0–1, ~12 al secondo): mai il contenuto."""
+
+    source: Literal["mic", "speaker"]
+    level: float = Field(ge=0, le=1)
+
+
+class PrivacyChanged(Event):
+    """Modalità privata attivata o disattivata: microfono spento (FR-SEC-008)."""
+
+    on: bool
+
+
+class ListenRequested(Event):
+    """Push-to-talk: ascolta subito, come dopo la wake word (FR-VOC-010)."""
+
+
 class ProactiveNotice(Event):
     """Avviso proattivo dello scheduler."""
 

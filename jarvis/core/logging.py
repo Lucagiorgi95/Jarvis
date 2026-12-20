@@ -25,11 +25,12 @@ _FILE_MAX_BYTES = 5 * 1024 * 1024
 _FILE_BACKUPS = 5
 
 
-def _redact_value(key: str, value: Any) -> Any:
+def redact_value(key: str, value: Any) -> Any:
+    """`***` se la chiave (anche annidata) è sensibile; usata da log e API."""
     if isinstance(value, SecretStr) or (_SECRET_KEY.search(key) and value is not None):
         return REDACTED
     if isinstance(value, Mapping):
-        return {k: _redact_value(str(k), v) for k, v in value.items()}
+        return {k: redact_value(str(k), v) for k, v in value.items()}
     return value
 
 
@@ -39,7 +40,7 @@ def redact_secrets(
     """Processor structlog: sostituisce con `***` i valori delle chiavi sensibili."""
     for key in list(event_dict):
         if key != "event":
-            event_dict[key] = _redact_value(key, event_dict[key])
+            event_dict[key] = redact_value(key, event_dict[key])
     return event_dict
 
 

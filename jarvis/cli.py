@@ -76,6 +76,30 @@ def run(
     run_live(cfg, fake_llm=fake)
 
 
+@app.command()
+def hud(
+    fake: bool = typer.Option(False, "--fake", help="LLM finto"),
+    voice: bool | None = typer.Option(
+        None, "--voice/--text", help="con o senza voce (default: config)"
+    ),
+    browser: bool = typer.Option(True, "--browser/--no-browser", help="apre la pagina"),
+) -> None:
+    """Avvia Jarvis con l'interfaccia nel browser (http://127.0.0.1:8765)."""
+    from jarvis.core.config import load  # noqa: PLC0415
+    from jarvis.core.logging import configure_logging  # noqa: PLC0415
+    from jarvis.hud_app import run_hud  # noqa: PLC0415
+
+    cfg = load()
+    configure_logging(
+        cfg.app.log_level,
+        module_levels=cfg.app.log_levels,
+        log_file=cfg.app.log_file,
+        console=False,
+    )
+    use_voice = cfg.voice.enabled if voice is None else voice
+    raise typer.Exit(run_hud(cfg, voice=use_voice, fake_llm=fake, open_browser=browser))
+
+
 def main() -> None:
     """Punto di ingresso dello script `jarvis`."""
     for stream in (sys.stdout, sys.stderr):  # console Windows cp1252: niente emoji senza UTF-8

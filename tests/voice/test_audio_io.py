@@ -153,3 +153,16 @@ async def test_real_microphone_and_speaker() -> None:
     spk.play(AudioClip(pcm=bytes(2 * 4800), sample_rate=16_000))
     await asyncio.wait_for(spk.wait_done(), 3)
     await spk.aclose()
+
+
+async def test_speaker_reports_levels_while_playing_and_zero_at_the_end() -> None:
+    levels: list[float] = []
+    spk = Speaker(sample_rate=16_000, stream_factory=FakeStream, on_level=levels.append)
+    await spk.start()
+    stream = FakeStream.instances[-1]
+    spk.play(AudioClip(pcm=np.full(320 * 8, 8000, np.int16).tobytes()))
+    for _ in range(9):
+        pull(stream)
+    await asyncio.sleep(0.01)
+    assert len(levels) == 3 and levels[0] > 0.5 and levels[-1] == 0.0
+    await spk.aclose()

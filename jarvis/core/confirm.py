@@ -111,12 +111,29 @@ class ConfirmationDesk:
         pending = self._pending
         if pending is None or pending.future.done():
             return False
-        approved = parse_yes_no(text) is True
-        if approved and pending.decision.level >= PermissionLevel.L3:
-            approved = self._verify_pin is not None and self._verify_pin(text)
+        approved = parse_yes_no(text) is True and self._pin_ok(pending, text)
+        self._settle(pending, approved, via)
+        return True
+
+    def resolve(self, call_id: str, approved: bool, pin: str = "", *, via: Via = "hud") -> bool:
+        """Risposta con un pulsante, legata a una precisa chiamata: False se non è (più) quella
+        in attesa o se il PIN è errato (la richiesta resta aperta: si può riprovare)."""
+        pending = self._pending
+        if pending is None or pending.future.done() or pending.call.call_id != call_id:
+            return False
+        if approved and not self._pin_ok(pending, pin):
+            return False
+        self._settle(pending, approved, via)
+        return True
+
+    def _pin_ok(self, pending: _Pending, text: str) -> bool:
+        if pending.decision.level < PermissionLevel.L3:
+            return True
+        return self._verify_pin is not None and self._verify_pin(text)
+
+    def _settle(self, pending: _Pending, approved: bool, via: Via) -> None:
         self._bus.publish(
             ConfirmationResolved(call_id=pending.call.call_id, approved=approved, via=via)
         )
         log.info("confirmation_answered", tool=pending.call.tool, approved=approved, via=via)
         pending.future.set_result(approved)
-        return True

@@ -8,7 +8,7 @@ from typing import Any
 
 import structlog
 
-from jarvis.core.bus import EventBus
+from jarvis.core.bus import EventBus, Subscription
 from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import (
     AudioFrame,
@@ -17,6 +17,7 @@ from jarvis.core.contracts import (
     VoiceActivityDetector,
     WakeWordDetector,
 )
+from jarvis.core.events import AudioLevel, PrivacyChanged
 from jarvis.voice.audio_io import MicStream, Speaker
 from jarvis.voice.normalize import normalize_it
 from jarvis.voice.pipeline import VoicePipeline
@@ -72,7 +73,16 @@ class VoiceRuntime:
         v = cfg.voice
         self.engines = engines
         self.mic = MicStream(device=v.input_device) if frames is None else None
-        self.speaker = Speaker(device=v.output_device) if sink is None else None
+        self._bus = bus
+        self._privacy_sub: Subscription | None = None
+        self.speaker = (
+            Speaker(
+                device=v.output_device,
+                on_level=lambda x: bus.publish(AudioLevel(source="speaker", level=x)),
+            )
+            if sink is None
+            else None
+        )
         out: Any = sink if sink is not None else self.speaker
         self.wake = WakeLoop(engines.wake, bus, threshold=v.wake_threshold)
         self.endpointer = Endpointer(
@@ -104,9 +114,19 @@ class VoiceRuntime:
         if self.mic is not None:
             await self.mic.start()
         self.pipeline.start()
+        self._privacy_sub = self._bus.subscribe(PrivacyChanged, self._on_privacy, name="voice.mic")
         log.info("voice_started")
 
+    async def _on_privacy(self, event: PrivacyChanged) -> None:
+        """Modalità privata: il microfono si chiude davvero (Windows lo mostra spento)."""
+        if self.mic is not None:
+            await self.mic.stop()
+            if not event.on:
+                await self.mic.start()
+
     async def aclose(self) -> None:
+        if self._privacy_sub is not None:
+            await self._privacy_sub.unsubscribe()
         await self.pipeline.stop()
         if self.mic is not None:
             await self.mic.stop()

@@ -7,7 +7,6 @@ Un solo turno attivo; un nuovo input annulla quello in corso (se configurato).
 from __future__ import annotations
 
 import asyncio
-import re
 import time
 from collections.abc import Callable
 from uuid import UUID, uuid4
@@ -15,6 +14,12 @@ from uuid import UUID, uuid4
 import structlog
 
 from jarvis.core.bus import EventBus, Subscription
+from jarvis.core.commands import (
+    PRIVATE_OFF_TEXT,
+    PRIVATE_ON_TEXT,
+    is_stop_command,
+    privacy_command,
+)
 from jarvis.core.confirm import ConfirmationDesk, Via
 from jarvis.core.contracts import ContextBuilder, LLMClient, ToolSpec
 from jarvis.core.errors import JarvisError
@@ -26,6 +31,8 @@ from jarvis.core.events import (
     ErrorOccurred,
     PlaybackFinished,
     PlaybackStarted,
+    PrivacyChanged,
+    SpeakRequest,
     SpeechEnded,
     SpeechStarted,
     StateChanged,
@@ -42,33 +49,6 @@ S = AssistantState
 
 log = structlog.get_logger(__name__)
 FALLBACK_TEXT = "Il mio modulo di ragionamento non risponde, riprovo tra poco."
-# FR-BRN-005: frasi che a voce annullano tutto invece di diventare una domanda per l'LLM
-STOP_PHRASES = frozenset(
-    {
-        "stop",
-        "basta",
-        "basta così",
-        "annulla",
-        "zitto",
-        "silenzio",
-        "fermati",
-        "ferma",
-        "smettila",
-        "lascia stare",
-        "lascia perdere",
-        "niente",
-        "non importa",
-    }
-)
-
-
-def is_stop_command(text: str) -> bool:
-    """ "Basta!", "Jarvis, stop.", "annulla per favore" → True; "basta zucchero?" → False."""
-    words = re.sub(r"[^\w\s]", " ", text.lower()).split()
-    while words and words[0] in {"hey", "ehi", "jarvis"}:
-        words.pop(0)
-    phrase = " ".join(words).removesuffix(" per favore").removesuffix(" grazie")
-    return phrase.removesuffix(" jarvis") in STOP_PHRASES
 
 
 class Orchestrator:
@@ -115,6 +95,7 @@ class Orchestrator:
             verify_pin=verify_pin,
         )
         self._requests = RequestMemory()  # dato mancante chiesto all'utente (T-306)
+        self._private = False  # modalità privata: nessun ascolto dopo la risposta
         self._state = AssistantState.IDLE
         self._turn: asyncio.Task[None] | None = None
         self._subs: list[Subscription] = []
@@ -132,8 +113,13 @@ class Orchestrator:
             self._bus.subscribe(UserTextInput, self._on_text, name="orchestrator.text"),
             self._bus.subscribe(TranscriptReady, self._on_transcript, name="orchestrator.stt"),
             self._bus.subscribe(CancelRequested, self._on_cancel, name="orchestrator.cancel"),
+            self._bus.subscribe(PrivacyChanged, self._on_privacy, name="orchestrator.privacy"),
             *self._voice_subscriptions(),
         ]
+
+    def disable_voice(self) -> None:
+        """Voce non disponibile all'avvio: si continua solo per iscritto."""
+        self._voice_output = self._follow_up = False
 
     async def stop(self) -> None:
         await self.cancel_turn()
@@ -147,6 +133,8 @@ class Orchestrator:
             await asyncio.wait({self._turn})  # non assorbe la cancellazione di chi attende
 
     async def _on_text(self, event: UserTextInput) -> None:
+        if self._privacy_phrase(event.text):
+            return
         via: Via = "hud" if event.source == "hud" else "cli"
         await self.submit(event.text, turn_id=event.turn_id, via=via)
 
@@ -154,9 +142,27 @@ class Orchestrator:
         if is_stop_command(event.text):  # niente turno LLM: si ferma tutto (≤ 300 ms)
             log.info("voice_stop_command")
             self._bus.publish(CancelRequested(reason="comando vocale", turn_id=event.turn_id))
+        elif self._privacy_phrase(event.text):
+            if self._state is S.TRANSCRIBING:
+                self._set_state(S.IDLE, event.turn_id)
         elif event.text.strip():
             await self.submit(event.text, turn_id=event.turn_id, via="voice")
         elif self._state is S.TRANSCRIBING:  # niente di comprensibile: si torna a riposo
+            self._set_state(S.IDLE, event.turn_id)
+
+    def _privacy_phrase(self, text: str) -> bool:
+        """ "Modalità privata": effetto immediato, senza passare dall'LLM (FR-SEC-008)."""
+        on = privacy_command(text)
+        if on is None:
+            return False
+        self._bus.publish(PrivacyChanged(on=on))
+        self._bus.publish(SpeakRequest(text=PRIVATE_ON_TEXT if on else PRIVATE_OFF_TEXT))
+        return True
+
+    async def _on_privacy(self, event: PrivacyChanged) -> None:
+        self._private = event.on
+        log.info("privacy_changed", on=event.on)
+        if event.on and self._state in (S.LISTENING, S.FOLLOW_UP):
             self._set_state(S.IDLE, event.turn_id)
 
     async def _on_cancel(self, event: CancelRequested) -> None:
@@ -201,7 +207,9 @@ class Orchestrator:
 
     async def _on_playback_finished(self, event: PlaybackFinished) -> None:
         if self._state is S.SPEAKING:
-            self._set_state(S.FOLLOW_UP if self._follow_up else S.IDLE, event.turn_id)
+            self._set_state(
+                S.FOLLOW_UP if self._follow_up and not self._private else S.IDLE, event.turn_id
+            )
         elif self._state is S.THINKING and not self.busy:  # risposta senza audio (vuota/errore)
             self._set_state(S.IDLE, event.turn_id)
 

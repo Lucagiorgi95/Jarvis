@@ -10,6 +10,7 @@ from uuid import uuid4
 import pytest
 
 from jarvis.core.bus import EventBus
+from jarvis.core.commands import is_stop_command
 from jarvis.core.contracts import ChatMessage, LLMChunk, StreamDone, TextDelta, ToolSpec
 from jarvis.core.errors import ExternalServiceError
 from jarvis.core.events import (
@@ -24,7 +25,7 @@ from jarvis.core.events import (
     TranscriptReady,
     UserTextInput,
 )
-from jarvis.core.orchestrator import FALLBACK_TEXT, Orchestrator, is_stop_command
+from jarvis.core.orchestrator import FALLBACK_TEXT, Orchestrator
 from jarvis.core.states import AssistantState as S
 from jarvis.core.states import can_transition
 from tests.fakes import FakeContextBuilder, FakeLLM

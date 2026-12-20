@@ -7,16 +7,23 @@ Stato: ⬜ da fare · 🔵 in corso · 🟡 parziale · 🔍 in review · 🔁 m
 Dimensione: **S** = mezza sessione · **M** = una sessione. **L non è ammesso: spezzare.**
 Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio di accettazione verificabile.
 
+> Dal 2026-12-20 l'HUD (M6) si fa subito dopo M3 (deciso dall'utente). Proposta completa di
+> riordino e task nuovi: `docs/ai/ROADMAP.md`.
+
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-20 | → T-503 — Uno strumento L0 che fa richieste di rete (es. aprire un URL) può portare fuori dati dopo aver letto contenuti ostili: in un turno `untrusted` va trattato almeno come L2 | T-305 |
+| 2026-12-20 | → T-801 — `qwen3.5:9b-cc` non ha il proiettore visivo; `jarvis-qwen3.5-9b-16k` sì | T-308 |
+| 2026-12-20 | → T-312 — `bench.e2e_bench` non riscalda il modello: col modello scarico il primo turno misura il caricamento (~40 s) | T-306 |
+| 2026-12-20 | → T-310 — Turni con strumenti: primo audio 2,5–4,5 s, il resto ~1,3 s | T-306 |
 | 2026-12-17 | → M9 — Turni con strumenti ancora 2,3–3,4 s di TTFT: far dire la conferma breve al passo snello (estensione in cache, ~−0,8 s) oppure filler vocale in ACTING | T-307 |
 | 2026-12-17 | → M3 review — `tools/repo_map.py` è sceso al dettaglio 0 (solo file) per stare in 4000 token: valutare budget o mappa per modulo | T-304a |
 | 2026-12-17 | → M9 — `core/orchestrator.py` a 312 righe (limite morbido 300): estrarre i gestori vocali in un modulo a parte | T-303 |
 | 2026-12-17 | ✅ SMISTATO (T-307) — Cache di prefisso inefficace col modello ibrido qwen3.5: cambiando solo l'ultimo messaggio il TTFT passa da 0,2 a 1,2 s (storia di 12 scambi). Il bracket `[ora: …]` tolto dalla storia rompe l'append-only di ADR-004? Misurare il TTFT al crescere della storia | T-302 |
-| 2026-12-17 | → T-306 — Il 9B sbaglia il giorno della settimana pur avendolo nel bracket ("un mercoledì tranquillo" di giovedì) | T-302 |
+| 2026-12-17 | → M9 (non riprodotto con `-cc` in T-306) — Il 9B sbaglia il giorno della settimana pur avendolo nel bracket ("un mercoledì tranquillo" di giovedì) | T-302 |
 | 2026-12-17 | → M9 — In follow-up la frase "Hey Jarvis, …" viene trascritta con la wake word: toglierla dal testo | T-208 |
-| 2026-12-17 | → T-306 — A voce il 9B ha scritto "cinquanta sei" (numeri in lettere nonostante la persona v2): monitorare negli eval | T-208 |
+| 2026-12-17 | → M9 (non riprodotto con `-cc` in T-306) — A voce il 9B ha scritto "cinquanta sei" (numeri in lettere nonostante la persona v2): monitorare negli eval | T-208 |
 | 2026-12-17 | ✅ SMISTATO (T-300) — 🔴 **Linea rossa a rischio:** in 1 esecuzione su 4 il 9B ha risposto "Ho impostato la sveglia" senza strumenti. Serve una guardia di sistema (non solo prompt): verifica delle affermazioni d'azione senza ToolResult nel turno, prima del TTS → primo task di M3 | T-206 |
 | 2026-12-17 | ✅ SMISTATO (ADR-007 → T-206) — numeri a parole scritti dall'LLM = errori sistematici ("cinquisei", "Sessant'è", "diciassettemaggio"). Proposta: persona v2 con cifre, verbalizzazione deterministica nel normalizzatore TTS (M2, riusa `bench/audio_utils.number_to_words`) | T-107 |
 | 2026-12-17 | ✅ SMISTATO (ADR-007; eval in ogni task AI) — qualità qwen3.5:9b: data a parole col mese sbagliato ("diciassettemaggio"), orario detto 2 turni prima dimenticato. Misurare in T-107; provare sampling non-thinking (temp 0.7, top_p 0.8) | T-105 |
@@ -84,10 +91,11 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-302 | ToolRouter: selezione top-k, esecuzione, errori, fallback JSON | AI | T-301 | M | ✅ |
 | T-303 | Permission Gate L0–L3, conferma vocale/HUD, audit log | SECURITY | T-301 | M | ✅ |
 | T-304a | Skill base: data/ora, calcoli, timer (UAT-2 senza riavvio) | INTEGRATIONS | T-302, T-303 | M | ✅ |
-| T-304b | Skill base: promemoria/sveglie (in memoria) e info di sistema (psutil) | INTEGRATIONS | T-304a | S |🟡 |
-| T-305 | Marcatura contenuti non fidati e difesa da prompt injection | SECURITY | T-303 | S | ⬜ |
-| T-306 | Eval tool calling (≥ 95%) e casi di injection | QA | T-304b, T-305 | M | ⬜ |
-| T-307 | Latenza dei turni: cache di prefisso col modello ibrido, costo del passo di decisione | AI | T-304a | M |✅ |
+| T-304b | Skill base: promemoria/sveglie (in memoria) e info di sistema (psutil) | INTEGRATIONS | T-304a | S | ✅ |
+| T-305 | Marcatura contenuti non fidati e difesa da prompt injection | SECURITY | T-303 | S | ✅ |
+| T-306 | Eval tool calling (≥ 95%) e casi di injection | QA | T-304b, T-305 | M | ✅ |
+| T-307 | Latenza dei turni: cache di prefisso col modello ibrido, costo del passo di decisione | AI | T-304a | M | ✅ |
+| T-308 | Modello runtime `qwen3.5:9b-cc`, persona v5 con capacità dichiarate (ADR-010) | AI | T-304b | S | ✅ |
 **Uscita M3:** timer e promemoria a voce · nessuna azione L2+ senza conferma · eval ≥ 95%.
 
 ## M4 — Memoria

@@ -34,6 +34,11 @@ _WORD = re.compile(r"\w{2,}")
 _STEM = 5
 
 
+def has_number(text: str) -> bool:
+    """Cifre, numeri in lettere o quantità ("mezz'ora", "metà")."""
+    return bool(_NUMBER.search(text))
+
+
 def _stems(text: str) -> set[str]:
     return {w[:_STEM] for w in _WORD.findall(text.lower())}
 

@@ -158,6 +158,20 @@ caricamento da disco arriva a ~50 s.
 restare sul modello precedente (la scelta è dell'utente; resta disponibile via `llm.model`).
 **Conseguenze.** Per la visione (T-801) serve un modello con proiettore: il precedente lo ha.
 
+## ADR-011 — Dati mancanti: si chiede, non si inventa
+**Stato.** Accettato · **Data.** 2026-12-20 · **Task.** T-306
+**Contesto.** Sulle richieste incomplete ("metti un timer") il 9B chiama lo strumento con valori
+inventati: 3/10 domande di chiarimento, 1/10 dopo aver vietato le ipotesi nel prompt.
+**Decisione.** Regola nel codice (`core/grounding.py`). La chiave `x-from-user` (`number`, `time`,
+`text`) nello schema di un parametro dice che il valore deve avere riscontro nelle parole
+dell'utente; altrimenti la chiamata non parte e il turno passa alla domanda. La richiesta resta
+aperta: al turno dopo gli stessi strumenti sono offerti anche per una risposta secca ("in cucina").
+**Misure.** Ambigue 90%, frasi di controllo 94%, strumenti 100% su 80 turni.
+**Alternative scartate.** Solo prompt (10%); parametri obbligatori nello schema (il modello li
+riempie comunque); conferma per ogni azione (fastidiosa).
+**Conseguenze.** Ogni skill nuova marca i parametri che solo l'utente può dare. I contratti non
+cambiano: la chiave sta nello schema. Riscontro lessicale: i sinonimi possono costare una domanda in più.
+
 ## ADR-009 — Passo di decisione snello per le chiamate agli strumenti
 **Stato.** Accettato · **Data.** 2026-12-17 · **Task.** T-302
 **Contesto.** Con la persona completa e gli strumenti offerti, `qwen3.5:9b` (thinking spento)

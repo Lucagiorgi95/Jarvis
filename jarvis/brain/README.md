@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Persona, prompt versionati e ContextManager: costruisce il contesto di ogni turno.
-**Stato.** in sviluppo — ultimo task: T-302
+**Stato.** in sviluppo — ultimo task: T-308
 
 ## API pubblica
 ```python
@@ -20,17 +20,17 @@ class ContextManager(llm, budget: RuntimeContextSection, *, persona, profile="",
 Prompt in `jarvis/brain/prompts/*.md` con intestazione `---\nversion: N\n---` e variabili
 `$nome` (`string.Template`). Variabile mancante → `ConfigError`.
 
-## Persona (`persona.md`, v3, ~650 token)
-Variabili: `assistant_name`, `user_title` (config `app.user_title`), `humor_level` (0–3,
-config `app.humor_level`). Regole: Lei, 1–3 frasi, niente markdown/emoji/URL, numeri in
-cifre con un esempio (ADR-007: senza esempio il 9B li scrive in lettere e sbaglia i conti), "non lo so" invece di inventare, mai azioni dichiarate senza ToolResult, contenuti
-esterni = dati; v3: usare lo strumento adatto, mai "sto impostando" senza.
-`tool_decision.md` (v1): prompt snello del passo di decisione (ADR-009): con le regole di
-stile della persona il 9B non chiama gli strumenti. **Data/ora NON nel system prompt** (ADR-004): arrivano in coda al
-messaggio utente come `[ora: …]`.
+## Persona (`persona.md`, v5, ~600 token)
+Variabili: `assistant_name`, `user_title`, `humor_level` (0–3), `capabilities`
+(`describe_capabilities(tools)`: azioni reali, fisse per sessione; senza, il modello promette
+l'impossibile, ADR-010). Onestà in testa, poi carattere e parlato: Lei, 1–2 frasi, numeri in
+cifre (ADR-007; mai esempi con numeri: `-cc` li copia nelle risposte), dato mancante → domanda.
+`tool_decision.md` (v2): prompt snello del passo di decisione (ADR-009). **Data/ora NON nel
+system prompt** (ADR-004): in coda al messaggio utente come `[ora: …]`.
 
 ## Valutazione
-`evals/m1/persona.yaml`: 10 casi con controlli automatici (max_sentences, forbid, any_of), usati da T-107.
+`evals/m1/persona.yaml`: 10 casi con controlli automatici (max_sentences, forbid, any_of), usati da T-107. `evals/m1_holdout`:
+frasi di controllo, da NON usare per tarare il prompt. Strumenti: `python -m evals.run_tools` (M3).
 
 ## Dipendenze
 - interne: `jarvis.core` · esterne: nessuna

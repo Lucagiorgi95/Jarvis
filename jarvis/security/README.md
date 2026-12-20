@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Permission Gate L0–L3, conferme, audit log e gestione dei contenuti non fidati.
-**Stato.** in sviluppo — ultimo task: T-303
+**Stato.** in sviluppo — ultimo task: T-305
 
 ## API pubblica
 ```python
@@ -19,6 +19,10 @@ pop_decision(call_id)                     # per l'audit
 records() -> list[dict]   # ts, turn_id, call_id, tool, args (segreti ***), level, verdict, ok, error
 ```
 `app.py`: `claims` → `core.honesty.ClaimFilter`; Gate → ToolRouter; conferme → `core.confirm`.
+
+Contenuti non fidati: `core/untrusted.py` (`wrap_untrusted`: delimitatori con codice casuale, niente
+caratteri invisibili, max 6000 caratteri), applicato da `core.tool_loop` a ogni
+`ToolResult(untrusted=True)`. 20 casi in `evals/m3/injection.yaml`, anche con modello che obbedisce.
 
 ## Eventi
 - Consuma: `ToolCallCompleted` (audit, solo azioni L1+ passate dal Gate)

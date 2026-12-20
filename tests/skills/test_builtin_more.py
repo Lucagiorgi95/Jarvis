@@ -110,3 +110,17 @@ def test_system_info_laptop_and_real_probe() -> None:
 def test_router_picks_new_skills(text: str, expected: str) -> None:
     router = ToolRouter(load_registry(load()))
     assert expected in {t.name for t in router.tools_for(text)}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Quanto dista la Luna dalla Terra?", False),  # niente passo di decisione inutile
+        ("Quanti giorni ha febbraio?", False),
+        ("Quanto fa sette per otto?", True),
+        ("Quanta batteria ho?", True),
+    ],
+)
+def test_how_much_alone_does_not_call_tools(text: str, expected: bool) -> None:
+    router = ToolRouter(load_registry(load()))
+    assert bool(router.tools_for(text)) is expected

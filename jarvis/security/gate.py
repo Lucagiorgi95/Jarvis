@@ -11,6 +11,7 @@ import hmac
 import re
 
 from jarvis.core.config import SecuritySection
+from jarvis.core.confirm import UNTRUSTED_NOTE
 from jarvis.core.contracts import Decision, PermissionLevel, ToolCall, ToolContext, ToolSpec
 
 L = PermissionLevel
@@ -29,16 +30,16 @@ class PolicyGate:
     def _decide(self, spec: ToolSpec, ctx: ToolContext) -> Decision:
         level = spec.level
         if level is L.L1 and ctx.untrusted_in_turn:
-            return Decision(
-                verdict="confirm", level=L.L2, reason="il turno contiene contenuti non fidati"
-            )
+            return Decision(verdict="confirm", level=L.L2, reason=UNTRUSTED_NOTE)
         if level <= L.L1:
             return Decision(verdict="allow", level=level)
         if level is L.L2:
-            return Decision(verdict="confirm", level=level, reason="azione sensibile")
+            reason = UNTRUSTED_NOTE if ctx.untrusted_in_turn else "azione sensibile"
+            return Decision(verdict="confirm", level=level, reason=reason)
         if not self._cfg.l3_enabled or self._cfg.pin is None:
             return Decision(verdict="deny", level=level, reason="azioni L3 disattivate")
-        return Decision(verdict="confirm", level=level, reason="azione critica: serve il PIN")
+        reason = UNTRUSTED_NOTE if ctx.untrusted_in_turn else "azione critica: serve il PIN"
+        return Decision(verdict="confirm", level=level, reason=reason)
 
     def pop_decision(self, call_id: str) -> tuple[ToolCall, Decision] | None:
         return self._decisions.pop(call_id, None)

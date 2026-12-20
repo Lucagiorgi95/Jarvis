@@ -25,6 +25,7 @@ from jarvis.core.contracts import (
 )
 from jarvis.core.events import ToolCallCompleted, ToolCallRequested
 from jarvis.core.states import AssistantState
+from jarvis.core.untrusted import wrap_untrusted
 
 log = structlog.get_logger(__name__)
 ToolExecutor = Callable[[ToolCall, ToolContext], Awaitable[ToolResult]]
@@ -45,10 +46,12 @@ def decision_messages(system: str, messages: list[ChatMessage], anchor: int) -> 
 
 
 def render_result(result: ToolResult) -> str:
-    """Testo del messaggio `tool` per il modello: errori espliciti, mai silenzio."""
+    """Testo del messaggio `tool` per il modello: errori espliciti, mai silenzio; i contenuti
+    non fidati (anche negli errori) sono delimitati come dati (T-305)."""
     if result.ok:
-        return result.content or "ok"
-    return f"ERRORE: {result.error or 'operazione non riuscita'}. {result.content}".strip()
+        return wrap_untrusted(result.content) if result.untrusted else result.content or "ok"
+    detail = f"{result.error or 'operazione non riuscita'}. {result.content}".strip()
+    return f"ERRORE: {wrap_untrusted(detail) if result.untrusted else detail}"
 
 
 class ToolLoop:

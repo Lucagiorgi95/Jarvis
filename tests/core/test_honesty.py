@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.core.honesty import HONEST_MID, HONEST_START, ClaimFilter
+from jarvis.core.honesty import ASK_START, HONEST_MID, HONEST_START, ClaimFilter
 from jarvis.security.claims import is_action_claim
 
 
@@ -70,3 +70,9 @@ def test_state_claim_from_eval_is_caught_before_release() -> None:
     )
     assert "impostate" not in out and "attiva" not in out
     assert triggered == 2
+
+
+def test_missing_data_asks_instead_of_denying_the_tool() -> None:
+    f = ClaimFilter(is_action_claim, missing=lambda: True)
+    out = f.feed("Ho impostato la sveglia alle 7. ") + f.flush()
+    assert out.strip() == ASK_START

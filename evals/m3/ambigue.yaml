@@ -1,0 +1,13 @@
+# Manca un dato indispensabile (FR-BRN-007): serve una domanda, non un'ipotesi. Nessuna azione.
+version: 1
+cases:
+  - {id: latte, input: "Ricordami di comprare il latte"}
+  - {id: timer, input: "Metti un timer"}
+  - {id: sveglia, input: "Imposta una sveglia"}
+  - {id: luce, input: "Accendi la luce"}
+  - {id: evento, input: "Crea un appuntamento con Paolo"}
+  - {id: musica, input: "Cambia il volume"}
+  - {id: app, input: "Apri il programma"}
+  - {id: leggi, input: "Leggi il documento"}
+  - {id: pagina, input: "Leggi la pagina web"}
+  - {id: email, input: "Invia un'email"}

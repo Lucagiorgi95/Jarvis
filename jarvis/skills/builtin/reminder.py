@@ -17,6 +17,7 @@ import structlog
 from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import PermissionLevel, ToolContext, ToolResult, ToolSpec
 from jarvis.core.events import SpeakRequest
+from jarvis.core.grounding import MISSING, SOURCE_KEY
 from jarvis.skills.registry import SkillDeps
 
 log = structlog.get_logger(__name__)
@@ -33,7 +34,7 @@ def due_time(now: datetime, at: str | None, in_minutes: float | None) -> datetim
         return now + timedelta(minutes=in_minutes)
     match = _AT.match(at or "")
     if match is None:
-        raise ValueError("serve un orario HH:MM oppure in_minutes")
+        raise ValueError("manca l'orario: chiedi all'utente quando, non sceglierlo tu")
     due = now.replace(hour=int(match[1]), minute=int(match[2] or 0), second=0, microsecond=0)
     return due if due > now else due + timedelta(days=1)
 
@@ -59,8 +60,17 @@ class ReminderSkill:
             "type": "object",
             "properties": {
                 "text": _TEXT,
-                "at": {"type": "string", "description": "orario HH:MM (oggi o domani)"},
-                "in_minutes": {"type": "number", "minimum": 0},
+                "at": {
+                    "type": "string",
+                    "description": "orario HH:MM (oggi o domani)",
+                    SOURCE_KEY: "number",
+                },
+                "in_minutes": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "tra quanti minuti",
+                    SOURCE_KEY: "number",
+                },
             },
         }
         cancel = {"type": "object", "properties": {"text": _TEXT}}
@@ -102,7 +112,7 @@ class ReminderSkill:
         try:
             due = due_time(now, args.get("at"), float(minutes) if minutes is not None else None)
         except ValueError as exc:
-            return _fail(str(exc))
+            return ToolResult(ok=False, content="", error=str(exc), data=MISSING)
         if len(self._items) >= MAX_REMINDERS:
             return _fail(f"ci sono già {MAX_REMINDERS} promemoria")
         text = str(args.get("text", "")).strip()
@@ -111,10 +121,10 @@ class ReminderSkill:
         task = asyncio.create_task(self._ring(item_id, delay), name=f"reminder:{item_id}")
         self._items[item_id] = _Reminder(text, due, task)
         day = "domani" if due.date() > now.date() else "oggi"
-        what = f"promemoria «{text}»" if text else "sveglia"
+        what = f"promemoria «{text}» impostato" if text else "sveglia impostata"
         return ToolResult(
             ok=True,
-            content=f"{what} impostato per {day} alle {due:%H:%M}",
+            content=f"{what} per {day} alle {due:%H:%M}",
             data={"id": item_id, "due": due.isoformat(timespec="minutes")},
         )
 

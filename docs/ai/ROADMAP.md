@@ -1,6 +1,6 @@
 # ROADMAP — verso il Jarvis "da film"
-> Stato: **PROPOSTA** del 2026-12-20, in attesa dell'OK dell'utente. Non è un file di bootstrap.
-> Finché non è approvata fa fede `BACKLOG.md`; dopo, l'ARCHITECT vi riporta ordine e task nuovi.
+> Stato: proposta del 2026-12-20. **Deciso dall'utente:** tappa 0 (fatta) e HUD subito dopo.
+> Il resto attende l'OK: fa fede `BACKLOG.md`. Non è un file di bootstrap.
 > 🆕 = task non presente nel BACKLOG. Gli altri ID esistono già: cambia solo l'ordine.
 
 ## 1. Cosa rende Jarvis "Jarvis"
@@ -65,8 +65,8 @@ T-702 briefing mattutino · 🆕 T-705 (M, AI) suggerimenti contestuali (FR-PRO-
 ### Tappa 6 — Vede e riconosce (4)
 T-801 schermo · 🆕 T-804 (S, AI) "guarda questo": finestra attiva, ritaglio o appunti ·
 T-803 riconoscimento del parlante · T-802 presenza via webcam (opt-in).
-**Semplificazione trovata:** `ollama show jarvis-qwen3.5-9b-16k` riporta la capacità `vision`.
-Non serve un secondo modello in VRAM; qualità e latenza sono da misurare in T-801.
+**Da decidere in T-801:** il modello scelto (`qwen3.5:9b-cc`, ADR-010) non vede le immagini; il
+precedente `jarvis-qwen3.5-9b-16k` sì. Con 10 GB non stanno insieme: scambio a richiesta (~40 s).
 **Uscita:** UAT-11; ospite mai promosso a owner su 50 prove.
 
 ### Tappa 7 — Lavora da solo, M10 (4, tutti 🆕)

@@ -17,12 +17,14 @@ import structlog
 from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import PermissionLevel, ToolContext, ToolResult, ToolSpec
 from jarvis.core.events import SpeakRequest
+from jarvis.core.grounding import MISSING, SOURCE_KEY
 from jarvis.skills.registry import SkillDeps
 
 log = structlog.get_logger(__name__)
 MAX_TIMERS = 10
 MAX_SECONDS = 24 * 3600
 _NO_ARGS: dict[str, Any] = {"type": "object", "properties": {}}
+_SAID = {SOURCE_KEY: "number"}  # mai una durata scelta dal modello
 _LABEL = {"type": "string", "description": "nome facoltativo, es. pasta"}
 
 
@@ -60,8 +62,8 @@ class TimerSkill:
         start = {
             "type": "object",
             "properties": {
-                "minutes": {"type": "number", "minimum": 0},
-                "seconds": {"type": "integer", "minimum": 0},
+                "minutes": {"type": "number", "minimum": 0, "description": "durata", **_SAID},
+                "seconds": {"type": "integer", "minimum": 0, "description": "durata", **_SAID},
                 "label": _LABEL,
             },
         }
@@ -102,7 +104,8 @@ class TimerSkill:
     def _start(self, args: dict[str, Any]) -> ToolResult:
         seconds = float(args.get("minutes", 0)) * 60 + int(args.get("seconds", 0))
         if not 0 < seconds <= MAX_SECONDS:
-            return _fail("durata non valida: da 1 secondo a 24 ore")
+            error = "manca una durata valida (da 1 secondo a 24 ore): chiedila all'utente"
+            return ToolResult(ok=False, content="", error=error, data=MISSING)
         if len(self._timers) >= MAX_TIMERS:
             return _fail(f"ci sono già {MAX_TIMERS} timer attivi")
         label = str(args.get("label", "")).strip().lower()

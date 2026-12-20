@@ -24,12 +24,14 @@ from jarvis.core.contracts import (
     ToolSpec,
 )
 from jarvis.core.events import ToolCallCompleted, ToolCallRequested
+from jarvis.core.grounding import MISSING, invented_args
 from jarvis.core.states import AssistantState
 from jarvis.core.untrusted import wrap_untrusted
 
 log = structlog.get_logger(__name__)
 ToolExecutor = Callable[[ToolCall, ToolContext], Awaitable[ToolResult]]
 LIMIT_REACHED = "limite di chiamate a strumenti per questo turno raggiunto: rispondi ora"
+MISSING_INPUT = "non eseguito: manca un dato che l'utente non ha detto ({what}). Chiedilo ora"
 DECISION_TEMPERATURE = 0.2  # decisioni stabili
 DECISION_KEEP = 3  # messaggi prima del turno (utente compreso) visti dal passo di decisione
 
@@ -80,6 +82,9 @@ class ToolLoop:
         self.calls = 0
         self.tool_ok = False
         self.untrusted = False
+        self.missing_input = False  # un dato indispensabile va chiesto all'utente (T-306)
+        self._said: tuple[str, str] | None = None  # parole dell'utente, scambio precedente
+        self._specs: dict[str, ToolSpec] = {}
         self.first_token: float | None = None
         self._last_char = ""  # per separare il testo di round diversi
 
@@ -89,8 +94,12 @@ class ToolLoop:
         specs: list[ToolSpec],
         turn_id: UUID,
         emit: Callable[[str], None],
+        *,
+        said: tuple[str, str] | None = None,
     ) -> None:
-        """Esegue il turno; il testo per l'utente esce da `emit`, man mano che arriva."""
+        """Esegue il turno; il testo per l'utente esce da `emit`, man mano che arriva.
+        `said`: parole dell'utente e scambio precedente, per riconoscere i dati inventati."""
+        self._said, self._specs = said, {s.name: s for s in specs}
         offered = specs if self._execute is not None else []
         if offered and self._decision_prompt is not None:
             # ADR-009/T-307: le chiamate le decide solo il passo snello (anche in catena); la
@@ -102,6 +111,8 @@ class ToolLoop:
                 if not calls:
                     break
                 await self._act(messages, "", calls, turn_id)
+                if self.missing_input:  # inutile insistere: il modello inventerebbe ancora
+                    break
             offered = []
         while True:
             text, calls = await self._stream(messages, offered, emit)
@@ -187,12 +198,25 @@ class ToolLoop:
             ToolCallRequested(call_id=call.call_id, tool=call.tool, args=call.args, turn_id=turn_id)
         )
         ctx = ToolContext(turn_id=turn_id, untrusted_in_turn=self.untrusted)
-        result = await self._execute(call, ctx)
+        result = self._ask_missing(call) or await self._execute(call, ctx)
         self.tool_ok = self.tool_ok or result.ok
+        self.missing_input = self.missing_input or bool((result.data or {}).get("missing_input"))
         self.untrusted = self.untrusted or result.untrusted
         self._bus.publish(ToolCallCompleted(call_id=call.call_id, result=result, turn_id=turn_id))
         log.info("tool_call_done", tool=call.tool, ok=result.ok, error=result.error)
         return result
+
+    def _ask_missing(self, call: ToolCall) -> ToolResult | None:
+        """Blocca la chiamata se un argomento indispensabile l'ha inventato il modello."""
+        spec = self._specs.get(call.tool)
+        if (
+            self._said is None
+            or spec is None
+            or not (what := invented_args(call, spec, *self._said))
+        ):
+            return None
+        error = MISSING_INPUT.format(what=", ".join(what))
+        return ToolResult(ok=False, content="", error=error, data=MISSING)
 
 
 def _ms_since(t0: float) -> int:

@@ -58,8 +58,9 @@ class SystemInfoSkill:
             ToolSpec(
                 name="get_system_info",
                 description=(
-                    "Stato del computer: uso della CPU, memoria RAM, spazio su disco, livello "
-                    "della batteria (quanta batteria, quanta memoria, quanto spazio)."
+                    "Stato del computer: uso della CPU (processore), memoria RAM, spazio "
+                    "su disco, livello della batteria (quanta batteria, "
+                    "quanta memoria, quanto spazio)."
                 ),
                 parameters={"type": "object", "properties": {}},
                 level=PermissionLevel.L0,

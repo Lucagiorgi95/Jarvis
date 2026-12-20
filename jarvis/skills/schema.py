@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from jarvis.core.grounding import KINDS, SOURCE_KEY
+
 _TYPES: dict[str, tuple[type, ...]] = {
     "string": (str,),
     "integer": (int,),
@@ -13,7 +15,16 @@ _TYPES: dict[str, tuple[type, ...]] = {
     "array": (list,),
     "object": (dict,),
 }
-_PROPERTY_KEYS = {"type", "description", "enum", "items", "minimum", "maximum", "default"}
+_PROPERTY_KEYS = {
+    "type",
+    "description",
+    "enum",
+    "items",
+    "minimum",
+    "maximum",
+    "default",
+    SOURCE_KEY,
+}
 
 
 def schema_errors(schema: dict[str, Any]) -> list[str]:
@@ -30,6 +41,8 @@ def schema_errors(schema: dict[str, Any]) -> list[str]:
             continue
         if unknown := set(prop) - _PROPERTY_KEYS:
             errors.append(f"{name}: chiavi non supportate {sorted(unknown)}")
+        if SOURCE_KEY in prop and prop[SOURCE_KEY] not in KINDS:
+            errors.append(f"{name}: {SOURCE_KEY} deve essere uno tra {list(KINDS)}")
         if "enum" in prop and not isinstance(prop["enum"], list):
             errors.append(f"{name}: enum deve essere una lista")
     required = schema.get("required", [])

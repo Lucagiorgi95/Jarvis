@@ -91,8 +91,8 @@ class CalcSkill:
             ToolSpec(
                 name="calculate",
                 description=(
-                    "Calcola quanto fa un'espressione aritmetica: somme, sottrazioni, "
-                    "moltiplicazioni, divisioni, percentuali, potenze, radice quadrata."
+                    "Calcola quanto fa un'espressione aritmetica: somma, sottrai, moltiplica, "
+                    "dividi, sottrazioni, percentuali (per cento), potenze, radice quadrata."
                 ),
                 parameters={
                     "type": "object",

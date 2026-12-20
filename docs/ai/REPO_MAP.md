@@ -1,10 +1,10 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-17 18:39 (dettaglio 0). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-20 18:15 (dettaglio 0). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
-- `jarvis/app.py` (82) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
+- `jarvis/app.py` (90) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
 - `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
 - `jarvis/chat.py` (140) — `jarvis chat`: chat da terminale con streaming.
 - `jarvis/cli.py` (85) — Riga di comando `jarvis`.
@@ -12,6 +12,11 @@
 
 ## jarvis/api/
 - `jarvis/api/__init__.py` (2) — jarvis.api: API locale FastAPI + WebSocket per l'HUD.
+- `jarvis/api/access.py` (60) — Chi può parlare con l'API (FR-HUD-008, NFR-SEC-001).
+- `jarvis/api/hub.py` (172) — Collegamenti WebSocket: eventi → browser, comandi del browser → bus.
+- `jarvis/api/server.py` (139) — Applicazione FastAPI dell'HUD e server uvicorn nello stesso event loop di Jarvis.
+- `jarvis/api/stats.py` (65) — Pannello sistema (FR-HUD-004): CPU, RAM, disco e modello caricato, letti ogni 2 s.
+- `jarvis/api/view.py` (166) — Vista dell'assistente per l'HUD: riduce gli eventi del bus a uno stato serializzabile.
 
 ## jarvis/brain/
 - `jarvis/brain/__init__.py` (2) — jarvis.brain: Persona, prompt versionati e ContextManager.
@@ -19,22 +24,25 @@
 - `jarvis/brain/context_utils.py` (59) — Utilità del ContextManager: data in italiano, troncamento, stima dei messaggi.
 
 ## jarvis/brain/prompts/  ❌ manca README.md (scheda modulo)
-- `jarvis/brain/prompts/__init__.py` (6) — Prompt versionati di Jarvis (persona, riassunto…).
+- `jarvis/brain/prompts/__init__.py` (7) — Prompt versionati di Jarvis (persona, riassunto…).
+- `jarvis/brain/prompts/capabilities.py` (22) — Elenco delle capacità reali per la persona (ADR-010): deriva dagli strumenti attivi.
 - `jarvis/brain/prompts/loader.py` (48) — Prompt versionati: file Markdown con intestazione `version`, variabili `$nome`.
 
 ## jarvis/core/
 - `jarvis/core/__init__.py` (2) — jarvis.core: Contratti, eventi, errori, config, logging, EventBus e Orchestrator.
 - `jarvis/core/bus.py` (173) — EventBus asyncio in-process: publish non bloccante, una coda e un task per sottoscrittore.
 - `jarvis/core/config.py` (203) — Configurazione tipizzata: default.yaml → local.yaml → variabili `JARVIS__SEZIONE__CHIAVE`.
-- `jarvis/core/confirm.py` (117) — Conferme delle azioni L2/L3 (FR-SEC-002, T-303).
+- `jarvis/core/confirm.py` (123) — Conferme delle azioni L2/L3 (FR-SEC-002, T-303).
 - `jarvis/core/contracts.py` (232) — Contratti v1.0 tra i moduli: tipi di dati immutabili e Protocol (CONTRACTS.md §2, §5, §6).
 - `jarvis/core/errors.py` (40) — Gerarchia degli errori di Jarvis (CONTRACTS.md §7).
 - `jarvis/core/events.py` (149) — Eventi dell'EventBus (CONTRACTS.md §3). Immutabili, serializzabili in JSON.
-- `jarvis/core/honesty.py` (94) — Filtro in streaming per la linea rossa "mai dichiarare un'azione senza ToolResult" (T-300).
+- `jarvis/core/grounding.py` (92) — Dati inventati (FR-BRN-007, T-306): un argomento indispensabile deve venire dall'utente.
+- `jarvis/core/honesty.py` (99) — Filtro in streaming per la linea rossa "mai dichiarare un'azione senza ToolResult" (T-300).
 - `jarvis/core/logging.py` (104) — Log strutturati: console leggibile + file JSON con rotazione, livello per modulo.
-- `jarvis/core/orchestrator.py` (313) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
+- `jarvis/core/orchestrator.py` (321) — Orchestrator: possiede lo stato dell'assistente e conduce il turno di dialogo.
 - `jarvis/core/states.py` (48) — Stati dell'assistente e transizioni ammesse (CONTRACTS.md §4).
-- `jarvis/core/tool_loop.py` (197) — Ciclo di un turno con strumenti (T-302): LLM → chiamate → risultati → LLM, max N chiamate.
+- `jarvis/core/tool_loop.py` (224) — Ciclo di un turno con strumenti (T-302): LLM → chiamate → risultati → LLM, max N chiamate.
+- `jarvis/core/untrusted.py` (34) — Contenuti non fidati (FR-SEC-004, T-305): web, email, file, MCP arrivano al modello come dati.
 
 ## jarvis/llm/
 - `jarvis/llm/__init__.py` (6) — jarvis.llm: client verso il server LLM locale (API compatibile OpenAI).
@@ -52,22 +60,22 @@
 - `jarvis/security/__init__.py` (2) — jarvis.security: Permission Gate L0-L3, conferme, audit log, contenuti non fidati.
 - `jarvis/security/audit.py` (99) — Audit log append-only delle azioni L1+ (FR-SEC-003, T-303).
 - `jarvis/security/claims.py` (135) — Riconoscimento delle affermazioni d'azione in italiano (linea rossa, T-300).
-- `jarvis/security/gate.py` (56) — Permission Gate (FR-SEC-001/002, T-303): regole nel codice, non nel prompt.
+- `jarvis/security/gate.py` (57) — Permission Gate (FR-SEC-001/002, T-303): regole nel codice, non nel prompt.
 
 ## jarvis/skills/
 - `jarvis/skills/__init__.py` (2) — jarvis.skills: strumenti di Jarvis (skill interne e client MCP).
-- `jarvis/skills/registry.py` (100) — Registro delle skill: discovery dei moduli in `jarvis/skills/builtin`, validazione all'avvio.
-- `jarvis/skills/router.py` (136) — ToolRouter (T-302): quali strumenti offrire al modello ed esecuzione sicura delle chiamate.
-- `jarvis/skills/schema.py` (63) — Sottoinsieme di JSON Schema usato dagli strumenti: validazione degli schemi (all'avvio) e
+- `jarvis/skills/registry.py` (103) — Registro delle skill: discovery dei moduli in `jarvis/skills/builtin`, validazione all'avvio.
+- `jarvis/skills/router.py` (140) — ToolRouter (T-302): quali strumenti offrire al modello ed esecuzione sicura delle chiamate.
+- `jarvis/skills/schema.py` (76) — Sottoinsieme di JSON Schema usato dagli strumenti: validazione degli schemi (all'avvio) e
 
 ## jarvis/skills/builtin/  ❌ manca README.md (scheda modulo)
 - `jarvis/skills/builtin/__init__.py` (2) — Skill interne: un modulo per skill, con `create(cfg) -> Skill` (vedi `registry.py`).
 - `jarvis/skills/builtin/calc.py` (116) — Skill `calc` (L0): aritmetica sicura con l'AST, mai `eval` (FR-TOOL-005).
 - `jarvis/skills/builtin/clock.py` (47) — Skill `clock` (L0): data, ora e giorno della settimana (FR-TOOL-005).
 - `jarvis/skills/builtin/ping.py` (34) — Skill d'esempio (L0): verifica che il percorso degli strumenti funzioni. Non attiva.
-- `jarvis/skills/builtin/reminder.py` (166) — Skill `reminder` (L1): promemoria e sveglie a un orario o tra N minuti; avviso a voce.
-- `jarvis/skills/builtin/system_info.py` (76) — Skill `system_info` (L0): CPU, memoria, disco e batteria del computer (psutil, BSD-3).
-- `jarvis/skills/builtin/timer.py` (163) — Skill `timer` (L1): avvia, elenca e annulla timer; alla scadenza avvisa a voce (UAT-2).
+- `jarvis/skills/builtin/reminder.py` (176) — Skill `reminder` (L1): promemoria e sveglie a un orario o tra N minuti; avviso a voce.
+- `jarvis/skills/builtin/system_info.py` (77) — Skill `system_info` (L0): CPU, memoria, disco e batteria del computer (psutil, BSD-3).
+- `jarvis/skills/builtin/timer.py` (166) — Skill `timer` (L1): avvia, elenca e annulla timer; alla scadenza avvisa a voce (UAT-2).
 
 ## jarvis/voice/
 - `jarvis/voice/__init__.py` (2) — jarvis.voice: Pipeline vocale.
@@ -84,4 +92,10 @@
 - `jarvis/voice/vad.py` (163) — VAD Silero (ONNX incluso in openwakeword) ed endpointing della frase dell'utente.
 - `jarvis/voice/vocabulary.py` (40) — Correzione a posteriori della trascrizione con il vocabolario personale (FR-VOC-004).
 - `jarvis/voice/wake.py` (93) — Wake word: openWakeWord (modelli ONNX inclusi nel pacchetto) + loop con soglia e cooldown.
+
+## hud/src/ (file non Python)
+- `hud/src/core/connection.ts` (59)
+- `hud/src/core/protocol.ts` (117)
+- `hud/src/core/store.ts` (113)
+- `hud/src/core/useJarvis.ts` (47)
 

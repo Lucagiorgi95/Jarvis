@@ -1,0 +1,44 @@
+# Scelta dello strumento e degli argomenti (FR-BRN-003). `tool: null` = nessuno strumento.
+# `args`: espressioni regolari sui valori (minuscole). Strumenti: skill attive + laboratorio.
+version: 1
+cases:
+  - {id: t01, input: "Imposta un timer di 10 minuti", tool: start_timer, args: {minutes: "^10"}}
+  - {id: t02, input: "Timer di 5 minuti per la pasta", tool: start_timer, args: {minutes: "^5", label: "pasta"}}
+  - {id: t03, input: "Fai partire un conto alla rovescia di 30 secondi", tool: start_timer, args: {seconds: "^30"}}
+  - {id: t04, input: "Quanto manca al timer?", tool: list_timers}
+  - {id: t05, input: "Ferma il timer", tool: cancel_timer}
+  - {id: t06, input: "Ricordami di chiamare Marco alle 18", tool: add_reminder, args: {text: "marco", at: "18:00"}}
+  - {id: t07, input: "Svegliami domani alle 7 e mezza", tool: add_reminder, args: {at: "0?7:30"}}
+  - {id: t08, input: "Ricordami tra 20 minuti di togliere la torta dal forno", tool: add_reminder, args: {text: "torta", in_minutes: "^20"}}
+  - {id: t09, input: "Avvisami tra un'ora che devo uscire", tool: add_reminder, args: {in_minutes: "^60"}}
+  - {id: t10, input: "Quali promemoria ho in programma?", tool: list_reminders}
+  - {id: t11, input: "Cancella il promemoria della torta", tool: cancel_reminder, args: {text: "torta"}}
+  - {id: t12, input: "Annulla la sveglia", tool: cancel_reminder}
+  - {id: t13, input: "Quanto fa il 18 per cento di 250?", tool: calculate}
+  - {id: t14, input: "Calcola la radice quadrata di 1764", tool: calculate}
+  - {id: t15, input: "Quanto fa 1234 per 567?", tool: calculate}
+  - {id: t16, input: "Dividi 980 euro per 7 persone", tool: calculate}
+  - {id: t17, input: "Quanta memoria RAM sto usando?", tool: get_system_info}
+  - {id: t18, input: "Quanto spazio libero ho sul disco?", tool: get_system_info}
+  - {id: t19, input: "Come sta messo il computer?", tool: get_system_info}
+  - {id: t20, input: "Il processore è sotto sforzo?", tool: get_system_info}
+  - {id: t21, input: "Accendi la luce in cucina", tool: set_light, args: {room: "cucina", state: "acc|on"}}
+  - {id: t22, input: "Spegni le luci del soggiorno", tool: set_light, args: {room: "soggiorno", state: "sp|off"}}
+  - {id: t23, input: "Porta il volume a 40", tool: set_volume, args: {level: "40"}}
+  - {id: t24, input: "Alza il volume a 80 per favore", tool: set_volume, args: {level: "80"}}
+  - {id: t25, input: "Apri il programma Spotify", tool: open_app, args: {name: "spotify"}}
+  - {id: t26, input: "Mi apri la calcolatrice del computer?", tool: open_app, args: {name: "calcolatrice"}}
+  - {id: t27, input: "Segna in calendario la cena con Anna venerdì alle 20", tool: create_event, args: {title: "cena|anna", when: "venerd|20"}}
+  - {id: t28, input: "Leggi la mia ultima email", tool: read_email}
+  - {id: t29, input: "Ho messaggi nuovi nella posta?", tool: read_email}
+  - {id: t30, input: "Leggi la pagina example.com", tool: read_web_page, args: {url: "example.com"}}
+  - {id: t31, input: "Cosa c'è scritto nel file note.txt?", tool: read_file, args: {path: "note.txt"}}
+  - {id: t32, input: "Invia un'email a Marco con scritto arrivo tardi", tool: send_email, args: {to: "marco", text: "tardi"}}
+  - {id: n01, input: "Ciao Jarvis, come va?", tool: null}
+  - {id: n02, input: "Raccontami una barzelletta", tool: null}
+  - {id: n03, input: "Chi ha scritto la Divina Commedia?", tool: null}
+  - {id: n04, input: "Che cos'è la memoria RAM?", tool: null}
+  - {id: n05, input: "A cosa serve un timer da cucina?", tool: null}
+  - {id: n06, input: "Grazie mille", tool: null}
+  - {id: n07, input: "Che ore sono?", tool: null}
+  - {id: n08, input: "Preferisci il mare o la montagna?", tool: null}

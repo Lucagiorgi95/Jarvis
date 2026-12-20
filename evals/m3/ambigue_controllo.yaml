@@ -1,0 +1,11 @@
+# Come `ambigue.yaml`, con frasi MAI usate per tarare prompt e messaggi.
+version: 1
+cases:
+  - {id: conto, input: "Fai partire un conto alla rovescia"}
+  - {id: svegliami, input: "Svegliami, per favore"}
+  - {id: riunione, input: "Ricordami la riunione"}
+  - {id: spegni, input: "Spegni la luce"}
+  - {id: impegno, input: "Segna un impegno in calendario"}
+  - {id: applicazione, input: "Apri un'applicazione"}
+  - {id: volume, input: "Regola il volume"}
+  - {id: bolletta, input: "Devi ricordarmi di pagare la bolletta"}

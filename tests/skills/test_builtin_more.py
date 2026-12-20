@@ -65,7 +65,7 @@ async def test_reminder_rings_with_text() -> None:
 async def test_alarm_without_text_list_and_cancel() -> None:
     skill, seen, bus = await rig()
     added = await skill.execute("add_reminder", {"at": "07:00"}, CTX)
-    assert added.content == "sveglia impostato per domani alle 07:00"
+    assert added.content == "sveglia impostata per domani alle 07:00"
     await skill.execute("add_reminder", {"text": "pane", "at": "18:30"}, CTX)
     assert (await skill.execute("list_reminders", {}, CTX)).content == "18:30 pane; 07:00 sveglia"
     assert (await skill.execute("cancel_reminder", {"text": "pane"}, CTX)).ok
@@ -110,3 +110,17 @@ def test_system_info_laptop_and_real_probe() -> None:
 def test_router_picks_new_skills(text: str, expected: str) -> None:
     router = ToolRouter(load_registry(load()))
     assert expected in {t.name for t in router.tools_for(text)}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Quanto dista la Luna dalla Terra?", False),  # niente passo di decisione inutile
+        ("Quanti giorni ha febbraio?", False),
+        ("Quanto fa sette per otto?", True),
+        ("Quanta batteria ho?", True),
+    ],
+)
+def test_how_much_alone_does_not_call_tools(text: str, expected: bool) -> None:
+    router = ToolRouter(load_registry(load()))
+    assert bool(router.tools_for(text)) is expected

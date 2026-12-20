@@ -24,6 +24,7 @@ from jarvis.core.contracts import (
     ToolSpec,
 )
 from jarvis.core.errors import ExternalServiceError, JarvisError
+from jarvis.core.grounding import has_number
 from jarvis.skills.registry import SkillRegistry
 from jarvis.skills.schema import args_errors
 
@@ -31,6 +32,7 @@ log = structlog.get_logger(__name__)
 # Conferma all'utente (T-303): True = approvata. Senza, le azioni da confermare sono rifiutate.
 Confirmer = Callable[[ToolCall, ToolSpec, Decision], Awaitable[bool]]
 _WORD = re.compile(r"[^\W\d_]{3,}")  # 3 lettere: "ora", "ore"
+_HOW_MUCH = "quant"  # quanto, quanti, quanta…
 _STEM = 5  # "accendi"/"accende" → "accen": prefisso al posto di uno stemmer
 _STOP = frozenset({
     "che", "chi", "per", "con", "non", "una", "uno", "del", "dei", "gli", "nel", "nei", "sul",
@@ -73,6 +75,8 @@ class ToolRouter:
         registrazione. Nessuno pertinente → lista vuota: turno senza strumenti né passo di
         decisione (ADR-009), quindi le descrizioni devono contenere le parole d'uso."""
         words = _stems(user_text)
+        if not has_number(user_text):  # "quanto dista la Luna?" non è un calcolo (T-306)
+            words.discard(_HOW_MUCH)
         if not words:
             return []
         scored = [

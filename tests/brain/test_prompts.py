@@ -21,7 +21,9 @@ VARS = {
 
 def test_persona_renders_with_version_and_hash() -> None:
     p = load_prompt("persona", **VARS)
-    assert p.version == 4  # v2 cifre (ADR-007), v3 strumenti, v4 capacità dichiarate (ADR-010)
+    assert (
+        p.version == 5
+    )  # v2 cifre (ADR-007), v3 strumenti, v4 capacità dichiarate (ADR-010), v5 dati mancanti
     assert len(p.template_sha) == 12
     assert "Signore" in p.text
     assert "$" not in p.text

@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-22 17:45 (dettaglio 0). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-22 17:54 (dettaglio 0). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -96,21 +96,25 @@
 - `jarvis/voice/wake.py` (93) — Wake word: openWakeWord (modelli ONNX inclusi nel pacchetto) + loop con soglia e cooldown.
 
 ## hud/src/ (file non Python)
-- `hud/src/App.tsx` (125)
-- `hud/src/components/Activity.tsx` (41)
+- `hud/src/App.tsx` (161)
+- `hud/src/components/Activity.tsx` (22)
 - `hud/src/components/Composer.tsx` (79)
-- `hud/src/components/Confirm.tsx` (70)
-- `hud/src/components/Conversation.tsx` (95)
-- `hud/src/components/Core.tsx` (105)
-- `hud/src/components/icons.tsx` (38)
+- `hud/src/components/Confirm.tsx` (66)
+- `hud/src/components/Conversation.tsx` (41)
+- `hud/src/components/Core.tsx` (87)
+- `hud/src/components/Examples.tsx` (25)
+- `hud/src/components/Exchange.tsx` (41)
+- `hud/src/components/icons.tsx` (50)
 - `hud/src/components/System.tsx` (77)
 - `hud/src/core/connection.ts` (59)
-- `hud/src/core/field.ts` (57)
-- `hud/src/core/labels.ts` (46)
+- `hud/src/core/field.ts` (58)
+- `hud/src/core/labels.ts` (70)
+- `hud/src/core/paint.ts` (103)
 - `hud/src/core/protocol.ts` (118)
-- `hud/src/core/store.test.ts` (78)
+- `hud/src/core/store.test.ts` (118)
 - `hud/src/core/store.ts` (115)
+- `hud/src/core/turn.ts` (21)
 - `hud/src/core/useJarvis.ts` (47)
 - `hud/src/main.tsx` (14)
-- `hud/src/style.css` (136)
+- `hud/src/style.css` (160)
 

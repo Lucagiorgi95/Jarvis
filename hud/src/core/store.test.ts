@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ease, radius, sphere } from './field'
 import type { EventMessage, Snapshot } from './protocol'
+import { outcome, strain } from './labels'
+import { currentTurn } from './turn'
 import { initial, reduce, type Action, type HudState } from './store'
 
 const base = { ts: '2026-12-20T18:00:00Z', turn_id: null }
@@ -73,5 +75,43 @@ describe('nucleo', () => {
   it('si muove allo stesso modo a 30 e a 60 fps', () => {
     const twice = ease(ease(0, 1, 1 / 60, 4), 1, 1 / 60, 4)
     expect(twice).toBeCloseTo(ease(0, 1, 1 / 30, 4), 10)
+  })
+})
+
+describe('scambio in corso', () => {
+  const at = (s: number) => `2026-12-20T18:00:0${s}Z`
+  const entry = (role: 'user' | 'assistant' | 'notice', s: number) => ({ id: `${s}`, role, text: role, ts: at(s) })
+  const tool = (id: string, s: number) => ({ call_id: id, tool: 'x', args: {}, ts: at(s), result: null })
+
+  it('mostra solo la risposta e gli strumenti dopo l\'ultima richiesta', () => {
+    const entries = [entry('user', 0), entry('assistant', 2), entry('user', 4)]
+    const tools = [tool('vecchio', 1), tool('nuovo', 5)]
+    const open = currentTurn(entries, tools)
+    expect(open.reply).toBeNull()
+    expect(open.tools.map((t) => t.call_id)).toEqual(['nuovo'])
+    expect(currentTurn([...entries, entry('assistant', 6)], tools).reply?.id).toBe('6')
+  })
+
+  it('senza richieste mostra l\'ultimo avviso', () => {
+    expect(currentTurn([], [])).toEqual({ question: null, reply: null, tools: [] })
+    expect(currentTurn([entry('notice', 1)], [tool('a', 2)])).toMatchObject({ question: null, reply: { id: '1' }, tools: [] })
+  })
+
+  it('distingue in corso, in attesa e fallito', () => {
+    expect(outcome(tool('a', 1))).toBe('In corso…')
+    expect(outcome(tool('a', 1), 'a')).toBe('Attende la Sua conferma')
+    const result = { ok: false, content: '', error: 'no', untrusted: false }
+    expect(outcome({ ...tool('a', 1), result })).toBe('Non eseguito: no')
+    const sum = { ...tool('a', 1), tool: 'calculate', args: { expression: '250*0.18' } }
+    expect(outcome({ ...sum, result: { ...result, ok: true, content: '45' } })).toBe('250 × 0,18 = 45')
+  })
+
+  it('segnala il computer sotto sforzo', () => {
+    const stats = {
+      cpu: 5, ram_used_gb: 8, ram_total_gb: 16, disk_free_gb: 500, disk_total_gb: 900,
+      model: { name: 'm', loaded: true, vram_gb: 7, others: [] },
+    }
+    expect(strain(stats)).toBeNull()
+    expect(strain({ ...stats, ram_used_gb: 15 })).toBe('Memoria al 94%')
   })
 })

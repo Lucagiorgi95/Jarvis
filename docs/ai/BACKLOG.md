@@ -130,6 +130,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-603 | Pannelli: attività strumenti, conferme, sistema | FRONTEND | T-602 | M | ✅ |
 | T-604 | Impostazioni e gestione memoria da UI | FRONTEND | T-603 | M | ⬜ |
 | T-605 | Chat testuale, push-to-talk, modalità privata | FRONTEND | T-602 | S | ✅ |
+| T-607 | Ridisegno dell'HUD: nucleo a tutto schermo, pannelli su richiesta | FRONTEND | T-605 | M | ✅ |
 | T-310 | Frase breve a voce quando la risposta tarda (ROADMAP, tappa 1) | AI | T-307 | S | ✅ |
 
 ## M7 — Proattività

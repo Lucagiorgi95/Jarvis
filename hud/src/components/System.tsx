@@ -3,7 +3,7 @@ import type { Latency, Stats } from '../core/protocol'
 
 export function System({ stats, latency }: { stats: Stats | null; latency: Latency }) {
   return (
-    <section className="panel system" aria-label="Sistema">
+    <section className="system">
       <h2>Sistema</h2>
       {stats ? <Details stats={stats} latency={latency} /> : <p className="muted">In attesa dei dati…</p>}
     </section>

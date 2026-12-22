@@ -10,23 +10,24 @@ export interface Look {
   swell: number // ampiezza delle onde a riposo
   pace: number // velocità delle onde
   audio: number // quanto il livello audio deforma la sfera
+  work: number // 1 = un arco gira sull'anello
 }
 
-const ICE: Rgb = [143, 217, 232]
-const MINT: Rgb = [176, 240, 222]
+const ICE: Rgb = [112, 205, 232]
+const MINT: Rgb = [126, 232, 196]
 const AMBER: Rgb = [242, 179, 93]
 
 export const LOOKS: Record<LookName, Look> = {
-  idle: { color: ICE, spin: 1, swell: 0.07, pace: 0.5, audio: 0 },
-  listening: { color: MINT, spin: 1.5, swell: 0.05, pace: 1, audio: 0.42 },
-  follow_up: { color: MINT, spin: 1.5, swell: 0.05, pace: 0.8, audio: 0.42 },
-  transcribing: { color: ICE, spin: 5, swell: 0.1, pace: 2, audio: 0 },
-  thinking: { color: ICE, spin: 7, swell: 0.16, pace: 2.6, audio: 0 },
-  acting: { color: AMBER, spin: 9, swell: 0.13, pace: 3.2, audio: 0 },
-  awaiting_confirmation: { color: AMBER, spin: 1, swell: 0.1, pace: 1.6, audio: 0.3 },
-  speaking: { color: ICE, spin: 2.5, swell: 0.07, pace: 1.6, audio: 0.55 },
-  private: { color: [120, 138, 150], spin: 0.3, swell: 0.008, pace: 0.2, audio: 0 },
-  offline: { color: [90, 104, 114], spin: 0, swell: 0, pace: 0, audio: 0 },
+  idle: { color: ICE, spin: 1, swell: 0.045, pace: 0.5, audio: 0, work: 0 },
+  listening: { color: MINT, spin: 1.5, swell: 0.05, pace: 1, audio: 0.3, work: 0 },
+  follow_up: { color: MINT, spin: 1.5, swell: 0.05, pace: 0.8, audio: 0.3, work: 0 },
+  transcribing: { color: ICE, spin: 5, swell: 0.1, pace: 2, audio: 0, work: 1 },
+  thinking: { color: ICE, spin: 7, swell: 0.16, pace: 2.6, audio: 0, work: 1 },
+  acting: { color: AMBER, spin: 9, swell: 0.13, pace: 3.2, audio: 0, work: 1 },
+  awaiting_confirmation: { color: AMBER, spin: 1, swell: 0.05, pace: 1.6, audio: 0.3, work: 0 },
+  speaking: { color: ICE, spin: 2.5, swell: 0.07, pace: 1.6, audio: 0.36, work: 0 },
+  private: { color: [120, 138, 150], spin: 0.3, swell: 0.008, pace: 0.2, audio: 0, work: 0 },
+  offline: { color: [90, 104, 114], spin: 0, swell: 0, pace: 0, audio: 0, work: 0 },
 }
 
 /** Punti equidistanti sulla sfera unitaria (spirale di Fibonacci). */

@@ -1,4 +1,4 @@
-import type { AssistantState } from './protocol'
+import type { AssistantState, Stats, ToolItem } from './protocol'
 
 export const STATE_LABEL: Record<AssistantState, string> = {
   idle: 'In attesa',
@@ -42,4 +42,28 @@ export function argsText(args: Record<string, unknown>): string {
     .filter((v) => v !== null && v !== '')
     .map((v) => (typeof v === 'object' ? JSON.stringify(v) : String(v)))
     .join(', ')
+}
+
+export function status(item: ToolItem): 'running' | 'ok' | 'failed' {
+  if (!item.result) return 'running'
+  return item.result.ok ? 'ok' : 'failed'
+}
+
+export function outcome(item: ToolItem, waiting?: string): string {
+  if (!item.result) return item.call_id === waiting ? 'Attende la Sua conferma' : 'In corso…'
+  if (item.result.ok && item.tool === 'calculate') {
+    const sum = argsText(item.args).replace(/\s*([*/+-])\s*/g, ' $1 ').replaceAll('*', '×').replaceAll('.', ',')
+    return `${sum} = ${item.result.content}`
+  }
+  if (item.result.ok) return item.result.content || 'Fatto'
+  return `Non eseguito: ${item.result.error ?? 'errore'}`
+}
+
+/** Quello che può rallentare Jarvis: si mostra da solo, senza aprire il pannello. */
+export function strain(stats: Stats | null): string | null {
+  if (!stats) return null
+  if (stats.model.others.length > 0) return 'GPU condivisa con un altro modello'
+  const ram = Math.round((stats.ram_used_gb / stats.ram_total_gb) * 100)
+  if (ram >= 90) return `Memoria al ${ram}%`
+  return stats.disk_free_gb / stats.disk_total_gb <= 0.1 ? 'Disco quasi pieno' : null
 }

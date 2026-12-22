@@ -7,11 +7,11 @@ interface Props {
   onAnswer: (approved: boolean, pin: string) => void
 }
 
-/** Richiesta L2/L3: mostra esattamente l'azione. Il tempo scaduto equivale a un no. */
+/** Richiesta L2/L3: mostra esattamente l'azione. Il tempo rimasto è sull'anello
+ *  del nucleo; scaduto equivale a un no. */
 export function Confirm({ request, rejected, onAnswer }: Props) {
   const [pin, setPin] = useState('')
   const refuse = useRef<HTMLButtonElement>(null)
-  const [elapsed] = useState(() => Math.max(0, (Date.now() - Date.parse(request.ts)) / 1000))
   const critical = request.level >= 3
 
   // il fuoco va sul rifiuto: un Invio premuto per caso non approva nulla
@@ -60,10 +60,6 @@ export function Confirm({ request, rejected, onAnswer }: Props) {
           Sì, procedi
         </button>
       </div>
-      <div
-        className="countdown"
-        style={{ animationDuration: `${request.timeout_s}s`, animationDelay: `${-elapsed}s` }}
-      />
     </div>
   )
 }

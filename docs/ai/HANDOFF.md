@@ -3,7 +3,7 @@
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
 Sessione: #40 · Data: 2026-12-22 · Ruolo: AI · Task: T-310
-Esito: ✅ completato, branch `t-310-spoken-ack` da unire a `main`
+Esito: ✅ completato e unito a `main`
 
 ## Fatto
 - Dopo 0,8 s di THINKING senza testo Jarvis dice una frase breve ("Un attimo.") già sintetizzata.

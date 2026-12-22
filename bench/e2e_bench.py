@@ -4,7 +4,7 @@ Al posto del microfono una sorgente in tempo reale emette silenzio e, a comando,
 prova; al posto dell'altoparlante un sink simulato rispetta la durata dei clip (così il
 barge-in interrompe davvero una riproduzione in corso). Nessun suono esce dalle casse.
 
-    uv run python -m bench.e2e_bench [--turns 8] [--barge 3] [--out bench/results/e2e_<data>.md]
+    uv run python -m bench.e2e_bench [--turns 8] [--barge 3] [--tools] [--out FILE.md]
 """
 
 from __future__ import annotations
@@ -59,6 +59,16 @@ QUESTIONS = [
     "Quanto fa il venti per cento di centocinquanta?",
     "Mi ricordi perché il cielo è blu?",
 ]
+TOOL_QUESTIONS = [  # turni con strumenti (T-310); durate lunghe: nessun avviso durante il giro
+    "Imposta un timer di quaranta minuti.",
+    "Quanto fa trecentoquarantadue per diciassette?",
+    "Quanta memoria libera ha il computer?",
+    "Ricordami di chiamare Marco tra due ore.",
+    "Quali timer sono attivi?",
+    "Quanto fa il diciotto per cento di duecentocinquanta?",
+    "Imposta un timer di un'ora per la lavatrice.",
+    "Quali promemoria ho?",
+]
 LONG_QUESTION = "Mi racconti in dieci frasi la storia dell'Impero romano?"
 
 
@@ -100,6 +110,7 @@ class SimSink:
         self._stopped = asyncio.Event()
         self.plays: list[float] = []
         self.stops: list[float] = []
+        self.instant = False  # non attende la durata dei clip: giro più breve, stessi istanti
 
     def play(self, clip: AudioClip) -> None:
         now = time.monotonic()
@@ -113,7 +124,11 @@ class SimSink:
         self._stopped.set()
 
     async def wait_done(self) -> None:
-        while (left := self._until - time.monotonic()) > 0 and not self._stopped.is_set():
+        while (
+            not self.instant
+            and (left := self._until - time.monotonic()) > 0
+            and not self._stopped.is_set()
+        ):
             with contextlib.suppress(TimeoutError):  # play() può allungare l'attesa
                 await asyncio.wait_for(self._stopped.wait(), left)
 
@@ -159,6 +174,7 @@ async def one_turn(
     feed: LiveFeed, marks: Marks, sink: SimSink, wake: np.ndarray, question: np.ndarray
 ) -> dict[str, float]:
     marks.reset()
+    sink.instant = True
     plays_before = len(sink.plays)
     wake_end = await feed.say(wake)
     detected = await marks.wait("WakeWordDetected")
@@ -168,11 +184,13 @@ async def one_turn(
     ended = await marks.wait("SpeechEnded")
     await marks.wait("PlaybackFinished", limit_s=60)
     t = marks.t
+    spoken = [p for p in sink.plays[plays_before:] if p > ended]  # il segnale viene prima
     return {
         "wake_detect": (detected - wake_end) * 1000,
         "wake_chime": (chime - wake_end) * 1000,
         "stt": (t["TranscriptReady"] - ended) * 1000,
         "first_token": (t["AssistantTextDelta"] - ended) * 1000,
+        "first_word": (spoken[0] - ended) * 1000 if spoken else float("nan"),
         "first_audio": (t["PlaybackStarted"] - ended) * 1000,
     }
 
@@ -181,6 +199,7 @@ async def barge_turn(
     feed: LiveFeed, marks: Marks, sink: SimSink, wake: np.ndarray, question: np.ndarray
 ) -> dict[str, float]:
     marks.reset()
+    sink.instant = False
     await feed.say(wake)
     await asyncio.sleep(0.4)
     await feed.say(question)
@@ -216,7 +235,13 @@ def report(turns: list[dict[str, float]], barges: list[dict[str, float]]) -> str
     rows = [
         ("Fine parlato → TranscriptReady (STT)", "stt", turns, "300"),
         ("Fine parlato → primo token LLM", "first_token", turns, "900"),
-        ("**Fine parlato → primo audio**", "first_audio", turns, "**1500**"),
+        (
+            "**Fine parlato → prima parola** (frase breve o risposta)",
+            "first_word",
+            turns,
+            "**1500**",
+        ),
+        ("**Fine parlato → primo audio della risposta**", "first_audio", turns, "**1500**"),
         ("Fine wake word → rilevamento", "wake_detect", turns, "—"),
         ("**Fine wake word → segnale (chime)**", "wake_chime", turns, "**300**"),
         ("Fine wake word → BargeIn", "barge_detect", barges, "—"),
@@ -236,11 +261,11 @@ def report(turns: list[dict[str, float]], barges: list[dict[str, float]]) -> str
     return "\n".join(lines)
 
 
-async def run(cfg: JarvisConfig, n_turns: int, n_barge: int) -> str:
+async def run(cfg: JarvisConfig, texts: list[str], n_barge: int) -> str:
     engines = await asyncio.to_thread(load_engines, cfg)
     user_tts = KokoroTTS(cfg.app.models_dir / "kokoro", lang="it")
     wake = trim_silence(load_16k(WAKE_WAV))
-    questions = [await synth_16k(user_tts, q) for q in QUESTIONS[:n_turns]]
+    questions = [await synth_16k(user_tts, q) for q in texts]
     long_q = await synth_16k(user_tts, LONG_QUESTION)
     feed, sink, marks = LiveFeed(), SimSink(), Marks()
     app, voice = await start_voice(
@@ -270,11 +295,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--turns", type=int, default=len(QUESTIONS))
     ap.add_argument("--barge", type=int, default=3)
+    ap.add_argument("--tools", action="store_true", help="solo domande che usano strumenti")
     ap.add_argument("--out", type=Path)
     ns = ap.parse_args()
+    texts = (TOOL_QUESTIONS if ns.tools else QUESTIONS)[: ns.turns]
     cfg = load()
     cfg = cfg.model_copy(update={"voice": cfg.voice.model_copy(update={"follow_up_s": 0.0})})
-    md = asyncio.run(run(cfg, ns.turns, ns.barge))
+    md = asyncio.run(run(cfg, texts, ns.barge))
     print(md)
     if ns.out:
         ns.out.parent.mkdir(parents=True, exist_ok=True)

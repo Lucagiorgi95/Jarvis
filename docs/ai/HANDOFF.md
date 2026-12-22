@@ -3,7 +3,7 @@
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
 Sessione: #41 · Data: 2026-12-22 · Ruolo: FRONTEND · Task: T-607
-Esito: ✅ completato, branch `t-607-hud-redesign` da unire a `main`
+Esito: ✅ completato e unito a `main`
 
 ## Fatto
 - HUD ridisegnato: nucleo a tutto schermo, anello graduato, pannelli a richiesta, avvisi in alto.

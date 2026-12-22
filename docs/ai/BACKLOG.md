@@ -17,7 +17,7 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | 2026-12-20 | → T-503 — Uno strumento L0 che fa richieste di rete (es. aprire un URL) può portare fuori dati dopo aver letto contenuti ostili: in un turno `untrusted` va trattato almeno come L2 | T-305 |
 | 2026-12-20 | → T-801 — `qwen3.5:9b-cc` non ha il proiettore visivo; `jarvis-qwen3.5-9b-16k` sì | T-308 |
 | 2026-12-20 | → T-312 — `bench.e2e_bench` non riscalda il modello: col modello scarico il primo turno misura il caricamento (~40 s) | T-306 |
-| 2026-12-22 | → M9 — Turni senza strumenti con primo token a ~0,6 s ma audio a 2,0–2,6 s (2 su 4 nel giro T-310): ritardo tra testo e sintesi | T-310 |
+| 2026-12-22 | ✅ non più osservato con T-213 (5 turni su 5 sotto 1,2 s) — Turni senza strumenti con primo token a ~0,6 s ma audio a 2,0–2,6 s (2 su 4 nel giro T-310): ritardo tra testo e sintesi | T-310 |
 | 2026-12-20 | ✅ FATTO (T-310, attesa coperta da una frase breve) — Turni con strumenti: primo audio 2,5–4,5 s, il resto ~1,3 s | T-306 |
 | 2026-12-17 | → M9 — Turni con strumenti ancora 2,3–3,4 s di TTFT: far dire la conferma breve al passo snello (estensione in cache, ~−0,8 s) oppure filler vocale in ACTING | T-307 |
 | 2026-12-17 | → M3 review — `tools/repo_map.py` è sceso al dettaglio 0 (solo file) per stare in 4000 token: valutare budget o mappa per modulo | T-304a |
@@ -82,6 +82,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-209 | Latenza primo audio ≤ 1,5 s + stato THINKING fino all'audio | VOICE | T-208 | S | 🟡 P50 1,59 s |
 | T-210 | Spike: Kokoro su GPU AMD (onnxruntime-directml) + ADR | VOICE | T-209 | S | ✅ respinto (ADR-008) |
 | T-212 | Comandi di stop a voce (FR-BRN-005) + nessun audio su disco (FR-SEC-009) | CORE | T-207 | S | ✅ |
+| T-213 | Voce naturale: Pocket TTS "giovanni", frasi intere (ADR-013) | VOICE | T-205 | M | ✅ |
 | T-211 | Review e chiusura M2, pianificazione M3 | ARCHITECT | T-212 | S | ✅ |
 **Uscita M2:** "Hey Jarvis, che ore sono?" funziona a voce · P50 ≤ 1,5 s · barge-in ≤ 200 ms.
 

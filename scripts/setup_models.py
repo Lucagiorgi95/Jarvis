@@ -2,7 +2,8 @@
 
 Uso: uv run python scripts/setup_models.py [--skip-voice]
 - LLM (ADR-004): `ollama pull qwen3.5:9b` se manca, poi l'alias da config/ollama/*.Modelfile.
-- TTS (ADR-005): file Kokoro v1.0 in <models_dir>/kokoro, verificati con SHA-256.
+- TTS (ADR-013): Pocket TTS italiano e voce "giovanni" in <models_dir>/pocket; Kokoro v1.0
+  (alternativa, usato dai benchmark) in <models_dir>/kokoro. Verificati con SHA-256.
 - STT (ADR-005): Parakeet TDT v3 (onnx-asr) nella cache HF <models_dir>/hf.
 """
 
@@ -24,6 +25,22 @@ KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/mode
 KOKORO = {
     "kokoro-v1.0.onnx": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
     "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+}
+POCKET_URL = "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/"
+POCKET = {  # nome locale: (revisione/percorso, SHA-256)
+    "model.safetensors": (
+        "1e08e6a23401048648a9fdcfde2f89348215c2a7/languages/italian_24l/model.safetensors",
+        "6a751f14c46c6d623d5bfc105cd816c1b96d37dd4566553032d940187bfd2944",
+    ),
+    "tokenizer.json": (
+        "4e1e0a3e611c51c0b4ed8174fc10f32a54644303/languages/italian_24l/tokenizer.json",
+        "4bc1c0d4d54f9480183e94c94cfabf74fd89b0912537d4ef607d1982c4a381ec",
+    ),
+    "giovanni.safetensors": (
+        "a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/italian_24l/embeddings/"
+        "giovanni.safetensors",
+        "5f393cc6b48c14dfacb7f802a02a72f4f5bb06bc8f07c11efc781b2ef68421ae",
+    ),
 }
 PARAKEET = "nemo-parakeet-tdt-0.6b-v3"
 
@@ -54,14 +71,15 @@ def setup_llm(alias: str) -> str:
     return f"LLM: alias {alias} creato da {modelfile}"
 
 
-def setup_kokoro(root: Path) -> str:
+def _fetch(label: str, root: Path, files: dict[str, tuple[str, str]]) -> str:
+    """`files`: nome locale → (URL, SHA-256). Scarica solo ciò che manca o non corrisponde."""
     root.mkdir(parents=True, exist_ok=True)
     done = []
-    for name, sha in KOKORO.items():
+    for name, (url, sha) in files.items():
         path = root / name
         if path.exists() and _sha256(path) == sha:
             continue
-        with httpx.stream("GET", KOKORO_URL + name, follow_redirects=True, timeout=60) as resp:
+        with httpx.stream("GET", url, follow_redirects=True, timeout=60) as resp:
             resp.raise_for_status()
             with path.open("wb") as fh:
                 for chunk in resp.iter_bytes():
@@ -70,7 +88,16 @@ def setup_kokoro(root: Path) -> str:
             path.unlink()
             raise SystemExit(f"hash errato per {name}: file rimosso, riprova")
         done.append(name)
-    return f"TTS: Kokoro {'scaricato ' + ', '.join(done) if done else 'già presente e verificato'}"
+    return f"TTS: {label} {'scaricato ' + ', '.join(done) if done else 'già presente e verificato'}"
+
+
+def setup_kokoro(root: Path) -> str:
+    return _fetch("Kokoro", root, {name: (KOKORO_URL + name, sha) for name, sha in KOKORO.items()})
+
+
+def setup_pocket(root: Path) -> str:
+    files = {name: (POCKET_URL + path, sha) for name, (path, sha) in POCKET.items()}
+    return _fetch("Pocket TTS", root, files)
 
 
 def setup_parakeet(root: Path) -> str:
@@ -89,6 +116,7 @@ def main() -> None:
     cfg = load()
     print(setup_llm(cfg.llm.model))
     if not ns.skip_voice:
+        print(setup_pocket(cfg.app.models_dir / "pocket"))
         print(setup_kokoro(cfg.app.models_dir / "kokoro"))
         print(setup_parakeet(cfg.app.models_dir))
 

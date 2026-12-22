@@ -26,8 +26,10 @@ voice = [
     "numpy>=2.5.5",
     "onnx-asr[hub]>=0.13.0",
     "openwakeword>=0.4,<0.5",  # 0.5+ richiede tflite-runtime: niente wheel per Python 3.12
+    "pocket-tts>=4.0.1",
     "sounddevice>=0.5.6",
     "soundfile>=0.14.0",
+    "tokenizers>=0.21,<0.23",  # la 1.0 rompe pocket-tts 4.0.1 (get_vocab_size)
 ]
 bench = [
     "faster-whisper>=1.2.1",
@@ -64,7 +66,7 @@ plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 # Motori voce (extra opzionale) senza type hints: tipizzati negli adapter di jarvis.voice.
-module = ["sounddevice", "soundfile", "kokoro_onnx", "onnx_asr", "openwakeword.*", "openwakeword", "scipy.*", "onnxruntime", "onnxruntime.*", "psutil"]
+module = ["sounddevice", "soundfile", "kokoro_onnx", "onnx_asr", "openwakeword.*", "openwakeword", "scipy.*", "onnxruntime", "onnxruntime.*", "psutil", "pocket_tts", "pocket_tts.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -31,6 +31,12 @@ class ClauseSplitter:
         self._first_break = first_break_min_words  # 0 = disattivato
         self._first = True
 
+    @classmethod
+    def whole_sentences(cls) -> ClauseSplitter:
+        """Per i motori in streaming: il primo audio non dipende dalla lunghezza della frase, e
+        una frase intera ha un'intonazione naturale. Virgola solo nelle frasi lunghissime."""
+        return cls(max_words_before_comma=30, first_comma_min_words=1000, first_break_min_words=0)
+
     def feed(self, delta: str) -> list[str]:
         self._buf += delta
         out: list[str] = []

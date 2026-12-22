@@ -78,8 +78,8 @@ class STTSection(_Section):
 
 
 class TTSSection(_Section):
-    engine: str = "kokoro"
-    voice: str = "im_nicola"
+    engine: Literal["pocket", "kokoro"] = "pocket"
+    voice: str = "giovanni"
 
 
 class VoiceSection(_Section):

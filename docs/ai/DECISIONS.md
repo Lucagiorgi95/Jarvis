@@ -10,11 +10,15 @@
 | ADR-002 | Sviluppo con IA a contesto limitato | Accettato (modello e soglie sostituiti da ADR-006) |
 | ADR-003 | Stack tecnologico di default | Accettato (T-004) |
 | ADR-004 | Modello LLM runtime | Accettato (T-005) |
-| ADR-005 | Motori STT, TTS e wake word | Accettato (provvisorio: dati sintetici) |
+| ADR-005 | Motori STT, TTS e wake word | Accettato (provvisorio; TTS sostituito da ADR-013) |
 | ADR-006 | Sviluppo con Claude Code | Accettato |
 | ADR-007 | Numeri: cifre dall'LLM, parole dal normalizzatore TTS | Accettato (T-108) |
 | ADR-008 | Kokoro resta su CPU (DirectML respinto) | Accettato (T-210) |
 | ADR-009 | Passo di decisione snello per le chiamate agli strumenti | Accettato (T-302) |
+| ADR-010 | Modello runtime `qwen3.5:9b-cc` e capacità dichiarate | Accettato (T-308) |
+| ADR-011 | Dati mancanti: si chiede, non si inventa | Accettato (T-306) |
+| ADR-012 | API locale e contratti v1.1 per l'HUD | Accettato (T-601) |
+| ADR-013 | Voce: Pocket TTS "giovanni" al posto di Kokoro | Accettato (T-213) |
 
 ---
 ## ADR-000 — Locale per default
@@ -214,3 +218,18 @@ system costante tra i turni: torna valido il vincolo "strumenti stabili" di ADR-
 chiamate, anche in catena, le decide il passo snello in ciclo fino al primo "NO"; (2) la
 finestra del passo di decisione è ancorata all'inizio del turno (3 messaggi prima + quelli del
 turno), così il secondo passo estende il primo. Misure: `bench/results/turn_latency_2026-12-17.md`.
+
+## ADR-013 — Voce: Pocket TTS "giovanni" al posto di Kokoro
+**Stato.** Accettato (scelta dell'utente) · **Data.** 2026-12-22 · **Task.** T-213 · Sostituisce la
+parte TTS di ADR-005 · Dati: `bench/results/tts_2026-12-22_t213.md`
+**Contesto.** L'utente trova la voce attuale robotica. Kokoro sintetizza la frase intera prima di
+suonare: per la latenza le frasi venivano spezzate alla prima virgola, a danno dell'intonazione.
+**Decisione.** Pocket TTS 4 (Kyutai; pesi CC BY 4.0) `italian_24l` int8 su CPU, voce `giovanni`
+(da Common Voice). È in streaming: primo suono ~0,2 s, quindi riceve frasi intere. Pesi in
+`models/pocket` con SHA-256, configurazione con percorsi locali: nessuna rete a runtime.
+**Alternative scartate.** Supertonic 3 (non in streaming, 1,3 s; non scelto all'ascolto); versione a
+6 strati (più veloce, qualità inferiore dichiarata dagli autori); fp32 (più lento del parlato);
+Qwen3-TTS (da compilare, userebbe la GPU dell'LLM): da riaprire se servisse una voce progettata.
+**Conseguenze.** Nuove dipendenze: `pocket-tts` e PyTorch CPU; `tokenizers<0.23` finché pocket-tts
+non regge la 1.0. RAM ~1,3 GB, caricamento ~8 s. Kokoro resta con `voice.tts.engine: kokoro` e
+`voice: im_nicola`. Si usano solo pesi senza clonazione vocale (linea rossa §7).

@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-310
+**Stato.** in sviluppo — ultimo task: T-213
 ## API pubblica
 ```python
 # audio_io.py — sounddevice, backend iniettabile (stream_factory) per i test
@@ -19,11 +19,12 @@ Endpointer(vad, bus, *, threshold=0.5, silence_ms=700, max_utterance_s=15, no_sp
 ParakeetSTT(model, snapshot, *, vocabulary=None).warm_up()/transcribe(clip)   # STTEngine
 SttWorker(engine, bus).start()/stop()   # SpeechEnded → TranscriptReady (anche vuoto)
 local_snapshot(cache_dir, repo_id) -> Path · apply_vocabulary(text, vocab, 0.85) -> str
-# tts.py — Kokoro v1.0 im_nicola (kokoro-onnx, CPU, 24 kHz), prima proposizione ~0,7 s
-KokoroTTS(model_dir, *, lang="it", speed=1.0).warm_up(voice)   # TTSEngine, un clip per testo
-SpeechWorker(engine, sink, bus, *, voice, normalize=str.strip, fillers=(),
+# pocket.py — Pocket TTS italian_24l int8, voce giovanni (CPU, 24 kHz): primo suono ~0,2 s (ADR-013)
+PocketTTS(model_dir, *, threads=2).warm_up(voice)   # TTSEngine in streaming, solo file locali
+# tts.py — KokoroTTS(model_dir, *, lang="it", speed=1.0): alternativa, un clip per testo
+SpeechWorker(engine, sink, bus, *, voice, normalize=str.strip, splitter=None, fillers=(),
     filler_after_s=0.8).start()/aclose()/say(t)/stop()   # frase breve se il testo tarda (T-310)
-ClauseSplitter().feed/flush/reset   # . ! ? … ; :, virgola > 12 parole; 1° pezzo corto (T-209)
+ClauseSplitter().feed/flush/reset   # 1° pezzo corto (T-209); .whole_sentences() per Pocket
 # normalize.py / numbers_it.py — testo per il TTS (ADR-007), funzioni pure
 normalize_it(text) -> str   # numeri, orari, date, €, %, unità, ordinali, sigle; via markdown/URL/emoji
 number_to_words(n) -> str   # 0 – 999 miliardi: "ventitré", "centotto", "duemilaventisei"
@@ -39,11 +40,10 @@ load_engines(cfg) -> VoiceEngines (bloccante, ~9 s con warm-up) · VoiceRuntime(
 - Produce: `WakeWordDetected`, `Speech*`, `TranscriptReady`, `BargeIn`, `Playback*`, `AudioLevel`.
 
 ## Dipendenze
-- `jarvis.core`; extra `voice` (sounddevice, onnxruntime, openwakeword, onnx-asr, kokoro-onnx).
-  Parakeet © NVIDIA CC BY 4.0; hey_jarvis CC BY-NC-SA 4.0 (uso personale).
+- `jarvis.core`; extra `voice` (sounddevice, onnxruntime, openwakeword, onnx-asr, pocket-tts, kokoro-onnx).
+  Parakeet © NVIDIA e Pocket TTS © Kyutai: CC BY 4.0; hey_jarvis CC BY-NC-SA 4.0 (uso personale).
 
 ## Limiti noti / TODO
-- Ryzen 5 3600: mic CPU ~0%; STT WER 3,7% sintetico, 0,27 s/frase, carico 7 s.
-- Wake word sintetica 7/8 a 0,4: soglia da tarare sulla voce dell'utente (T-006).
-- e2e (`bench.e2e_bench`): primo audio P50 1,59 s > 1,5 → T-210 (Kokoro GPU). La wake word
+- STT WER 3,7% sintetico, 0,27 s/frase. Wake word 7/8 a 0,4: da tarare sull'utente (T-006).
+- e2e (`bench.e2e_bench`): primo audio P50 1,03 s. RAM di Pocket TTS ~1,3 GB. La wake word
   riceve tutti i frame anche da inattiva (openWakeWord non svuota le feature con reset).

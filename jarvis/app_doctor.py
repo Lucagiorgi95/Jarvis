@@ -23,7 +23,10 @@ from jarvis.core.errors import ConfigError
 Status = Literal["ok", "warn", "fail"]
 ICONS: dict[Status, str] = {"ok": "✅", "warn": "⚠️", "fail": "❌"}
 MIN_FREE_GB = 2.0
-KOKORO_FILES = ("kokoro/kokoro-v1.0.onnx", "kokoro/voices-v1.0.bin")
+TTS_FILES = {
+    "kokoro": ("kokoro/kokoro-v1.0.onnx", "kokoro/voices-v1.0.bin"),
+    "pocket": ("pocket/model.safetensors", "pocket/tokenizer.json", "pocket/{voice}.safetensors"),
+}
 
 
 @dataclass(frozen=True)
@@ -143,14 +146,16 @@ async def check_voice_models(cfg: JarvisConfig) -> CheckResult:
     if not cfg.voice.enabled:
         return CheckResult(name, "ok", "voce disattivata in config")
     root = cfg.app.models_dir
-    missing = [f for f in KOKORO_FILES if not (root / f).exists()]
+    tts = cfg.voice.tts
+    files = [f.format(voice=tts.voice) for f in TTS_FILES[tts.engine]]
+    missing = [f for f in files if not (root / f).exists()]
     if not any((root / "hf").glob("hub/models--*parakeet*")):
         missing.append("parakeet (cache HF)")
     if missing:
         return CheckResult(
             name, "fail", "mancano: " + ", ".join(missing), "uv run python scripts/setup_models.py"
         )
-    return CheckResult(name, "ok", "Kokoro + Parakeet presenti")
+    return CheckResult(name, "ok", f"{tts.engine} ({tts.voice}) + Parakeet presenti")
 
 
 async def check_disk(cfg: JarvisConfig) -> CheckResult:

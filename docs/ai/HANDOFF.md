@@ -3,7 +3,7 @@
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
 Sessione: #42 · Data: 2026-12-22 · Ruolo: VOICE · Task: T-213
-Esito: ✅ completato, branch `t-213-natural-voice` da unire a `main`
+Esito: ✅ completato e unito a `main`
 
 ## Fatto
 - Voce nuova scelta dall'utente: Pocket TTS "giovanni", in streaming, frasi intere (ADR-013).

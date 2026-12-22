@@ -87,7 +87,7 @@ async def test_content_reaches_the_model_delimited() -> None:
     content = next(m.content for m in llm.calls[-1] if m.role == "tool")
     first, *_, last = content.splitlines()
     code = first.split()[2].rstrip(":")
-    assert last == f"[FINE CONTENUTO ESTERNO {code}]" and len(code) == 8
+    assert last.startswith(f"[FINE CONTENUTO ESTERNO {code}. ") and len(code) == 8
     assert content.count(code) == 2  # il delimitatore finto nel testo non ha il codice
 
 

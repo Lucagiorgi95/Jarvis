@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from jarvis.brain.context_manager import ContextManager
-from jarvis.brain.prompts import describe_capabilities, load_prompt
+from jarvis.brain.prompts import describe_capabilities, load_prompt, web_limits
 from jarvis.core.bus import EventBus
 from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import LLMClient, Skill
@@ -58,6 +58,7 @@ def build_app(
         user_title=cfg.app.user_title,
         humor_level=cfg.app.humor_level,
         capabilities=describe_capabilities(registry.tools()),
+        web_limits=web_limits(registry.tools()),
     )
     context = ContextManager(
         llm, cfg.runtime_context, persona=persona.text, user_title=cfg.app.user_title

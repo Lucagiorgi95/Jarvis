@@ -2,16 +2,15 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #43 · Data: 2026-12-22 · Ruolo: AI · Task: T-313
-Esito: ✅ completato e unito a `main`
+Sessione: #44 · Data: 2026-12-22 · Ruolo: INTEGRATIONS · Task: T-503a
+Esito: 🟡 skill pronta su branch `t-503-web-search`; manca il motore di ricerca (T-503b)
 
 ## Fatto
-- Jarvis risponde alle domande di cultura generale (persona v6): prima le rifiutava.
-- Nuovi casi di prova `evals/m1/sapere.yaml`. Dettagli e misure in `tasks/T-313.md`.
+- `web_search` opt-in con interfaccia SearXNG, provata con un server finto. Dettagli in `tasks/T-503a.md`.
 
 ## In corso
-- —
+- T-503b: provare `ddgs` 9.16.1 in un ambiente isolato (funziona? quanto è veloce? blocchi?).
 
 ## Prossimo passo esatto
-Da decidere con l'utente: T-503 (ricerca web, serve scegliere il motore) oppure T-401 (memoria).
-Eval M1 all'89%, sotto l'obiettivo del 90%: vedi le due note T-313 in BACKLOG § Inbox.
+RUOLO=INTEGRATIONS · TASK=T-503b · se `ddgs` regge: ADR-014 (motore), adattatore dietro `WebSkill`.
+Altrimenti: SearXNG su un altro dispositivo di casa, oppure un'API di ricerca con chiave.

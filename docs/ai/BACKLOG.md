@@ -16,7 +16,6 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | 2026-12-22 | → T-300 — Falso positivo della guardia di onestà: "L'appuntamento è fissato per le 9", detto dall'utente, diventa "ma in realtà non posso" | T-313 |
 | 2026-12-22 | Le suite `evals/m1*` usano la persona senza strumenti: col prompt reale i rifiuti erano 21 su 21 e la suite ne vedeva la metà. Valutare con `load_registry` | T-313 |
 | 2026-12-20 | → T-604 — Uso della GPU in % assente dal pannello Sistema (AMD su Windows): valutare i contatori di prestazioni `GPU Engine` | T-603 |
-| 2026-12-20 | → T-503 — Uno strumento L0 che fa richieste di rete (es. aprire un URL) può portare fuori dati dopo aver letto contenuti ostili: in un turno `untrusted` va trattato almeno come L2 | T-305 |
 | 2026-12-20 | → T-801 — `qwen3.5:9b-cc` non ha il proiettore visivo; `jarvis-qwen3.5-9b-16k` sì | T-308 |
 | 2026-12-20 | → T-312 — `bench.e2e_bench` non riscalda il modello: col modello scarico il primo turno misura il caricamento (~40 s) | T-306 |
 | 2026-12-22 | ✅ non più osservato con T-213 (5 turni su 5 sotto 1,2 s) — Turni senza strumenti con primo token a ~0,6 s ma audio a 2,0–2,6 s (2 su 4 nel giro T-310): ritardo tra testo e sintesi | T-310 |
@@ -118,7 +117,9 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 |---|---|---|---|---|---|
 | T-501 | File e cartelle in sandbox | INTEGRATIONS | M3 | M | ⬜ |
 | T-502 | Controllo OS: app, volume, media, blocco schermo (allowlist) | INTEGRATIONS | M3 | M | ⬜ |
-| T-503 | Ricerca web via SearXNG + lettura pagine (non fidate) | INTEGRATIONS | T-305 | M | ⬜ |
+| T-503a | Ricerca web: skill opt-in con interfaccia SearXNG, risultati non fidati | INTEGRATIONS | T-305 | S | ✅ |
+| T-503b | Motore di ricerca utilizzabile su questo PC (niente Docker né WSL) e attivazione | INTEGRATIONS | T-503a | S | ⬜ |
+| T-503c | Lettura delle pagine web (protezione da indirizzi locali, SSRF) | INTEGRATIONS | T-503b | M | ⬜ |
 | T-504 | Home Assistant: stati, servizi, scene | INTEGRATIONS | M3 | M | ⬜ |
 | T-505 | Calendario (CalDAV/ICS) + email in sola lettura (IMAP) | INTEGRATIONS | M3 | M | ⬜ |
 | T-506 | Bridge client MCP | INTEGRATIONS | T-303 | M | ⬜ |

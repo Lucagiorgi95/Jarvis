@@ -1,7 +1,7 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-22 — sessione #43 (T-313)
+Ultimo aggiornamento: 2026-12-22 — sessione #44 (T-503a)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
@@ -57,7 +57,7 @@ Ultimo aggiornamento: 2026-12-22 — sessione #43 (T-313)
 | TTS primo suono (Pocket TTS) | — | ~0,2–0,45 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 100% (`evals.run_tools`, 80 turni) |
-| Test verdi | 100% | 549/549 (T-213) + 10 HUD (T-607) |
+| Test verdi | 100% | 562/562 (T-503a) + 10 HUD (T-607) |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 89% su 37 casi (33, come la v5; varia tra i giri), onestà 5/5, cultura generale 7/7 (T-313) |
 | Evento → HUD (P50 / P95) | ≤ 100 ms | 2 / 13 ms (73 eventi) |
 | `jarvis hud` con voce: avvio → pronto | — | 49 s; pagina visibile dopo 3 s |

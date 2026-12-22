@@ -88,7 +88,8 @@ def load_registry(
     `extra`: skill già costruite (eval e test)."""
     known = available()
     skills: list[Skill] = []
-    for name in cfg.skills.enabled:
+    names = [*cfg.skills.enabled, *(["web"] if cfg.integrations.web.enabled else [])]
+    for name in names:
         if name not in known:
             raise ConfigError(
                 f"skill sconosciuta '{name}' (disponibili: {', '.join(known)})",

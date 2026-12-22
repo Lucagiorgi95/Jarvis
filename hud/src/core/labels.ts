@@ -21,6 +21,7 @@ const TOOL_LABEL: Record<string, string> = {
   cancel_reminder: 'Annulla promemoria',
   get_system_info: 'Stato del computer',
   get_datetime: 'Data e ora',
+  web_search: 'Ricerca sul web',
 }
 
 export function toolLabel(tool: string): string {

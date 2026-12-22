@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Pipeline vocale: I/O audio, wake word, VAD, STT, TTS (motori: ADR-005).
-**Stato.** in sviluppo — ultimo task: T-605
+**Stato.** in sviluppo — ultimo task: T-310
 ## API pubblica
 ```python
 # audio_io.py — sounddevice, backend iniettabile (stream_factory) per i test
@@ -21,7 +21,8 @@ SttWorker(engine, bus).start()/stop()   # SpeechEnded → TranscriptReady (anche
 local_snapshot(cache_dir, repo_id) -> Path · apply_vocabulary(text, vocab, 0.85) -> str
 # tts.py — Kokoro v1.0 im_nicola (kokoro-onnx, CPU, 24 kHz), prima proposizione ~0,7 s
 KokoroTTS(model_dir, *, lang="it", speed=1.0).warm_up(voice)   # TTSEngine, un clip per testo
-SpeechWorker(engine, sink, bus, *, voice, normalize=str.strip).start()/aclose()/say(t)/stop()
+SpeechWorker(engine, sink, bus, *, voice, normalize=str.strip, fillers=(),
+    filler_after_s=0.8).start()/aclose()/say(t)/stop()   # frase breve se il testo tarda (T-310)
 ClauseSplitter().feed/flush/reset   # . ! ? … ; :, virgola > 12 parole; 1° pezzo corto (T-209)
 # normalize.py / numbers_it.py — testo per il TTS (ADR-007), funzioni pure
 normalize_it(text) -> str   # numeri, orari, date, €, %, unità, ordinali, sigle; via markdown/URL/emoji

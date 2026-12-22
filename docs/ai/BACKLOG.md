@@ -17,7 +17,8 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | 2026-12-20 | → T-503 — Uno strumento L0 che fa richieste di rete (es. aprire un URL) può portare fuori dati dopo aver letto contenuti ostili: in un turno `untrusted` va trattato almeno come L2 | T-305 |
 | 2026-12-20 | → T-801 — `qwen3.5:9b-cc` non ha il proiettore visivo; `jarvis-qwen3.5-9b-16k` sì | T-308 |
 | 2026-12-20 | → T-312 — `bench.e2e_bench` non riscalda il modello: col modello scarico il primo turno misura il caricamento (~40 s) | T-306 |
-| 2026-12-20 | → T-310 — Turni con strumenti: primo audio 2,5–4,5 s, il resto ~1,3 s | T-306 |
+| 2026-12-22 | → M9 — Turni senza strumenti con primo token a ~0,6 s ma audio a 2,0–2,6 s (2 su 4 nel giro T-310): ritardo tra testo e sintesi | T-310 |
+| 2026-12-20 | ✅ FATTO (T-310, attesa coperta da una frase breve) — Turni con strumenti: primo audio 2,5–4,5 s, il resto ~1,3 s | T-306 |
 | 2026-12-17 | → M9 — Turni con strumenti ancora 2,3–3,4 s di TTFT: far dire la conferma breve al passo snello (estensione in cache, ~−0,8 s) oppure filler vocale in ACTING | T-307 |
 | 2026-12-17 | → M3 review — `tools/repo_map.py` è sceso al dettaglio 0 (solo file) per stare in 4000 token: valutare budget o mappa per modulo | T-304a |
 | 2026-12-17 | → M9 — `core/orchestrator.py` a 312 righe (limite morbido 300): estrarre i gestori vocali in un modulo a parte | T-303 |
@@ -129,6 +130,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-603 | Pannelli: attività strumenti, conferme, sistema | FRONTEND | T-602 | M | ✅ |
 | T-604 | Impostazioni e gestione memoria da UI | FRONTEND | T-603 | M | ⬜ |
 | T-605 | Chat testuale, push-to-talk, modalità privata | FRONTEND | T-602 | S | ✅ |
+| T-310 | Frase breve a voce quando la risposta tarda (ROADMAP, tappa 1) | AI | T-307 | S | ✅ |
 
 ## M7 — Proattività
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |

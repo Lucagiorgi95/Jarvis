@@ -20,9 +20,15 @@ from jarvis.core.events import (  # noqa: E402
     CancelRequested,
     ErrorOccurred,
     Event,
+    PlaybackFinished,
+    PlaybackStarted,
     SpeakRequest,
+    StateChanged,
 )
+from jarvis.core.states import AssistantState as S  # noqa: E402
+from jarvis.security.claims import is_action_claim  # noqa: E402
 from jarvis.voice.clauses import ClauseSplitter  # noqa: E402
+from jarvis.voice.runtime import tool_fillers  # noqa: E402
 from jarvis.voice.tts import KokoroTTS, SpeechWorker  # noqa: E402
 
 
@@ -200,3 +206,70 @@ def test_first_clause_breaks_before_preposition_without_comma() -> None:
         "da Dante Alighieri, Signore.",
     ]
     assert split_stream("Fa 56, Signore.") == ["Fa 56, Signore."]  # breve: un pezzo solo
+
+
+def test_fillers_never_claim_an_action() -> None:
+    assert not [f for f in tool_fillers("Signore") if is_action_claim(f)]
+
+
+async def filler_rig(after_s: float) -> tuple[EventBus, SpeechWorker, FakeSink, list[Event]]:
+    bus, sink, seen = EventBus(), FakeSink(), []
+
+    async def record(ev: Event) -> None:
+        seen.append(ev)
+
+    bus.subscribe(PlaybackStarted, record)
+    bus.subscribe(PlaybackFinished, record)
+    worker = SpeechWorker(
+        FakeTTS(), sink, bus, voice="v", fillers=("Un attimo.", "Vediamo."), filler_after_s=after_s
+    )
+    worker.start()
+    await asyncio.sleep(0.05)
+    assert not sink.played  # solo preparate
+    return bus, worker, sink, seen
+
+
+def said(sink: FakeSink) -> list[bytes]:
+    return [p.rstrip(b"\0") for p in sink.played]
+
+
+async def test_filler_once_per_slow_turn_before_the_answer() -> None:
+    bus, worker, sink, seen = await filler_rig(0.0)
+    turn = uuid4()
+    for old, new in [(S.IDLE, S.THINKING), (S.THINKING, S.ACTING), (S.ACTING, S.THINKING)]:
+        bus.publish(StateChanged(old=old, new=new, turn_id=turn))
+        await asyncio.sleep(0.03)
+    assert said(sink) == [b"Un attimo."]
+    assert not seen  # lo stato del turno non cambia e il microfono non si riapre
+
+    bus.publish(AssistantTextDelta(text="Sono 56. ", turn_id=turn))
+    bus.publish(AssistantMessage(text="x", spoken_text="x", turn_id=turn))
+    await asyncio.sleep(0.05)
+    assert said(sink) == [b"Un attimo.", b"Sono 56."]
+    assert [type(e) for e in seen] == [PlaybackStarted, PlaybackFinished]
+
+    bus.publish(StateChanged(old=S.IDLE, new=S.THINKING, turn_id=uuid4()))
+    await asyncio.sleep(0.05)
+    assert said(sink)[-1] == b"Vediamo."  # a rotazione
+    bus.publish(CancelRequested(reason="basta"))
+    await asyncio.sleep(0.05)
+    assert sink.stops == 1
+    await finish(bus, worker)
+
+
+@pytest.mark.parametrize(
+    "event",
+    [
+        AssistantTextDelta(text="Controllo "),
+        CancelRequested(reason="basta"),
+        StateChanged(old=S.ACTING, new=S.AWAITING_CONFIRMATION),
+    ],
+)
+async def test_no_filler_when_the_turn_moves_on_in_time(event: Event) -> None:
+    bus, worker, sink, _ = await filler_rig(0.15)
+    bus.publish(StateChanged(old=S.IDLE, new=S.THINKING, turn_id=uuid4()))
+    await asyncio.sleep(0.03)
+    bus.publish(event)
+    await asyncio.sleep(0.25)
+    assert not sink.played
+    await finish(bus, worker)

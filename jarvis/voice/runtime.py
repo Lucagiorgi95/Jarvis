@@ -30,6 +30,11 @@ from jarvis.voice.wake import WakeLoop
 log = structlog.get_logger(__name__)
 
 
+def tool_fillers(user_title: str) -> tuple[str, ...]:
+    """Frasi dette quando la risposta tarda: mai un'azione dichiarata (linea rossa, T-300)."""
+    return ("Un attimo.", f"Un momento, {user_title}.", "Vediamo.")
+
+
 @dataclass
 class VoiceEngines:
     wake: WakeWordDetector
@@ -94,7 +99,14 @@ class VoiceRuntime:
             no_speech_timeout_s=v.vad.no_speech_timeout_s,
         )
         self.stt = SttWorker(engines.stt, bus, language=cfg.app.language)
-        self.speech = SpeechWorker(engines.tts, out, bus, voice=v.tts.voice, normalize=normalize_it)
+        self.speech = SpeechWorker(
+            engines.tts,
+            out,
+            bus,
+            voice=v.tts.voice,
+            normalize=normalize_it,
+            fillers=tool_fillers(cfg.app.user_title),
+        )
         rate = self.speaker.sample_rate if self.speaker is not None else 24_000
         source: AsyncIterator[AudioFrame] = frames if frames is not None else self.mic  # type: ignore[assignment]
         self.pipeline = VoicePipeline(

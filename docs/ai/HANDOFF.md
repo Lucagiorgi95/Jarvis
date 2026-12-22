@@ -3,7 +3,7 @@
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
 Sessione: #43 · Data: 2026-12-22 · Ruolo: AI · Task: T-313
-Esito: ✅ completato, branch `t-313-answer-knowledge` da unire a `main`
+Esito: ✅ completato e unito a `main`
 
 ## Fatto
 - Jarvis risponde alle domande di cultura generale (persona v6): prima le rifiutava.

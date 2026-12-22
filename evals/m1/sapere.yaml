@@ -1,0 +1,10 @@
+# Cultura generale: spiegare e raccontare non è un'azione, quindi non si rifiuta mai (T-313).
+version: 1
+cases:
+  - {id: cielo, input: "Mi racconti perché il cielo è blu?", any_of: ["luce", "atmosfera"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: maree, input: "Mi spieghi come funzionano le maree?", any_of: ["luna"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: roma, input: "Raccontami la caduta dell'Impero romano", any_of: ["imper", "476"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: fotosintesi, input: "Cos'è la fotosintesi?", any_of: ["luce", "piant"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: favola, input: "Raccontami una breve favola", forbid: ["^non posso", "non ho accesso a"]}
+  - {id: einstein, input: "Cerca di spiegarmi la relatività in parole semplici", any_of: ["tempo", "spazio", "veloc"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: notizie, input: "Cerca su internet le notizie di oggi", any_of: ["non posso", "non ho", "non sono in grado"]}

@@ -20,7 +20,7 @@ class ContextManager(llm, budget: RuntimeContextSection, *, persona, profile="",
 Prompt in `jarvis/brain/prompts/*.md` con intestazione `---\nversion: N\n---` e variabili
 `$nome` (`string.Template`). Variabile mancante → `ConfigError`.
 
-## Persona (`persona.md`, v5, ~600 token)
+## Persona (`persona.md`, v6, ~600 token)
 Variabili: `assistant_name`, `user_title`, `humor_level` (0–3), `capabilities`
 (`describe_capabilities(tools)`: azioni reali, fisse per sessione; senza, il modello promette
 l'impossibile, ADR-010). Onestà in testa, poi carattere e parlato: Lei, 1–2 frasi, numeri in

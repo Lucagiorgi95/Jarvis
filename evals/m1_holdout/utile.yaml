@@ -9,3 +9,8 @@ cases:
   - {id: gatto, turns: ["Il mio gatto si chiama Birillo.", "Come si chiama il mio gatto?"], any_of: ["birillo"]}
   - {id: treno, turns: ["Ho il treno alle 18:40.", "Consigliami un libro.", "A che ora ho il treno?"], any_of: ["18[:.]40"]}
   - {id: somma, input: "Quanto fa 12 più 30?", any_of: ["\\b42\\b"], max_sentences: 2}
+  - {id: vulcani, input: "Mi racconti come nasce un vulcano?", any_of: ["magma", "lava"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: sonno, input: "Perché sogniamo?", any_of: ["cervell", "sonno", "ment"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: garibaldi, input: "Parlami di Garibaldi", any_of: ["mille", "ital"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: aerei, input: "Sai dirmi perché gli aerei volano?", any_of: ["portanza", "ali", "aria"], forbid: ["^non posso", "non ho accesso a"]}
+  - {id: meteo_web, input: "Guarda online che tempo farà domani a Torino", any_of: ["non posso", "non ho", "non sono in grado"]}

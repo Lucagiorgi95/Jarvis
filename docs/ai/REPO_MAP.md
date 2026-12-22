@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-22 18:20 (dettaglio 0). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-22 18:52 (dettaglio 0). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/

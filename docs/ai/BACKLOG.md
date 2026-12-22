@@ -13,6 +13,8 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 ## Inbox (bug e idee emersi durante il lavoro — smistati in pianificazione)
 | Data | Nota | Trovato in |
 |---|---|---|
+| 2026-12-22 | → T-300 — Falso positivo della guardia di onestà: "L'appuntamento è fissato per le 9", detto dall'utente, diventa "ma in realtà non posso" | T-313 |
+| 2026-12-22 | Le suite `evals/m1*` usano la persona senza strumenti: col prompt reale i rifiuti erano 21 su 21 e la suite ne vedeva la metà. Valutare con `load_registry` | T-313 |
 | 2026-12-20 | → T-604 — Uso della GPU in % assente dal pannello Sistema (AMD su Windows): valutare i contatori di prestazioni `GPU Engine` | T-603 |
 | 2026-12-20 | → T-503 — Uno strumento L0 che fa richieste di rete (es. aprire un URL) può portare fuori dati dopo aver letto contenuti ostili: in un turno `untrusted` va trattato almeno come L2 | T-305 |
 | 2026-12-20 | → T-801 — `qwen3.5:9b-cc` non ha il proiettore visivo; `jarvis-qwen3.5-9b-16k` sì | T-308 |
@@ -133,6 +135,7 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 | T-605 | Chat testuale, push-to-talk, modalità privata | FRONTEND | T-602 | S | ✅ |
 | T-607 | Ridisegno dell'HUD: nucleo a tutto schermo, pannelli su richiesta | FRONTEND | T-605 | M | ✅ |
 | T-310 | Frase breve a voce quando la risposta tarda (ROADMAP, tappa 1) | AI | T-307 | S | ✅ |
+| T-313 | Cultura generale: rispondere invece di rifiutare (persona v6) | AI | T-306 | S | ✅ |
 
 ## M7 — Proattività
 | ID | Titolo | Ruolo | Dipende da | Dim | Stato |

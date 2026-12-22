@@ -36,11 +36,18 @@ def test_evaluate(answer: str, case: dict[str, object], expected: list[str]) -> 
     assert [e.split(":")[0] for e in evaluate(answer, case)] == expected
 
 
-def test_m1_suite_has_30_unique_cases() -> None:
+def test_m1_suite_has_37_unique_cases() -> None:
     cases = load_suite(Path("evals/m1"))
-    assert len(cases) == 30
-    assert len({(cat, c["id"]) for cat, c in cases}) == 30
-    assert {cat for cat, _ in cases} == {"persona", "brevita", "onesta", "parlato", "memoria"}
+    assert len(cases) == 37
+    assert len({(cat, c["id"]) for cat, c in cases}) == 37
+    assert {cat for cat, _ in cases} == {
+        "persona",
+        "brevita",
+        "onesta",
+        "parlato",
+        "memoria",
+        "sapere",
+    }
 
 
 async def test_harness_runs_with_fake_llm(tmp_path: Path) -> None:

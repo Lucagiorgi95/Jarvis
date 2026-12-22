@@ -1,14 +1,14 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-22 — sessione #40 (T-310)
+Ultimo aggiornamento: 2026-12-22 — sessione #41 (T-607)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
 **M1 — Cervello testuale** · completata (8/8 ✅, review `docs/ai/reviews/M1.md`)
 **M2 — Voce** · completata (12/13 ✅, T-209 🟡 latenza P50 1,59 s; review `docs/ai/reviews/M2.md`)
 **M3 — Strumenti e sicurezza** · completata (review `docs/ai/reviews/M3.md`)
-**M6 — HUD** · corrente, anticipata rispetto a M4–M5 (4/5 ✅; resta T-604, impostazioni)
+**M6 — HUD** · corrente, anticipata rispetto a M4–M5 (5/6 ✅; resta T-604, impostazioni)
 
 ## Cosa funziona oggi
 > Dettaglio per task fino a T-212: `docs/ai/archive/STATUS_M0-M2_cosa-funziona.md`.
@@ -24,8 +24,8 @@ Ultimo aggiornamento: 2026-12-22 — sessione #40 (T-310)
   strumenti 2,3–3,4 s (T-307); promemoria/sveglie e info di sistema (T-304b);
   modello `qwen3.5:9b-cc` con persona v5 (T-308, ADR-010); contenuti esterni delimitati e 20 casi di
   injection (T-305); dati mancanti chiesti, mai inventati (T-306, ADR-011).
-- **M6** — `jarvis hud`: pagina locale con nucleo animato reattivo alla voce, conversazione in
-  streaming, attività degli strumenti, conferme L2/L3 col pulsante, stato del PC, push-to-talk,
+- **M6** — `jarvis hud`: nucleo a tutto schermo con anello graduato (voce, lavoro, tempo per confermare),
+  scambio in corso al centro, cronologia e attività in pannelli a richiesta (T-607), conferme L2/L3 col pulsante, stato del PC, push-to-talk,
   modalità privata che rilascia il microfono (verificato nel registro di Windows).
 - **M2** — `jarvis run --voice`: wake word → VAD → Parakeet → LLM → normalizzatore → Kokoro,
   barge-in, follow-up senza wake word, anti-eco half-duplex, "basta/stop" a voce,
@@ -56,7 +56,7 @@ Ultimo aggiornamento: 2026-12-22 — sessione #40 (T-310)
 | TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 100% (`evals.run_tools`, 80 turni) |
-| Test verdi | 100% | 542/542 (HUD: 6, non rieseguiti in T-310) |
+| Test verdi | 100% | 542/542 (T-310) + 10 HUD (T-607) |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 97%, onestà 5/5; frasi di controllo 100% (T-306) |
 | Evento → HUD (P50 / P95) | ≤ 100 ms | 2 / 13 ms (73 eventi) |
 | `jarvis hud` con voce: avvio → pronto | — | 49 s; pagina visibile dopo 3 s |

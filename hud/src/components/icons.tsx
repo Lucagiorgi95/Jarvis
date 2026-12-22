@@ -1,10 +1,10 @@
 const props = {
-  width: 20,
-  height: 20,
+  width: 18,
+  height: 18,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.8,
+  strokeWidth: 1.5,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   'aria-hidden': true,
@@ -33,5 +33,17 @@ export const SendIcon = () => (
 export const StopIcon = () => (
   <svg {...props}>
     <rect x="7" y="7" width="10" height="10" rx="1.500" fill="currentColor" stroke="none" />
+  </svg>
+)
+
+export const TalkIcon = () => (
+  <svg {...props}>
+    <path d="M4 5h16v11H10l-4 4v-4H4z" />
+  </svg>
+)
+
+export const ActivityIcon = () => (
+  <svg {...props}>
+    <path d="M3 12h4l3-7 4 14 3-7h4" />
   </svg>
 )

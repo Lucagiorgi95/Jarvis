@@ -50,8 +50,8 @@ voice:
     vocabulary: []             # es. [Giulia Bianchi, soggiorno]: corregge parole simili
     vocabulary_threshold: 0.85
   tts:
-    engine: kokoro
-    voice: im_nicola           # Kokoro, voce italiana maschile (ADR-005)
+    engine: pocket             # ADR-013: Pocket TTS (Kyutai), CPU; alternativa: kokoro
+    voice: giovanni            # con kokoro: im_nicola
 
 memory:
   enabled: true

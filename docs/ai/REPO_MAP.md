@@ -1,11 +1,11 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-22 17:54 (dettaglio 0). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-22 18:20 (dettaglio 0). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
 - `jarvis/__init__.py` (4) — J.A.R.V.I.S. Local: assistente personale vocale in italiano, 100% locale.
 - `jarvis/app.py` (91) — Composition root: costruisce e collega i moduli. Unico punto che importa tutto.
-- `jarvis/app_doctor.py` (233) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
+- `jarvis/app_doctor.py` (238) — `jarvis doctor`: controlli indipendenti dell'ambiente, con suggerimento di correzione.
 - `jarvis/chat.py` (140) — `jarvis chat`: chat da terminale con streaming.
 - `jarvis/cli.py` (109) — Riga di comando `jarvis`.
 - `jarvis/hud_app.py` (138) — `jarvis hud`: assistente + API + interfaccia nel browser, in un solo processo.
@@ -82,15 +82,16 @@
 ## jarvis/voice/
 - `jarvis/voice/__init__.py` (2) — jarvis.voice: Pipeline vocale.
 - `jarvis/voice/audio_io.py` (252) — I/O audio: microfono → `AudioFrame`, `AudioClip` → altoparlante, pre-roll.
-- `jarvis/voice/clauses.py` (75) — Taglio in proposizioni del testo in streaming: il TTS parte alla prima proposizione.
+- `jarvis/voice/clauses.py` (81) — Taglio in proposizioni del testo in streaming: il TTS parte alla prima proposizione.
 - `jarvis/voice/normalize.py` (183) — Normalizzazione del testo per il TTS (FR-VOC-008, ADR-007).
 - `jarvis/voice/numbers_it.py` (79) — Numeri interi in lettere, in italiano (0 – 999.999.999.999).
 - `jarvis/voice/pipeline.py` (163) — Pipeline vocale: microfono → wake word / cattura della frase; barge-in e anti-eco.
-- `jarvis/voice/runtime.py` (155) — Composizione della voce: motori reali (o finti) + microfono, altoparlante e worker.
+- `jarvis/voice/pocket.py` (116) — TTS Pocket TTS (Kyutai, CPU): voce italiana naturale, audio in streaming (ADR-013).
+- `jarvis/voice/runtime.py` (167) — Composizione della voce: motori reali (o finti) + microfono, altoparlante e worker.
 - `jarvis/voice/sounds.py` (27) — Suoni di sistema generati in codice (nessun asset esterno né protetto da copyright).
 - `jarvis/voice/sources.py` (32) — Sorgenti di frame alternative al microfono (file, test, benchmark).
 - `jarvis/voice/stt.py` (129) — STT: Parakeet TDT 0.6B v3 via onnx-asr su CPU (ADR-005), solo file locali.
-- `jarvis/voice/tts.py` (245) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
+- `jarvis/voice/tts.py` (246) — TTS: Kokoro v1.0 (kokoro-onnx, CPU) e SpeechWorker che parla per proposizioni (ADR-005).
 - `jarvis/voice/vad.py` (163) — VAD Silero (ONNX incluso in openwakeword) ed endpointing della frase dell'utente.
 - `jarvis/voice/vocabulary.py` (40) — Correzione a posteriori della trascrizione con il vocabolario personale (FR-VOC-004).
 - `jarvis/voice/wake.py` (93) — Wake word: openWakeWord (modelli ONNX inclusi nel pacchetto) + loop con soglia e cooldown.

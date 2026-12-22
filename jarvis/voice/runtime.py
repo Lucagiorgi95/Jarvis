@@ -19,11 +19,13 @@ from jarvis.core.contracts import (
 )
 from jarvis.core.events import AudioLevel, PrivacyChanged
 from jarvis.voice.audio_io import MicStream, Speaker
+from jarvis.voice.clauses import ClauseSplitter
 from jarvis.voice.normalize import normalize_it
 from jarvis.voice.pipeline import VoicePipeline
+from jarvis.voice.pocket import PocketTTS
 from jarvis.voice.sounds import chime
 from jarvis.voice.stt import SttWorker
-from jarvis.voice.tts import AudioSink, SpeechWorker
+from jarvis.voice.tts import AudioSink, KokoroTTS, SpeechWorker
 from jarvis.voice.vad import Endpointer
 from jarvis.voice.wake import WakeLoop
 
@@ -46,7 +48,6 @@ class VoiceEngines:
 def load_engines(cfg: JarvisConfig) -> VoiceEngines:
     """Carica i modelli (bloccante, ~10 s): chiamarla in un executor."""
     from jarvis.voice.stt import ParakeetSTT, local_snapshot  # noqa: PLC0415
-    from jarvis.voice.tts import KokoroTTS  # noqa: PLC0415
     from jarvis.voice.vad import SileroVAD  # noqa: PLC0415
     from jarvis.voice.wake import OpenWakeWordDetector  # noqa: PLC0415
 
@@ -58,9 +59,19 @@ def load_engines(cfg: JarvisConfig) -> VoiceEngines:
         vocabulary_threshold=v.stt.vocabulary_threshold,
     )
     stt.warm_up()
-    tts = KokoroTTS(models / "kokoro", lang=cfg.app.language)
-    tts.warm_up(v.tts.voice)
-    return VoiceEngines(OpenWakeWordDetector(v.wake_word), SileroVAD(), stt, tts)
+    return VoiceEngines(OpenWakeWordDetector(v.wake_word), SileroVAD(), stt, load_tts(cfg))
+
+
+def load_tts(cfg: JarvisConfig) -> TTSEngine:
+    """Motore di `voice.tts.engine`, già riscaldato (bloccante)."""
+    models, voice = cfg.app.models_dir, cfg.voice.tts.voice
+    engine: PocketTTS | KokoroTTS = (
+        PocketTTS(models / "pocket")
+        if cfg.voice.tts.engine == "pocket"
+        else KokoroTTS(models / "kokoro", lang=cfg.app.language)
+    )
+    engine.warm_up(voice)
+    return engine
 
 
 class VoiceRuntime:
@@ -105,6 +116,7 @@ class VoiceRuntime:
             bus,
             voice=v.tts.voice,
             normalize=normalize_it,
+            splitter=ClauseSplitter.whole_sentences() if v.tts.engine == "pocket" else None,
             fillers=tool_fillers(cfg.app.user_title),
         )
         rate = self.speaker.sample_rate if self.speaker is not None else 24_000

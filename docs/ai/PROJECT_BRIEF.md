@@ -12,7 +12,7 @@ discrezione. Tutto gira in locale; la rete si usa solo per integrazioni abilitat
 - Hardware: Tier A (Ryzen 5 3600, 16 GB RAM, RX 6700 10 GB) → `docs/ai/ENVIRONMENT.md`
 - Integrazioni desiderate: Home Assistant, calendario, email, web (tutte opt-in:
   fuori finché non abilitate in config; i contenuti ricevuti restano dati non fidati)
-- Voce preferita: TTS maschile (Kokoro, voce italiana maschile; fallback Piper it_IT)
+- Voce preferita: TTS maschile naturale (Pocket TTS, voce "giovanni", ADR-013; alternativa Kokoro)
 
 ## Vincoli
 - Funzioni core 100% offline. Ogni chiamata di rete è opt-in e dichiarata in config.
@@ -29,7 +29,7 @@ discrezione. Tutto gira in locale; la rete si usa solo per integrazioni abilitat
 | STT | faster-whisper (large-v3-turbo; small su hardware modesto) | whisper.cpp, Parakeet |
 | VAD | Silero VAD | WebRTC VAD |
 | Wake word | openWakeWord ("hey jarvis" pre-addestrato) | modello custom |
-| TTS | Kokoro (voci italiane) | Piper (voci it_IT) |
+| TTS | Pocket TTS (ADR-013) | Kokoro |
 | Memoria | SQLite + FTS5 + sqlite-vec, embedding multilingue | LanceDB |
 | API / HUD | FastAPI + WebSocket; React + Vite + TypeScript | — |
 | Scheduler | APScheduler | — |

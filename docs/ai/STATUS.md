@@ -1,7 +1,7 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-22 — sessione #41 (T-607)
+Ultimo aggiornamento: 2026-12-22 — sessione #42 (T-213)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
@@ -27,7 +27,8 @@ Ultimo aggiornamento: 2026-12-22 — sessione #41 (T-607)
 - **M6** — `jarvis hud`: nucleo a tutto schermo con anello graduato (voce, lavoro, tempo per confermare),
   scambio in corso al centro, cronologia e attività in pannelli a richiesta (T-607), conferme L2/L3 col pulsante, stato del PC, push-to-talk,
   modalità privata che rilascia il microfono (verificato nel registro di Windows).
-- **M2** — `jarvis run --voice`: wake word → VAD → Parakeet → LLM → normalizzatore → Kokoro,
+- **M2** — `jarvis run --voice`: wake word → VAD → Parakeet → LLM → normalizzatore → Pocket TTS
+  "giovanni" in streaming a frasi intere (T-213, ADR-013),
   barge-in, follow-up senza wake word, anti-eco half-duplex, "basta/stop" a voce,
   stato continuo THINKING → SPEAKING. `python -m bench.e2e_bench` misura le latenze.
 
@@ -37,7 +38,7 @@ Ultimo aggiornamento: 2026-12-22 — sessione #41 (T-607)
 ## Bloccanti e rischi aperti
 | Rischio | Stato | Prossima azione |
 |---|---|---|
-| Latenza vocale su questo hardware | P50 1,31–1,69 s (budget 1,5); con strumenti frase breve a 1,0 s, risposta a ~4,2 s | T-311, poi M9 |
+| Latenza vocale su questo hardware | P50 1,03 s (budget 1,5) con T-213; con strumenti frase breve a 1,0 s, risposta a ~4,2 s | T-311, poi M9 |
 | Dati voce solo sintetici | aperto | l'utente registra frasi e wake word (Inbox) |
 | Altri modelli Ollama in VRAM insieme a Jarvis | ✅ segnalato | avviso nel pannello Sistema dell'HUD |
 | GPU AMD senza CUDA: faster-whisper solo su CPU | nuovo | T-006: confronto con whisper.cpp Vulkan |
@@ -49,14 +50,14 @@ Ultimo aggiornamento: 2026-12-22 — sessione #41 (T-607)
 ## Metriche chiave (ultima misura)
 | Metrica | Target | Ultimo valore |
 |---|---|---|
-| Fine parlato → primo audio (P50 / P95) | ≤ 1,5 s / ≤ 3 s | 1,69 s / 4,19 s (T-306; altro giro P50 1,31 s) |
+| Fine parlato → primo audio (P50 / P95) | ≤ 1,5 s / ≤ 3 s | 1,03 s / 4,39 s; senza strumenti 0,9–1,2 s (T-213) |
 | Con strumenti: prima parola (P50 / P95) | ≤ 1,5 s | 1,03 s / 1,07 s; risposta 4,2 s / 5,3 s (T-310) |
 | Wake → segnale · barge-in → stop | ≤ 300 · ≤ 200 ms | 156 ms · 0–16 ms (+20 ms blocco) |
 | STT per frase (Parakeet, CPU) | — | 0,20 s e2e, WER 3,7% (sintetico) |
-| TTS prima proposizione (Kokoro) | — | ~0,6–0,7 s |
+| TTS primo suono (Pocket TTS) | — | ~0,2–0,45 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 100% (`evals.run_tools`, 80 turni) |
-| Test verdi | 100% | 542/542 (T-310) + 10 HUD (T-607) |
+| Test verdi | 100% | 549/549 (T-213) + 10 HUD (T-607) |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 97%, onestà 5/5; frasi di controllo 100% (T-306) |
 | Evento → HUD (P50 / P95) | ≤ 100 ms | 2 / 13 ms (73 eventi) |
 | `jarvis hud` con voce: avvio → pronto | — | 49 s; pagina visibile dopo 3 s |

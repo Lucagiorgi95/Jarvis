@@ -88,6 +88,7 @@ class SpeechWorker:
         *,
         voice: str,
         normalize: Callable[[str], str] = str.strip,
+        splitter: ClauseSplitter | None = None,
         fillers: Sequence[str] = (),
         filler_after_s: float = 0.8,
     ) -> None:
@@ -101,7 +102,7 @@ class SpeechWorker:
         self._filler_timer: asyncio.TimerHandle | None = None
         self._filler_clips: list[list[AudioClip]] = []  # già sintetizzate: partono subito
         self._filler_turn: UUID | None = None  # ultimo turno in cui ne è stata detta una
-        self._splitter = ClauseSplitter()
+        self._splitter = splitter or ClauseSplitter()
         self._queue: asyncio.Queue[str | None] = asyncio.Queue()  # None = fine enunciato
         self._playing = False  # PlaybackStarted pubblicato per l'enunciato corrente
         self._subs: list[Subscription] = []

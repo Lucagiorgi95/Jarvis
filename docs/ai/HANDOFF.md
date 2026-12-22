@@ -2,13 +2,13 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #41 · Data: 2026-12-22 · Ruolo: FRONTEND · Task: T-607
-Esito: ✅ completato e unito a `main`
+Sessione: #42 · Data: 2026-12-22 · Ruolo: VOICE · Task: T-213
+Esito: ✅ completato, branch `t-213-natural-voice` da unire a `main`
 
 ## Fatto
-- HUD ridisegnato: nucleo a tutto schermo, anello graduato, pannelli a richiesta, avvisi in alto.
-- Provato in Chrome con dati finti a 1440, 1000 e 420 px; non ancora con Jarvis vero.
-- Stessa giornata: T-310, frase breve a voce quando la risposta tarda (già in `main`).
+- Voce nuova scelta dall'utente: Pocket TTS "giovanni", in streaming, frasi intere (ADR-013).
+- Primo audio senza strumenti 0,9–1,2 s. Kokoro resta selezionabile da config.
+- Stessa giornata: T-310 (frase breve) e T-607 (HUD), già in `main`.
 
 ## In corso
 - —

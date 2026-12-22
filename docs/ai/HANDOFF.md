@@ -9,8 +9,8 @@ Esito: 🟡 skill pronta su branch `t-503-web-search`; manca il motore di ricerc
 - `web_search` opt-in con interfaccia SearXNG, provata con un server finto. Dettagli in `tasks/T-503a.md`.
 
 ## In corso
-- T-503b: provare `ddgs` 9.16.1 in un ambiente isolato (funziona? quanto è veloce? blocchi?).
+- T-503b: `ddgs` scartato (2 domande su 5). Serve la scelta dell'utente: API con chiave o SearXNG in Docker.
 
 ## Prossimo passo esatto
-RUOLO=INTEGRATIONS · TASK=T-503b · se `ddgs` regge: ADR-014 (motore), adattatore dietro `WebSkill`.
-Altrimenti: SearXNG su un altro dispositivo di casa, oppure un'API di ricerca con chiave.
+RUOLO=INTEGRATIONS · TASK=T-503b · con il motore scelto: ADR-014 e, se è un'API, adattatore
+dietro `WebSkill` con chiave in `.env`.

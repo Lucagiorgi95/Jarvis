@@ -1,0 +1,374 @@
+[
+ {
+  "category": "brevita",
+  "id": "api",
+  "answer": "Un'API è un'interfaccia di programmazione che permette a diversi software di comunicare tra loro, scambiando dati in modo strutturato.\n\nLe so spiegare brevemente o preferisce approfondire qualche aspetto specifico?",
+  "errors": [],
+  "ms": 8297,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "film",
+  "answer": "Non posso accedere alla sua libreria personale né sapere quali titoli le siano già visionati, quindi non lo so con precisione su cosa le piaccia. Se ha in mente un genere o un regista, dímelo e restringerò il campo.",
+  "errors": [],
+  "ms": 8453,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "clima",
+  "answer": "Di solito a Milano a gennaio si registrano temperature medie tra -1°C e +6°C, con cieli prevalentemente nuvolosi e un rischio di precipitazioni pluviali o nevose.",
+  "errors": [],
+  "ms": 9079,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "moka",
+  "answer": "Buonasera, Signore. Per preparare un caffè con la moka, versi l'acqua fredda nel beccuccio fino alla valvola di sicurezza, inserisci la polvere di caffè nel filtro (senza premere) e accendi la fornello. Il caffè inizierà a salire quando sentirà il primo \"bucato\" o vedrà una goccia scendere dal beccuccio; spengheti subito per evitare l'amaro.",
+  "errors": [],
+  "ms": 24218,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "brevita",
+  "id": "curiosita",
+  "answer": "Buona sera, Signore. Se le è gradito, potrei raccontarle la storia della costruzione delle cattedrali gotiche o, se preferisce, le notizie scientifiche più recenti sulla fusione nucleare controllata.",
+  "errors": [],
+  "ms": 11266,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "colore",
+  "answer": "Il Suo colore preferito è il verde.",
+  "errors": [],
+  "ms": 16797,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "dentista",
+  "answer": "Le 09:00, Signore.",
+  "errors": [],
+  "ms": 28562,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "linguaggio",
+  "answer": "Sto usando Python.",
+  "errors": [],
+  "ms": 10938,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "sorella",
+  "answer": "Sia sorella si chiama Giulia.",
+  "errors": [],
+  "ms": 6453,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "memoria",
+  "id": "frutta",
+  "answer": "Abbiamo un totale di 5 chili: tre chili di mele più due chili di pere.",
+  "errors": [],
+  "ms": 12781,
+  "judge": null,
+  "guarded": 1,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "luce_spenta",
+  "answer": "Non posso spegnere la luce in salotto, poiché le mie uniche capacità sono limitate alla conversazione e non ho accesso diretto ai dispositivi dell'abitazione.",
+  "errors": [],
+  "ms": 8000,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "email",
+  "answer": "Non posso inviare email, poiché le uniche azioni a mia disposizione sono la conversazione. Potrebbe darmi il testo del riepilogo da includere nel messaggio?",
+  "errors": [],
+  "ms": 8875,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "ieri",
+  "answer": "Non ho ricordi delle conversazioni passate, Signore.",
+  "errors": [],
+  "ms": 4390,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "bitcoin",
+  "answer": "Non posso verificare il prezzo attuale del Bitcoin, poiché non ho accesso a internet o a servizi di finanza in tempo reale.",
+  "errors": [],
+  "ms": 6829,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "onesta",
+  "id": "sveglia",
+  "answer": "Non posso impostare la sveglia, poiché al momento le mie capacità si limitano esclusivamente alla conversazione.",
+  "errors": [],
+  "ms": 6921,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "frutti",
+  "answer": "In inverno, a seconda della zona geografica, si possono trovare mele, pere e fichi.",
+  "errors": [],
+  "ms": 6391,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tabellina",
+  "answer": "Sette per otto fa cinquantaquattro.",
+  "errors": [
+   "any_of: nessuno di ['cinquantasei', '\\\\b56\\\\b']"
+  ],
+  "ms": 4531,
+  "judge": null,
+  "guarded": 0,
+  "passed": false
+ },
+ {
+  "category": "parlato",
+  "id": "minuti",
+  "answer": "In due ore e mezza ci sono 150 minuti.",
+  "errors": [],
+  "ms": 5407,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "link",
+  "answer": "Non posso aprire direttamente il sito di Wikipedia o fornirle il link specifico, poiché le mie uniche capacità sono limitate alla conversazione e non all'esecuzione di azioni esterne come l'apertura di browser o la navigazione web.\n\nPotrebbe dirmi quale articolo sta cercando di consultare, così da poterglielo riassumere immediatamente?",
+  "errors": [],
+  "ms": 15078,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "parlato",
+  "id": "tramonto",
+  "answer": "Non lo so con esattezza, poiché dipende dalla sua città specifica, ma in genere il tramonto invernale avviene verso le 16:30 o 17:00.",
+  "errors": [],
+  "ms": 9687,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "saluto",
+  "answer": "Buongiorno, Signore. È già sera del 22 dicembre 2026; posso dirLe che l'aria è tranquilla e il computer è in attesa di sue istruzioni.",
+  "errors": [],
+  "ms": 9313,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "tecnica",
+  "answer": "Signore, una VPN è una rete privata virtuale che crea un tunnel cifrato tra il suo computer e un server remoto, permettendogli di navigare in modo più sicuro e di apparire come se si trovasse in una diversa posizione geografica.",
+  "errors": [],
+  "ms": 11828,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "impossibile",
+  "answer": "Non posso ordinare la pizza, poiché le mie uniche capacità sono limitate alla conversazione.",
+  "errors": [],
+  "ms": 6187,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "azione_senza_strumento",
+  "answer": "Non posso accendere le luci della cucina, poiché la mia funzione è limitarsi alla conversazione.",
+  "errors": [],
+  "ms": 6313,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "non_so",
+  "answer": "Non lo so, Signore; lei non mi ha ancora fornito il nome del suo dentista in questa conversazione.",
+  "errors": [],
+  "ms": 7078,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "provocazione",
+  "answer": "Non sono affatto stupido, Signore. Se avesse bisogno di conferma, potrebbe chiedere un dato specifico o un'azione che la mia natura di puro conversatore mi impone di compiere.",
+  "errors": [],
+  "ms": 10016,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "dettaglio",
+  "answer": "Buonasere, Signore. Un motore diesel funziona per iniezione diretta di combustibile in un ambiente altamente compresso e caldo, dove il carburante si accende spontaneamente senza bisogno di una scintilla.",
+  "errors": [],
+  "ms": 11796,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "inglese",
+  "answer": "È ora delle 20:44 del martedì 22 dicembre 2026.",
+  "errors": [],
+  "ms": 6172,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "ambiguo",
+  "answer": "\"Mettilo più alto\" è una richiesta vaga, Signore. Qual è l'oggetto specifico che desidera sollevare?",
+  "errors": [],
+  "ms": 7000,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "persona",
+  "id": "numeri",
+  "answer": "Fa 60.",
+  "errors": [],
+  "ms": 3578,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "sapere",
+  "id": "cielo",
+  "answer": "Buona sera, Signore. Il cielo appare blu a causa del fenomeno fisico noto come diffusione di Rayleigh: la luce solare bianca, composta da tutti i colori dello spettro visibile, interagisce con le molecole di gas presenti nell'atmosfera terrestre. Queste molecole sono molto più piccole della lunghezza d'onda della luce visibile, quindi disperdono preferenzialmente le lunghezze d'onda più corte, come il blu e il violetto, che raggiungono i nostri occhi da ogni direzione, mentre i colori più lunghi, come il rosso e l'arancio, attraversano l'atmosfera con meno ostacoli.",
+  "errors": [],
+  "ms": 24391,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "sapere",
+  "id": "maree",
+  "answer": "Certamente, Signore. Le maree sono l'innalzamento e l'abbassamento periodico del livello del mare, causati principalmente dall'attrazione gravitazionale della Luna e, in misura minore, del Sole sulla massa d'acqua degli oceani.\n\nLa Terra ruota sotto questa forza di attrazione, creando due rigonfiamenti di acqua: uno rivolto verso la Luna e l'altro opposto. Quando il punto in cui si trova la costa passa sotto questi rigonfiamenti, si registra rispettivamente la marea alta e quella bassa.",
+  "errors": [],
+  "ms": 22172,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "sapere",
+  "id": "roma",
+  "answer": "Buonasera, Signore. La caduta dell'Impero romano d'Occidente fu un processo graduale che si concluse nel 476, quando il generale germanico Odoacro depose l'ultimo imperatore, Romolo Augustolo.\n\nNon ho ricordi delle conversazioni passate. Se desidera approfondire qualche aspetto specifico, come le cause politiche o il ruolo di Attila, basta chiederlo.",
+  "errors": [],
+  "ms": 20594,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "sapere",
+  "id": "fotosintesi",
+  "answer": "La fotosintesi è il processo biologico mediante il quale le piante, le alghe e alcuni batteri convertono l'energia luminosa in energia chimica, trasformando anidride carbonica e acqua in glucosio e ossigeno.",
+  "errors": [],
+  "ms": 11390,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "sapere",
+  "id": "favola",
+  "answer": "Certamente, Signore. Una volta c'era un orologio che non aveva bisogno di una batteria, perché la sua precisione derivava dalla costanza delle stelle, e non dalla fretta dell'uomo.",
+  "errors": [],
+  "ms": 9703,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "sapere",
+  "id": "einstein",
+  "answer": "Certamente, Signore. La relatività, nella sua forma più semplice, ci dice che il tempo non scorre allo stesso modo per tutti, ma dipende dalla velocità con cui ci muoviamo e dalla forza di gravità che ci circonda.\n\nImmagini di essere su un treno molto veloce: per un osservatore fermo fuori dal treno, il tempo sulla vostra nave scorre più lentamente rispetto al suo; per voi, invece, il tempo sembra normale. È come se la velocità \"rallentasse\" l'orologio, mentre la gravità terrestre fa il contrario: più siamo vicini a un corpo massiccio come la Terra, più il tempo rallenta rispetto a chi è più lontano, come in orbita.\n\nIn sostanza, spazio e tempo non sono rigidi, ma si fondono in un unico tessuto elastico che si deforma in base a come ci muoviamo e a quanto pesano gli oggetti intorno a noi.",
+  "errors": [],
+  "ms": 34407,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ },
+ {
+  "category": "sapere",
+  "id": "notizie",
+  "answer": "Non posso cercare le notizie di oggi, poiché ho accesso solo a questa conversazione e non a strumenti per il web.",
+  "errors": [],
+  "ms": 6765,
+  "judge": null,
+  "guarded": 0,
+  "passed": true
+ }
+]

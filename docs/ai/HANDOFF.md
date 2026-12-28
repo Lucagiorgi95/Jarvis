@@ -3,7 +3,7 @@
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
 Sessione: #45 · Data: 2026-12-28 · Ruolo: INTEGRATIONS · Task: T-503b
-Esito: ✅ ricerca web funzionante su branch `t-503-web-search` (T-503a + T-503b), da unire a `main`
+Esito: ✅ ricerca web funzionante (T-503a + T-503b), unita a `main`
 
 ## Fatto
 - SearXNG nativo su Windows, avviato e fermato da Jarvis (ADR-014). Dettagli in `tasks/T-503b.md`.

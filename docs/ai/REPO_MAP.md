@@ -1,5 +1,5 @@
 # REPO MAP
-> Generato da `tools/repo_map.py` il 2026-12-22 20:45 (dettaglio 0). Non modificare a mano.
+> Generato da `tools/repo_map.py` il 2026-12-28 18:03 (dettaglio 0). Non modificare a mano.
 > Formato: `file` (righe) — docstring; sotto, simboli pubblici.
 
 ## jarvis/
@@ -69,6 +69,7 @@
 - `jarvis/skills/registry.py` (104) — Registro delle skill: discovery dei moduli in `jarvis/skills/builtin`, validazione all'avvio.
 - `jarvis/skills/router.py` (140) — ToolRouter (T-302): quali strumenti offrire al modello ed esecuzione sicura delle chiamate.
 - `jarvis/skills/schema.py` (76) — Sottoinsieme di JSON Schema usato dagli strumenti: validazione degli schemi (all'avvio) e
+- `jarvis/skills/searxng.py` (61) — Avvia SearXNG su questo PC per la skill `web` (ADR-014).
 
 ## jarvis/skills/builtin/  ❌ manca README.md (scheda modulo)
 - `jarvis/skills/builtin/__init__.py` (2) — Skill interne: un modulo per skill, con `create(cfg) -> Skill` (vedi `registry.py`).
@@ -78,7 +79,7 @@
 - `jarvis/skills/builtin/reminder.py` (176) — Skill `reminder` (L1): promemoria e sveglie a un orario o tra N minuti; avviso a voce.
 - `jarvis/skills/builtin/system_info.py` (77) — Skill `system_info` (L0): CPU, memoria, disco e batteria del computer (psutil, BSD-3).
 - `jarvis/skills/builtin/timer.py` (166) — Skill `timer` (L1): avvia, elenca e annulla timer; alla scadenza avvisa a voce (UAT-2).
-- `jarvis/skills/builtin/web.py` (98) — Skill `web` (L1, opt-in): ricerca su internet tramite un'istanza SearXNG (T-503).
+- `jarvis/skills/builtin/web.py` (113) — Skill `web` (L1, opt-in): ricerca su internet tramite un'istanza SearXNG (T-503).
 
 ## jarvis/voice/
 - `jarvis/voice/__init__.py` (2) — jarvis.voice: Pipeline vocale.

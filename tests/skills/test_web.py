@@ -37,7 +37,9 @@ async def search(reply: Callable[[httpx.Request], httpx.Response]) -> ToolResult
 
 def web_cfg(enabled: bool) -> JarvisConfig:
     cfg = load()
-    web = cfg.integrations.web.model_copy(update={"enabled": enabled})
+    # non locale: i test non avviano l'istanza SearXNG installata su questo PC
+    update = {"enabled": enabled, "url": "http://searx.test"}
+    web = cfg.integrations.web.model_copy(update=update)
     return cfg.model_copy(update={"integrations": cfg.integrations.model_copy(update={"web": web})})
 
 
@@ -101,7 +103,8 @@ async def test_second_search_after_reading_the_web_needs_confirmation() -> None:
     "text",
     ["Cerca su internet le notizie di oggi", "Che tempo farà domani a Torino, guarda online",
      "Chi ha vinto l'ultimo Gran Premio?", "Quanto costa l'oro oggi?",
-     "Quanto vale un bitcoin adesso?"],
+     "Quanto vale un bitcoin adesso?", "Che tempo fa?", "Domani piove?", "Pioverà nel weekend?",
+     "Previsioni per domani a Milano"],
 )  # fmt: skip
 def test_router_offers_the_search(text: str) -> None:
     router = ToolRouter(load_registry(web_cfg(True)))

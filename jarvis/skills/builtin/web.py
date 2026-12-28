@@ -7,6 +7,8 @@ usare una ricerca per portare fuori dati.
 
 from __future__ import annotations
 
+import asyncio
+import subprocess
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -15,6 +17,7 @@ import httpx
 from jarvis.core.config import JarvisConfig
 from jarvis.core.contracts import PermissionLevel, ToolContext, ToolResult, ToolSpec
 from jarvis.core.errors import ConfigError
+from jarvis.skills import searxng
 from jarvis.skills.registry import SkillDeps
 
 MAX_RESULTS = 5
@@ -24,15 +27,24 @@ MAX_SNIPPET = 400
 class WebSkill:
     name = "web"
 
-    def __init__(self, url: str, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        url: str,
+        transport: httpx.AsyncBaseTransport | None = None,
+        server: subprocess.Popen[bytes] | None = None,
+    ) -> None:
+        # i tentativi coprono i ~3 s di avvio di SearXNG
+        transport = transport or httpx.AsyncHTTPTransport(retries=2)
         self._client = httpx.AsyncClient(base_url=url, timeout=8.0, transport=transport)
+        self._server = server
 
     def tools(self) -> list[ToolSpec]:
         return [
             ToolSpec(
                 name="web_search",
                 description=(
-                    "Cerca su internet informazioni aggiornate: notizie, meteo, prezzi, "
+                    "Cerca su internet informazioni aggiornate: notizie, prezzi, meteo, che tempo "
+                    "fa, previsioni, se piove o pioverà, "
                     "quanto costa, quanto vale adesso, bitcoin, borsa, quotazioni, orari di "
                     "apertura, risultati sportivi, chi ha vinto, eventi recenti, siti online, "
                     "web, Google. "
@@ -75,6 +87,8 @@ class WebSkill:
 
     async def aclose(self) -> None:
         await self._client.aclose()
+        if self._server is not None:  # communicate chiude stdin: SearXNG esce
+            await asyncio.to_thread(self._server.communicate)
 
 
 def _line(result: dict[str, Any]) -> str:
@@ -94,4 +108,5 @@ def create(cfg: JarvisConfig, deps: SkillDeps) -> WebSkill:
         raise ConfigError(
             "si attiva con integrations.web.enabled, non da skills.enabled", key="skills.enabled"
         )
-    return WebSkill(web.url)
+    server = searxng.start(cfg.app.models_dir / "searxng", web.url)
+    return WebSkill(web.url, server=server)

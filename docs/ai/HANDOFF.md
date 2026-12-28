@@ -2,15 +2,18 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #44 · Data: 2026-12-22 · Ruolo: INTEGRATIONS · Task: T-503a
-Esito: 🟡 skill pronta su branch `t-503-web-search`; manca il motore di ricerca (T-503b)
+Sessione: #45 · Data: 2026-12-28 · Ruolo: INTEGRATIONS · Task: T-503b
+Esito: ✅ ricerca web funzionante su branch `t-503-web-search` (T-503a + T-503b), da unire a `main`
 
 ## Fatto
-- `web_search` opt-in con interfaccia SearXNG, provata con un server finto. Dettagli in `tasks/T-503a.md`.
+- SearXNG nativo su Windows, avviato e fermato da Jarvis (ADR-014). Dettagli in `tasks/T-503b.md`.
 
 ## In corso
-- T-503b: `ddgs` scartato (2 domande su 5). Serve la scelta dell'utente: API con chiave o SearXNG in Docker.
+- —
+
+## Per l'utente
+- Attivare: `integrations: {web: {enabled: true}}` in `config/local.yaml`, poi
+  `uv run python scripts/setup_models.py --skip-voice`. Le parole cercate vanno a Google, DuckDuckGo e Yahoo.
 
 ## Prossimo passo esatto
-RUOLO=INTEGRATIONS · TASK=T-503b · con il motore scelto: ADR-014 e, se è un'API, adattatore
-dietro `WebSkill` con chiave in `.env`.
+RUOLO=INTEGRATIONS · TASK=T-503c · lettura delle pagine web: card, blocco degli indirizzi locali (SSRF).

@@ -1,7 +1,7 @@
 # STATUS
 > Max 1,5k token. Aggiornato a fine di ogni sessione.
 
-Ultimo aggiornamento: 2026-12-22 — sessione #44 (T-503a)
+Ultimo aggiornamento: 2026-12-28 — sessione #45 (T-503b)
 
 ## Milestone corrente
 **M0 — Fondamenta** · completata (7/8 ✅; T-006 🟡 attende registrazioni dell'utente)
@@ -27,6 +27,7 @@ Ultimo aggiornamento: 2026-12-22 — sessione #44 (T-503a)
 - **M6** — `jarvis hud`: nucleo a tutto schermo con anello graduato (voce, lavoro, tempo per confermare),
   scambio in corso al centro, cronologia e attività in pannelli a richiesta (T-607), conferme L2/L3 col pulsante, stato del PC, push-to-talk,
   modalità privata che rilascia il microfono (verificato nel registro di Windows).
+- **M5 (anticipo)** — ricerca web opt-in con SearXNG locale avviato da Jarvis: risposte con fonte (T-503b, ADR-014).
 - **M2** — `jarvis run --voice`: wake word → VAD → Parakeet → LLM → normalizzatore → Pocket TTS
   "giovanni" in streaming a frasi intere (T-213, ADR-013),
   barge-in, follow-up senza wake word, anti-eco half-duplex, "basta/stop" a voce,
@@ -57,12 +58,12 @@ Ultimo aggiornamento: 2026-12-22 — sessione #44 (T-503a)
 | TTS primo suono (Pocket TTS) | — | ~0,2–0,45 s |
 | TTFT LLM, contesto 8k | ≤ 600 ms | ~345 ms a cache calda · 16,8 s a freddo |
 | Selezione corretta degli strumenti | ≥ 95% | 100% (`evals.run_tools`, 80 turni) |
-| Test verdi | 100% | 562/562 (T-503a) + 10 HUD (T-607) |
+| Test verdi | 100% | 568/568 (T-503b) + 10 HUD (T-607) |
 | Eval M1 (persona/onestà, `evals/run.py --suite m1`) | ≥ 90% | 97% su 37 casi (T-503a; 89% nel giro di T-313: varia), onestà 5/5, cultura generale 7/7 |
 | Evento → HUD (P50 / P95) | ≤ 100 ms | 2 / 13 ms (73 eventi) |
 | `jarvis hud` con voce: avvio → pronto | — | 49 s; pagina visibile dopo 3 s |
 | Copertura core/brain/security | ≥ 80% | n/d |
 
 ## Prossime sessioni
-1. CORE — T-401 memoria (M4) · VOICE — T-311 endpointing adattivo · FRONTEND — T-604
+1. INTEGRATIONS — T-503c lettura pagine · CORE — T-401 memoria (M4) · VOICE — T-311 endpointing adattivo · FRONTEND — T-604
 2. Utente — prova al microfono: `uv run jarvis hud --voice`

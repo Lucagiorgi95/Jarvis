@@ -233,3 +233,17 @@ Qwen3-TTS (da compilare, userebbe la GPU dell'LLM): da riaprire se servisse una 
 **Conseguenze.** Nuove dipendenze: `pocket-tts` e PyTorch CPU; `tokenizers<0.23` finché pocket-tts
 non regge la 1.0. RAM ~1,3 GB, caricamento ~8 s. Kokoro resta con `voice.tts.engine: kokoro` e
 `voice: im_nicola`. Si usano solo pesi senza clonazione vocale (linea rossa §7).
+
+## ADR-014 — Ricerca web: SearXNG nativo, avviato da Jarvis
+**Stato.** Accettato · **Data.** 2026-12-28 · **Task.** T-503b · Attua FR-INT-003
+**Contesto.** Su questo PC non ci sono Docker né WSL. `ddgs` risponde a 2 domande su 5, SimpleXNG
+non gira su Windows. SearXNG di dicembre 2026 non usa più `uvloop`: solo `pwd` è Unix.
+**Decisione.** SearXNG a commit fissato, in `models/searxng` con un suo ambiente Python, installato
+da `scripts/setup_models.py` se `integrations.web.enabled`. La skill `web` lo avvia su 127.0.0.1 con
+un `pwd` vuoto; si ferma con Jarvis, anche dopo un crash. Motori: Google CSE, DuckDuckGo, Yahoo.
+**Alternative scartate.** API con chiave (richiede un account a cui le ricerche restano legate); Docker (da
+installare, RAM); Bing e Mojeek (risultati fuori tema); Brave, Qwant, Startpage (non rispondono).
+**Conseguenze.** Le parole cercate arrivano ai tre motori, senza account né chiavi. ~85 MB di RAM,
+~3 s di avvio. SearXNG è AGPL: resta un processo separato, mai importato. I motori non offrono
+un'API ufficiale e possono cambiare: se smettono di rispondere si aggiorna `SEARXNG_COMMIT`.
+Con `url` di un altro computer Jarvis non avvia nulla e usa quell'istanza.

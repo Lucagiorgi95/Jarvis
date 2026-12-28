@@ -2,16 +2,18 @@
 > Sovrascrivere a fine sessione (max 60 righe). La sezione "In corso" si aggiorna
 > DURANTE la sessione: se la chat si interrompe, la prossima riparte da qui.
 
-Sessione: #43 · Data: 2026-12-22 · Ruolo: AI · Task: T-313
-Esito: ✅ completato e unito a `main`
+Sessione: #45 · Data: 2026-12-28 · Ruolo: INTEGRATIONS · Task: T-503b
+Esito: ✅ ricerca web funzionante su branch `t-503-web-search` (T-503a + T-503b), da unire a `main`
 
 ## Fatto
-- Jarvis risponde alle domande di cultura generale (persona v6): prima le rifiutava.
-- Nuovi casi di prova `evals/m1/sapere.yaml`. Dettagli e misure in `tasks/T-313.md`.
+- SearXNG nativo su Windows, avviato e fermato da Jarvis (ADR-014). Dettagli in `tasks/T-503b.md`.
 
 ## In corso
 - —
 
+## Per l'utente
+- Attivare: `integrations: {web: {enabled: true}}` in `config/local.yaml`, poi
+  `uv run python scripts/setup_models.py --skip-voice`. Le parole cercate vanno a Google, DuckDuckGo e Yahoo.
+
 ## Prossimo passo esatto
-Da decidere con l'utente: T-503 (ricerca web, serve scegliere il motore) oppure T-401 (memoria).
-Eval M1 all'89%, sotto l'obiettivo del 90%: vedi le due note T-313 in BACKLOG § Inbox.
+RUOLO=INTEGRATIONS · TASK=T-503c · lettura delle pagine web: card, blocco degli indirizzi locali (SSRF).

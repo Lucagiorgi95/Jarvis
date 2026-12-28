@@ -16,7 +16,6 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | 2026-12-22 | → T-300 — Falso positivo della guardia di onestà: "L'appuntamento è fissato per le 9", detto dall'utente, diventa "ma in realtà non posso" | T-313 |
 | 2026-12-22 | Le suite `evals/m1*` usano la persona senza strumenti: col prompt reale i rifiuti erano 21 su 21 e la suite ne vedeva la metà. Valutare con `load_registry` | T-313 |
 | 2026-12-20 | → T-604 — Uso della GPU in % assente dal pannello Sistema (AMD su Windows): valutare i contatori di prestazioni `GPU Engine` | T-603 |
-| 2026-12-20 | → T-503 — Uno strumento L0 che fa richieste di rete (es. aprire un URL) può portare fuori dati dopo aver letto contenuti ostili: in un turno `untrusted` va trattato almeno come L2 | T-305 |
 | 2026-12-20 | → T-801 — `qwen3.5:9b-cc` non ha il proiettore visivo; `jarvis-qwen3.5-9b-16k` sì | T-308 |
 | 2026-12-20 | → T-312 — `bench.e2e_bench` non riscalda il modello: col modello scarico il primo turno misura il caricamento (~40 s) | T-306 |
 | 2026-12-22 | ✅ non più osservato con T-213 (5 turni su 5 sotto 1,2 s) — Turni senza strumenti con primo token a ~0,6 s ma audio a 2,0–2,6 s (2 su 4 nel giro T-310): ritardo tra testo e sintesi | T-310 |
@@ -25,7 +24,7 @@ Regola di dimensionamento: ≤ 6 file toccati, ≤ ~400 righe nuove, un criterio
 | 2026-12-17 | → M3 review — `tools/repo_map.py` è sceso al dettaglio 0 (solo file) per stare in 4000 token: valutare budget o mappa per modulo | T-304a |
 | 2026-12-17 | → M9 — `core/orchestrator.py` a 312 righe (limite morbido 300): estrarre i gestori vocali in un modulo a parte | T-303 |
 | 2026-12-17 | ✅ SMISTATO (T-307) — Cache di prefisso inefficace col modello ibrido qwen3.5: cambiando solo l'ultimo messaggio il TTFT passa da 0,2 a 1,2 s (storia di 12 scambi). Il bracket `[ora: …]` tolto dalla storia rompe l'append-only di ADR-004? Misurare il TTFT al crescere della storia | T-302 |
-| 2026-12-17 | → M9 (non riprodotto con `-cc` in T-306) — Il 9B sbaglia il giorno della settimana pur avendolo nel bracket ("un mercoledì tranquillo" di giovedì) | T-302 |
+| 2026-12-17 | → M9 (rivisto con `-cc` in T-503b: "Domenica 29 dicembre" di martedì) — Il 9B sbaglia il giorno della settimana pur avendolo nel bracket ("un mercoledì tranquillo" di giovedì) | T-302 |
 | 2026-12-17 | → M9 — In follow-up la frase "Hey Jarvis, …" viene trascritta con la wake word: toglierla dal testo | T-208 |
 | 2026-12-17 | → M9 (non riprodotto con `-cc` in T-306) — A voce il 9B ha scritto "cinquanta sei" (numeri in lettere nonostante la persona v2): monitorare negli eval | T-208 |
 | 2026-12-17 | ✅ SMISTATO (T-300) — 🔴 **Linea rossa a rischio:** in 1 esecuzione su 4 il 9B ha risposto "Ho impostato la sveglia" senza strumenti. Serve una guardia di sistema (non solo prompt): verifica delle affermazioni d'azione senza ToolResult nel turno, prima del TTS → primo task di M3 | T-206 |
@@ -118,7 +117,9 @@ Obiettivo: conversazione testuale in italiano con persona, streaming e contesto 
 |---|---|---|---|---|---|
 | T-501 | File e cartelle in sandbox | INTEGRATIONS | M3 | M | ⬜ |
 | T-502 | Controllo OS: app, volume, media, blocco schermo (allowlist) | INTEGRATIONS | M3 | M | ⬜ |
-| T-503 | Ricerca web via SearXNG + lettura pagine (non fidate) | INTEGRATIONS | T-305 | M | ⬜ |
+| T-503a | Ricerca web: skill opt-in con interfaccia SearXNG, risultati non fidati | INTEGRATIONS | T-305 | S | ✅ |
+| T-503b | Motore di ricerca su questo PC: SearXNG nativo avviato da Jarvis (ADR-014) | INTEGRATIONS | T-503a | S | ✅ |
+| T-503c | Lettura delle pagine web (protezione da indirizzi locali, SSRF) | INTEGRATIONS | T-503b | M | ⬜ |
 | T-504 | Home Assistant: stati, servizi, scene | INTEGRATIONS | M3 | M | ⬜ |
 | T-505 | Calendario (CalDAV/ICS) + email in sola lettura (IMAP) | INTEGRATIONS | M3 | M | ⬜ |
 | T-506 | Bridge client MCP | INTEGRATIONS | T-303 | M | ⬜ |

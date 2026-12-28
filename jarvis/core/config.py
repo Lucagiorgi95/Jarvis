@@ -123,11 +123,15 @@ class IntegrationToggle(_Section):
     enabled: bool = False
 
 
+class WebIntegration(IntegrationToggle):
+    url: str = "http://127.0.0.1:8888"  # istanza SearXNG con il formato json attivo
+
+
 class IntegrationsSection(_Section):
     home_assistant: IntegrationToggle = IntegrationToggle()
     calendar: IntegrationToggle = IntegrationToggle()
     email: IntegrationToggle = IntegrationToggle()
-    web: IntegrationToggle = IntegrationToggle()
+    web: WebIntegration = WebIntegration()
 
 
 class JarvisConfig(BaseSettings):

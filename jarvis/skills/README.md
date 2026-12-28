@@ -2,7 +2,7 @@
 > Scheda modulo: ≤ 50 righe. Le altre sessioni leggono QUESTA invece del codice.
 
 **Scopo.** Strumenti di Jarvis (skill interne e client MCP) esposti al modello come ToolSpec.
-**Stato.** in sviluppo — ultimo task: T-306
+**Stato.** in sviluppo — ultimo task: T-503b
 
 ## API pubblica
 ```python
@@ -29,6 +29,9 @@ modello li inventa la chiamata non parte e Jarvis chiede. Test con fake dei serv
 Attive di default: `calc` (L0 calculate: AST, mai eval), `timer` (L1 start/cancel, L0 list;
 scadenza → SpeakRequest), `reminder` (L1 add/cancel a "HH:MM" o tra N minuti, sveglie; L0 list),
 `system_info` (L0: CPU, RAM, disco, batteria; psutil). Opzionali: `clock`, `ping` (prova).
+`web` (L1 web_search: SearXNG, contenuto non fidato) si attiva solo con `integrations.web.enabled`;
+L1 perché la domanda esce dal PC: dopo contenuti esterni il Gate chiede conferma. Con `url` locale
+`searxng.py` avvia l'istanza in `<models_dir>/searxng` e la ferma con Jarvis (ADR-014); motori in `searxng.yml`.
 
 ## Eventi
 - Consuma: —

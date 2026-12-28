@@ -76,4 +76,6 @@ integrations:                  # tutte opt-in (ADR-000)
   home_assistant: {enabled: false}
   calendar: {enabled: false}
   email: {enabled: false}
-  web: {enabled: false}
+  web:                         # ricerca su internet: le parole cercate escono dal computer (T-503)
+    enabled: false
+    url: http://127.0.0.1:8888  # locale = lo avvia Jarvis (installa: scripts/setup_models.py)

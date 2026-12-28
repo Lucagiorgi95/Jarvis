@@ -16,6 +16,7 @@ VARS = {
     "user_title": "Signore",
     "humor_level": 1,
     "capabilities": "nessuna",
+    "web_limits": "",
 }
 
 

@@ -5,6 +5,7 @@ Uso: uv run python scripts/setup_models.py [--skip-voice]
 - TTS (ADR-013): Pocket TTS italiano e voce "giovanni" in <models_dir>/pocket; Kokoro v1.0
   (alternativa, usato dai benchmark) in <models_dir>/kokoro. Verificati con SHA-256.
 - STT (ADR-005): Parakeet TDT v3 (onnx-asr) nella cache HF <models_dir>/hf.
+- Ricerca web (ADR-014), solo con `integrations.web.enabled`: SearXNG in <models_dir>/searxng.
 """
 
 from __future__ import annotations
@@ -43,6 +44,8 @@ POCKET = {  # nome locale: (revisione/percorso, SHA-256)
     ),
 }
 PARAKEET = "nemo-parakeet-tdt-0.6b-v3"
+SEARXNG_URL = "https://github.com/searxng/searxng"
+SEARXNG_COMMIT = "34c191342322802232b0769e07c3bf5c48e22a93"
 
 
 def _sha256(path: Path) -> str:
@@ -108,6 +111,30 @@ def setup_parakeet(root: Path) -> str:
     return f"STT: {PARAKEET} pronto in {root / 'hf'}"
 
 
+def setup_searxng(root: Path) -> str:
+    """Il commit fissato fa da hash. Solo `searx/`: altrove ci sono nomi non validi su Windows."""
+    done = root / "installed-commit"
+    if done.exists() and done.read_text() == SEARXNG_COMMIT:
+        return "Ricerca web: SearXNG già presente"
+    # git controlla anche i nomi che sparse-checkout non scrive
+    git = ["git", "-C", str(root), "-c", "core.protectNTFS=false"]
+    venv = str(root / ".venv")
+    for cmd in (
+        ["git", "init", "-q", str(root)],
+        [*git, "sparse-checkout", "set", "searx"],
+        [*git, "fetch", "-q", "--depth", "1", SEARXNG_URL, SEARXNG_COMMIT],
+        [*git, "checkout", "-q", "FETCH_HEAD"],
+        ["uv", "venv", "-q", "--allow-existing", "--python", "3.12", venv],
+    ):
+        subprocess.run(cmd, check=True)
+    pip = ["uv", "pip", "install", "-q", "--python", venv, "-r", str(root / "requirements.txt")]
+    # l'antivirus a volte blocca gli .exe appena scritti da uv: ripetendo, installa ciò che manca
+    if all(subprocess.run(pip, check=False).returncode for _ in range(3)):
+        raise SystemExit("dipendenze di SearXNG non installate: rilancia questo script")
+    done.write_text(SEARXNG_COMMIT)
+    return f"Ricerca web: SearXNG {SEARXNG_COMMIT[:7]} installato in {root}"
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     ap = argparse.ArgumentParser(description=__doc__)
@@ -115,6 +142,8 @@ def main() -> None:
     ns = ap.parse_args()
     cfg = load()
     print(setup_llm(cfg.llm.model))
+    if cfg.integrations.web.enabled:
+        print(setup_searxng(cfg.app.models_dir / "searxng"))
     if not ns.skip_voice:
         print(setup_pocket(cfg.app.models_dir / "pocket"))
         print(setup_kokoro(cfg.app.models_dir / "kokoro"))

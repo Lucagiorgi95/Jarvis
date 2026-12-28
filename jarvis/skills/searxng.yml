@@ -1,0 +1,11 @@
+# Istanza SearXNG locale di Jarvis (ADR-014). Chiave, porta e indirizzo arrivano da searxng.py.
+use_default_settings:
+  engines:
+    # Ogni motore riceve le parole cercate: solo quelli che servono. Provati il 2026-12-28:
+    # bing e mojeek danno risultati fuori tema, brave, qwant e startpage non rispondono.
+    keep_only: [google cse, duckduckgo, yahoo]
+engines:
+  - {name: yahoo, disabled: false}
+search:
+  formats: [json]
+plugins: {}  # uno di questi scarica regole da internet all'avvio
